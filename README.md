@@ -64,3 +64,7 @@ users; present clear, branded guidance instead.
 
 `/terms` and `/privacy` are generated from [`src/pages/legal-details.js`](src/pages/legal-details.js).
 Update the entity name, address and contact emails there before publishing.
+
+## HCLACC event calendar
+
+The HCLACC 2026–2027 calendar is stored at `public/events/hclacc_2026_2027_schedule.ics`. Firebase Hosting serves the same calendar at `/events`, `/events/hclacc.ics`, and the canonical `.ics` path. The `/events` route uses inline calendar content for mobile calendar handling; the `.ics` paths send it as an attachment named `hclacc_2026_2027_schedule.ics`.
