@@ -70,6 +70,8 @@ test('the invoice email attaches the PDF and mirrors the payment call to action'
   assert.match(payNow.html, new RegExp(`href="${reEscape(PAY_URL)}"[^>]*>Pay by bank \\(ACH\\)<`));
   assert.match(payNow.html, new RegExp(`href="${reEscape(CARD_URL)}"[^>]*>Pay by card<`));
   assert.ok(payNow.html.indexOf('Pay by bank (ACH)') < payNow.html.indexOf('Pay by card'), 'bank comes first');
+  assert.doesNotMatch(payNow.html, /background:#/, 'no background shorthand (Gmail strips it)');
+  assert.match(payNow.html, /<td bgcolor="#111111"[^>]*><a [^>]*background-color:#111111;color:#ffffff;/, 'the bank button is dark in every client');
   assert.doesNotMatch(payNow.html, />Pay Now</);
   assert.match(payNow.html, /Lead Generation — 12 leads × \$75\.00/);
   assert.match(payNow.html, /Zelle:<\/strong> 3472774506/);
