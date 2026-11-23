@@ -127,7 +127,8 @@ Verify:
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' -X POST https://bitesites.org/api/stripe-webhook   # 400 invalid-signature (not 404/503)
 curl -s -o /dev/null -w '%{http_code}\n' -X POST https://bitesites.org/api/resend-events    # 401 (not 404/503)
-curl -s -o /dev/null -w '%{http_code}\n' https://bitesites.org/email/bitesites-invoice-logo.png  # 200
+# The invoice email embeds its logo as an inline (CID) attachment, so it no longer
+# depends on this hosted copy; it is still deployed for other templates.
 ```
 
 Then send one Resend test event from the dashboard (→ 200 in Resend's webhook log), and a
@@ -146,6 +147,9 @@ the previous `firestore.rules` the same way.
 - Retainer lines: `Monthly SEO Audit` $600, `Ad Campaign Maintenance` $600,
   `Web Maintenance` $400, `Market Research` $200
 - $75/lead; approval **manual**; next invoice number **11**
+- First invoice: **Next invoice covers every lead to date** (Dec 1 2026 #011 = $1,800
+  retainer + every CAAH lead through Nov 30 at $75; 15 as of Nov 22). Enter the to-date
+  total on the draft; from January on each invoice bills only the prior month's leads.
 - Lead source: `manual` until step 7 passes, then `wordpress` with endpoint
   `https://www.cliftonaveanimalhospital.com/wp-json/bitesites/v1/lead-count`
 

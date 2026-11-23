@@ -92,3 +92,14 @@ test('client validation normalises input and never accepts autopay from the admi
   assert.throws(() => normalizeBillingClient({ ...CAAH_BILLING_CLIENT, leadSource: { type: 'wordpress', endpoint: 'http://insecure.example' } }), /https/);
   assert.deepEqual(normalizeBillingClient({ ...CAAH_BILLING_CLIENT, leadSource: { type: 'manual', endpoint: 'x' } }).leadSource, { type: 'manual' });
 });
+
+test('a first invoice labels its lead line as a catch-up through the period end', async () => {
+  const { buildInvoiceLines, catchUpLeadLabel } = await import('./billing-math.js');
+  assert.equal(catchUpLeadLabel('2026-11-30'), 'Through Nov 30, 2026');
+  assert.equal(catchUpLeadLabel('nope'), '');
+  const client = { lineItems: [{ description: 'Retainer', amountCents: 180000 }], leadRateCents: 7500 };
+  const lines = buildInvoiceLines(client, { periodLabel: 'November 2026', leadCount: 15, leadPeriodLabel: 'Through Nov 30, 2026' });
+  assert.deepEqual(lines.map(line => line.periodLabel), ['November 2026', 'Through Nov 30, 2026']);
+  assert.equal(lines[1].amountCents, 112500);
+  assert.equal(buildInvoiceLines(client, { periodLabel: 'December 2026', leadCount: 3 })[1].periodLabel, 'December 2026');
+});

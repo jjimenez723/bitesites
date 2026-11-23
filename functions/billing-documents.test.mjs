@@ -33,7 +33,7 @@ test('payment notice: bank-first Pay Now without autopay, a dated notice with it
   assert.equal(paymentNotice(invoiceWith({ autopay: true, status: 'payment_failed', payment: { payNowUrl: PAY_URL } })).kind, 'pay_now',
     'a failed autopay charge falls back to Pay Now');
   assert.equal(paymentNotice(invoiceWith({ autopay: true, payment: { payNowUrl: PAY_URL } })).text,
-    'Autopay enabled — your card on file will be charged on December 1, 2026.');
+    "You're all set: autopay will pay this on December 1, 2026 with your saved payment method.");
   assert.equal(paymentNotice(invoiceWith()).kind, 'manual');
   assert.equal(paymentNotice(invoiceWith({ payment: { payNowUrl: 'javascript:alert(1)' } })).kind, 'manual');
   assert.match(paymentNotice(invoiceWith({ status: 'paid', payment: { paidAt: '2026-12-09', method: 'zelle' } })).text, /Paid on December 9, 2026/);
@@ -62,7 +62,7 @@ test('a long invoice flows onto a second page instead of overprinting', async ()
 test('the invoice email attaches the PDF and mirrors the payment call to action', () => {
   const pdf = Buffer.from('%PDF-1.3 sample');
   const payNow = buildInvoiceEmail({ invoice: invoiceWith({ payment: { payNowUrl: PAY_URL } }), client: CAAH_BILLING_CLIENT, pdf, from: 'BiteSites <jensy@bitesites.org>' });
-  assert.equal(payNow.subject, 'Invoice #011 from BiteSites — November 2026 — $2,700');
+  assert.equal(payNow.subject, 'Your BiteSites invoice for November 2026 (#011) — $2,700');
   assert.deepEqual(payNow.to, ['delivered@resend.dev']);
   assert.equal(payNow.reply_to, 'jensy@bitesites.org');
   assert.equal(payNow.attachments[0].filename, 'BiteSites-Invoice-011.pdf');
@@ -73,16 +73,33 @@ test('the invoice email attaches the PDF and mirrors the payment call to action'
   assert.doesNotMatch(payNow.html, />Pay Now</);
   assert.match(payNow.html, /Lead Generation — 12 leads × \$75\.00/);
   assert.match(payNow.html, /Zelle:<\/strong> 3472774506/);
-  assert.match(payNow.html, /bitesites-invoice-logo\.png/);
+  assert.match(payNow.html, /src="cid:bitesites-logo"/, 'the logo is embedded, not hot-linked');
+  const logo = payNow.attachments.find(attachment => attachment.content_id === 'bitesites-logo');
+  assert.ok(logo, 'the logo travels as an inline attachment');
+  assert.equal(Buffer.from(logo.content, 'base64').subarray(1, 4).toString(), 'PNG');
+  assert.match(payNow.html, /Hi Clifton Ave Animal Hospital team,/);
+  assert.match(payNow.html, /Technology Consultation &amp; Marketing/);
+  assert.doesNotMatch(payNow.html, /every lead we/, 'a normal month has no catch-up note');
   assert.ok(payNow.text.includes(`Pay by bank (ACH): ${PAY_URL}\nPay by card: ${CARD_URL}`));
   assert.match(payNow.text, /Due by December 31, 2026/);
   assert.ok(payNow.tags.some(tag => tag.name === 'category' && tag.value === 'invoice'));
 
   const autopay = buildInvoiceEmail({ invoice: invoiceWith({ autopay: true, payment: { payNowUrl: PAY_URL } }), client: CAAH_BILLING_CLIENT, pdf, from: 'x@bitesites.org' });
   assert.doesNotMatch(autopay.html, /Pay by bank|Pay by card|>Pay Now</);
-  assert.match(autopay.html, /Autopay enabled — your card on file will be charged on December 1, 2026\./);
+  assert.match(autopay.html, /You&#039;re all set: autopay will pay this on December 1, 2026 with your saved payment method\./);
   assert.match(autopay.html, /Zelle:/, 'Zelle and check details stay either way');
-  assert.equal(invoiceSubject(invoiceWith()), 'Invoice #011 from BiteSites — November 2026 — $2,700');
+  assert.equal(invoiceSubject(invoiceWith()), 'Your BiteSites invoice for November 2026 (#011) — $2,700');
+});
+
+test('a first invoice explains that its lead line covers every lead to date', () => {
+  const lineItems = buildInvoiceLines(CAAH_BILLING_CLIENT, { periodLabel: 'November 2026', leadCount: 15, leadPeriodLabel: 'Through Nov 30, 2026' });
+  const invoice = invoiceWith({ lineItems, leadCount: 15, totalCents: totalCents(lineItems), leadsCatchUp: true, payment: { payNowUrl: PAY_URL } });
+  assert.equal(invoice.totalCents, 292500, '$1,800 retainer + 15 × $75');
+  const message = buildInvoiceEmail({ invoice, client: { ...CAAH_BILLING_CLIENT, contactName: 'Dana Smith' }, pdf: Buffer.from('x'), from: 'x@bitesites.org' });
+  assert.match(message.html, /Hi Dana,/);
+  assert.match(message.html, /every lead we&#039;ve sent your way so far \(15 in total\)/);
+  assert.match(message.html, /Through Nov 30, 2026/);
+  assert.match(message.text, /every lead we've sent your way so far \(15 in total\)/);
 });
 
 test('the invoice email escapes client-provided text and refuses to send without a recipient or PDF', () => {

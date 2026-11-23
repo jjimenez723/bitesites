@@ -50,7 +50,7 @@ export const invoiceFilename = invoice => `BiteSites-Invoice-${invoice?.number |
 export function paymentNotice(invoice) {
   if (invoice?.status === 'paid') {
     const paidOn = isoDay(invoice.payment?.paidAt);
-    return { kind: 'paid', text: `Paid${paidOn ? ` on ${formatLongDate(paidOn)}` : ''} — thank you.` };
+    return { kind: 'paid', text: `Paid${paidOn ? ` on ${formatLongDate(paidOn)}` : ''}. Thank you!` };
   }
   if (invoice?.status === 'void') return { kind: 'void', text: 'This invoice has been voided. No payment is due.' };
   // A failed autopay charge falls back to Pay Now (billing-stripe.js mints the
@@ -58,7 +58,7 @@ export function paymentNotice(invoice) {
   const autopayFailed = invoice?.status === 'payment_failed' && Boolean(invoice?.payment?.payNowUrl);
   if (invoice?.autopay && !autopayFailed) {
     const chargeDate = invoice.autopayChargeDate || invoice.issueDate;
-    return { kind: 'autopay', text: `Autopay enabled — your card on file will be charged on ${formatLongDate(chargeDate)}.` };
+    return { kind: 'autopay', text: `You're all set: autopay will pay this on ${formatLongDate(chargeDate)} with your saved payment method.` };
   }
   const options = payNowOptions(invoice);
   if (options.length) return { kind: 'pay_now', url: options[0].url, options, text: options[0].label };

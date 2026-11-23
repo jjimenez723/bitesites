@@ -16,7 +16,7 @@ export const normalizeMethod = value => (value === 'card' ? 'card' : DEFAULT_PAY
 
 /** Customer-facing wording, shared by the email, PDF and admin panel. */
 export const PAYMENT_METHOD_COPY = Object.freeze({
-  bank: { label: 'Pay by bank (ACH)', note: 'Recommended. Connect your bank securely; no card fees.' },
+  bank: { label: 'Pay by bank (ACH)', note: 'Recommended: pay straight from your bank, securely, with no card fees.' },
   card: { label: 'Pay by card', note: 'Card payments are accepted too.' }
 });
 

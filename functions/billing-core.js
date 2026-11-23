@@ -22,7 +22,7 @@
 
 import { FieldValue } from 'firebase-admin/firestore';
 import {
-  addDays, billingToday, buildInvoiceLines, clientBillsLeads, finalizeBlocker, formatInvoiceNumber,
+  addDays, billingToday, buildInvoiceLines, catchUpLeadLabel, clientBillsLeads, finalizeBlocker, formatInvoiceNumber,
   INVOICE_STATUSES, isIsoDate, leadRate, normalizeBillingClient, normalizeLeadCount, PAYMENT_METHODS, periodForMonth,
   priorMonthPeriod, recomputeInvoice, slugify, DEFAULT_DUE_DAYS
 } from './billing-math.js';
@@ -179,15 +179,28 @@ export function createBillingService({
       fail('failed-precondition', `${period.periodLabel} isn't over yet. Its invoice can be drafted from ${addDays(period.periodEnd, 1)}.`);
     }
 
+    // With `catchUpLeads` on (set for a client's first invoice), the next draft's
+    // lead line covers every lead sent before billing started; the flag clears
+    // when that draft is created, so every later invoice bills only its own
+    // month. WordPress caps a range at 93 days, so that total is entered by hand.
+    const billsLeads = clientBillsLeads(client);
+    const firstInvoice = billsLeads && client.catchUpLeads === true;
+
     // The network call happens before the transaction: transactions retry, and
     // a WordPress request is not something to repeat on contention.
-    const lead = clientBillsLeads(client)
-      ? await resolveLeadCount(client, period, { secret: wpLeadsSecret(), fetchImpl, now: now() })
-      : { leadCount: null, leadPull: null };
+    const lead = !billsLeads
+      ? { leadCount: null, leadPull: null }
+      : firstInvoice
+        ? { leadCount: null, leadPull: { source: 'manual', status: 'awaiting_entry', at: now().toISOString(), note: `First invoice: enter every lead to date (through ${period.periodEnd}).` } }
+        : await resolveLeadCount(client, period, { secret: wpLeadsSecret(), fetchImpl, now: now() });
     const today = billingToday(now());
     const firstAfterPeriod = addDays(period.periodEnd, 1);
     const issueDate = today > firstAfterPeriod ? today : firstAfterPeriod;
-    const lineItems = buildInvoiceLines(client, { periodLabel: period.periodLabel, leadCount: lead.leadCount });
+    const lineItems = buildInvoiceLines(client, {
+      periodLabel: period.periodLabel,
+      leadCount: lead.leadCount,
+      leadPeriodLabel: firstInvoice ? catchUpLeadLabel(period.periodEnd) : ''
+    });
     const { totalCents } = recomputeInvoice({ lineItems, leadCount: lead.leadCount, leadRateCents: leadRate(client), periodLabel: period.periodLabel });
 
     let created = false;
@@ -214,6 +227,7 @@ export function createBillingService({
         lineItems,
         leadCount: lead.leadCount,
         ...(lead.leadPull ? { leadPull: lead.leadPull } : {}),
+        ...(firstInvoice ? { leadsCatchUp: true } : {}),
         totalCents,
         currency: 'usd',
         status: 'draft',
@@ -226,7 +240,7 @@ export function createBillingService({
         createdBy: uid
       };
       tx.set(ref, { ...invoice, createdAt: stamp(), updatedAt: stamp() });
-      tx.update(clientRef, { invoiceNumberNext: next + 1, updatedAt: stamp() });
+      tx.update(clientRef, { invoiceNumberNext: next + 1, ...(firstInvoice ? { catchUpLeads: false } : {}), updatedAt: stamp() });
       created = true;
     });
     return { created, invoice: { id: invoiceId, ...invoice } };
@@ -238,6 +252,7 @@ export function createBillingService({
     const client = await getClient(invoice.clientId);
     if (!client) fail('not-found', 'That billing client does not exist.');
     if (client.leadSource?.type !== 'wordpress') fail('failed-precondition', 'This client’s leads are entered manually.');
+    if (invoice.leadsCatchUp) fail('failed-precondition', 'This first invoice covers every lead to date. Enter that total by hand; WordPress only reports one month at a time.');
     const lead = await resolveLeadCount(client, invoice, { secret: wpLeadsSecret(), fetchImpl, now: now() });
     if (lead.leadCount === null) {
       await invoices().doc(invoiceId).update({ leadPull: { ...lead.leadPull, by: uid }, updatedAt: stamp() });

@@ -17,15 +17,17 @@ export const LINE_KINDS = Object.freeze(['retainer', 'leads', 'custom']);
 // exactly as they appear on the foundation invoice (CAAH #011).
 export const BILLING_ISSUER = Object.freeze({
   name: 'JENSY JIMENEZ',
-  title: 'Social Media & Web Development Consulting',
+  title: 'Technology Consultation & Marketing',
   location: 'Bergen County, NJ',
   email: 'jensy@bitesites.org',
   phone: '(347)277-4506',
   zelle: '3472774506',
   checksPayableTo: 'Jensy Jimenez',
-  thankYou: 'Thank you for your continued partnership!'
+  thankYou: 'Thank you for your continued partnership. We love working with you!',
+  signature: '— Jensy & the BiteSites team'
 });
 
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
   'August', 'September', 'October', 'November', 'December'];
 
@@ -189,8 +191,20 @@ export const buildLeadLine = ({ leadCount, leadRateCents = DEFAULT_LEAD_RATE_CEN
   amountCents: (leadCount ?? 0) * leadRateCents
 });
 
+/**
+ * The billing-period label on a client's FIRST invoice lead line. That invoice
+ * catches up on every lead sent before billing started, not just the month's,
+ * so it reads "Through Nov 30, 2026" instead of "November 2026". Every later
+ * invoice bills only its own calendar month.
+ */
+export const catchUpLeadLabel = periodEnd => {
+  if (!isIsoDate(periodEnd)) return '';
+  const [year, month, day] = periodEnd.split('-').map(Number);
+  return `Through ${SHORT_MONTHS[month - 1]} ${day}, ${year}`;
+};
+
 /** Initial invoice lines from a billing client's template. */
-export function buildInvoiceLines(client, { periodLabel, leadCount = null }) {
+export function buildInvoiceLines(client, { periodLabel, leadCount = null, leadPeriodLabel = '' }) {
   const lines = normalizeRetainerLines(client?.lineItems || []).map(line => ({
     kind: 'retainer',
     description: line.description,
@@ -200,7 +214,7 @@ export function buildInvoiceLines(client, { periodLabel, leadCount = null }) {
     amountCents: line.amountCents
   }));
   if (clientBillsLeads(client)) {
-    lines.push(buildLeadLine({ leadCount, leadRateCents: leadRate(client), periodLabel }));
+    lines.push(buildLeadLine({ leadCount, leadRateCents: leadRate(client), periodLabel: leadPeriodLabel || periodLabel }));
   }
   return lines;
 }
@@ -280,6 +294,7 @@ export function normalizeBillingClient(input) {
     leadSource: leadType === 'wordpress' ? { type: 'wordpress', endpoint } : { type: 'manual' },
     approvalMode: input?.approvalMode === 'auto' ? 'auto' : 'manual',
     invoiceNumberNext,
+    catchUpLeads: input?.catchUpLeads === true,
     terms: cleanText(input?.terms, 300) || DEFAULT_TERMS,
     active: input?.active !== false
   };

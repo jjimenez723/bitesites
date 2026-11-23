@@ -77,6 +77,23 @@ test('the December 1 run drafts CAAH #011 for November with the pulled lead coun
   assert.equal((await db.doc('billingClients/caah').get()).get('invoiceNumberNext'), 12);
 });
 
+test('a first invoice with catchUpLeads covers every lead to date, then the flag turns off', async () => {
+  await seedCaah({ catchUpLeads: true });
+  const { service, leadRequests } = harness({ leadCount: 12 });
+  await service.runMonthlyCycle();
+  const invoice = (await db.doc('invoices/caah_2026-11').get()).data();
+  assert.equal(invoice.leadsCatchUp, true);
+  assert.equal(invoice.leadCount, null, 'the to-date total is entered by hand');
+  assert.equal(invoice.leadPull.status, 'awaiting_entry');
+  assert.equal(leadRequests.length, 0, 'WordPress only reports one month, so it is not asked');
+  assert.equal(invoice.lineItems.find(line => line.kind === 'leads').periodLabel, 'Through Nov 30, 2026');
+  assert.equal((await db.doc('billingClients/caah').get()).get('catchUpLeads'), false);
+  const updated = await service.updateDraft('caah_2026-11', { leadCount: 15 });
+  assert.equal(updated.totalCents ?? (await db.doc('invoices/caah_2026-11').get()).get('totalCents'), 292500, '$1,800 + 15 × $75');
+  assert.equal((await db.doc('invoices/caah_2026-11').get()).data().lineItems.find(line => line.kind === 'leads').periodLabel, 'Through Nov 30, 2026');
+  await assert.rejects(service.refreshLeadCount('caah_2026-11'), /every lead to date/);
+});
+
 test('numbering is sequential per client and a re-run never allocates a second number', async () => {
   await seedCaah();
   await db.doc('billingClients/other').set({ ...CAAH_BILLING_CLIENT, name: 'Other Client', invoiceNumberNext: 1, leadSource: { type: 'manual' } });
@@ -182,11 +199,11 @@ test('a re-sent invoice after a failed autopay charge carries the Pay Now fallba
   const { service, sent, files } = harness({ stripe });
   const { invoice } = await service.createDraft('caah', '2026-11');
   await service.send(invoice.id);
-  assert.match(sent[0].message.html, /Autopay enabled/);
+  assert.match(sent[0].message.html, /autopay will pay this/);
   assert.equal((await db.doc(`invoices/${invoice.id}`).get()).get('status'), 'payment_failed');
   await service.send(invoice.id, { resend: true });
   assert.match(sent[1].message.html, />Pay by bank \(ACH\)</);
-  assert.doesNotMatch(sent[1].message.html, /Autopay enabled/);
+  assert.doesNotMatch(sent[1].message.html, /autopay will pay this/);
   const pdfPath = (await db.doc(`invoices/${invoice.id}`).get()).get('pdfPath');
   assert.ok(files.get(pdfPath).includes(Buffer.from('https://bitesites.org/api/pay/tok_caah_2026-11')), 'the stored PDF is re-rendered with the Pay Now links');
 });
@@ -200,7 +217,7 @@ test('with autopay on: no pay link, the email says when the card is charged, and
   const stored = (await db.doc(`invoices/${invoice.id}`).get()).data();
   assert.equal(stripe.calls.links.length, 0);
   assert.equal(stripe.calls.charges.length, 1);
-  assert.match(sent[0].message.html, /Autopay enabled — your card on file will be charged on December 1, 2026\./);
+  assert.match(sent[0].message.html, /You&#039;re all set: autopay will pay this on December 1, 2026 with your saved payment method\./);
   assert.equal(stored.autopay, true);
   assert.equal(stored.status, 'paid');
   assert.equal(stored.payment.method, 'stripe');

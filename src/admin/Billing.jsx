@@ -206,11 +206,11 @@ function InvoiceDetail({ invoice, client, onChanged, onNotice }) {
                 {leadPull.status === 'pulled' && `pulled from WordPress ${dateLabel(leadPull.at)}${leadPull.duplicates ? ` · ${leadPull.duplicates} repeat${leadPull.duplicates === 1 ? '' : 's'} collapsed` : ''}`}
                 {leadPull.status === 'failed' && `WordPress pull failed: ${leadPull.error}`}
                 {leadPull.status === 'manual_override' && 'entered manually'}
-                {leadPull.status === 'awaiting_entry' && 'enter the month’s count'}
+                {leadPull.status === 'awaiting_entry' && (invoice.leadsCatchUp ? 'first invoice: enter every lead to date' : 'enter the month’s count')}
                 {!leadPull.status && 'no pull recorded'}
               </small>
             </div>
-            {isDraft && client?.leadSource?.type === 'wordpress' && (
+            {isDraft && client?.leadSource?.type === 'wordpress' && !invoice.leadsCatchUp && (
               <button className="btn-admin" type="button" disabled={Boolean(busy)}
                       onClick={() => run('pull', () => refreshLeadCount(invoice.id), 'Lead count pulled from WordPress.')}>
                 {busy === 'pull' ? 'Pulling…' : 'Pull from WordPress'}
@@ -343,6 +343,7 @@ function ClientForm({ client, onSaved }) {
     leadEndpoint: client?.leadSource?.endpoint || '',
     approvalMode: client?.approvalMode || 'manual',
     invoiceNumberNext: client?.invoiceNumberNext || 1,
+    catchUpLeads: client?.catchUpLeads === true,
     terms: client?.terms || 'Payment is due within 15-30 days of the invoice dates',
     active: client?.active !== false
   }));
@@ -367,6 +368,7 @@ function ClientForm({ client, onSaved }) {
         leadSource: form.leadSourceType === 'wordpress' ? { type: 'wordpress', endpoint: form.leadEndpoint } : { type: 'manual' },
         approvalMode: form.approvalMode,
         invoiceNumberNext: Number(form.invoiceNumberNext),
+        catchUpLeads: form.catchUpLeads === true,
         terms: form.terms,
         active: form.active
       });
@@ -422,6 +424,7 @@ function ClientForm({ client, onSaved }) {
         <div className="finance-form-grid">
           <label><span>Approval</span><select value={form.approvalMode} onChange={event => field('approvalMode', event.target.value)}><option value="manual">Manual — review each draft</option><option value="auto">Automatic — send when complete</option></select></label>
           <label><span>Next invoice number</span><input type="number" min="1" step="1" value={form.invoiceNumberNext} onChange={event => field('invoiceNumberNext', event.target.value)} /></label>
+          <label className="wide"><span>First invoice</span><select value={form.catchUpLeads ? 'yes' : 'no'} onChange={event => field('catchUpLeads', event.target.value === 'yes')}><option value="no">Next invoice bills last month’s leads only</option><option value="yes">Next invoice covers every lead to date (turns off after)</option></select></label>
           <label className="wide"><span>Terms</span><input value={form.terms} onChange={event => field('terms', event.target.value)} /></label>
         </div>
         <dl className="detail-rows">

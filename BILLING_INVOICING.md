@@ -96,8 +96,8 @@ An import failure is surfaced rather than silently dropping online payments.
   link), `payment.stripeCheckoutSessionId`. The PDF and email render it bank first
   via `payNowOptions` (`functions/billing-pay-options.js`): **Pay by bank (ACH)**
   primary, **Pay by card** (`?method=card`) secondary.
-- Autopay on → no link; the PDF and email say "Autopay enabled — your card on file will
-  be charged on {date}." ({date} is the issue date, or the finalize date if later; stored
+- Autopay on → no link; the PDF and email say "You're all set: autopay will pay this on
+  {date} with your saved payment method." ({date} is the issue date, or the finalize date if later; stored
   as `autopayChargeDate`.) After the first send, `chargeAutopay(invoice, client)`;
   `succeeded` → `paid` (method `stripe`), `processing` → stays `sent` until the webhook
   settles it, anything else → `payment_failed` with a Pay Now fallback link. Re-sending a
@@ -120,6 +120,16 @@ ready for review" email (operational alert template). CAAH's seed has
 `invoiceNumberNext: 11`, so the December 1, 2026 run produces #011 for November 2026.
 
 ## Lead Generation ($75/lead)
+
+**First invoice catch-up.** A client's first invoice bills every lead sent before
+billing started, not just the prior month's. Turn on **First invoice → Next invoice
+covers every lead to date** on the client (`catchUpLeads: true`). The next draft then:
+labels the lead line `Through {Mon D, YYYY}` (the period end), skips the WordPress pull
+(the endpoint caps a range at 93 days) and waits for the to-date total to be entered by
+hand, sets `leadsCatchUp: true` on the invoice (the email adds a one-line note
+explaining it), and turns the client flag off, so every later invoice bills only its
+own calendar month.
+
 
 `Lead Generation — N leads × $75.00`. N comes from the WordPress pull or the admin's
 manual entry on the draft; the admin can always override before sending. The plugin
