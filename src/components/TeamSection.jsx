@@ -5,8 +5,6 @@ import jensyPoster from '../assets/team/jensy-jimenez.webp';
 import jensyVideo from '../assets/team/jensy-jimenez.mp4';
 import jonathanPoster from '../assets/team/jonathan-arroyo.webp';
 import jonathanVideo from '../assets/team/jonathan-arroyo.mp4';
-import nusseinPoster from '../assets/team/nussein-iounakov.webp';
-import nusseinVideo from '../assets/team/nussein-iounakov.mp4';
 
 const teamMembers = [
   {
@@ -26,15 +24,6 @@ const teamMembers = [
     poster: jonathanPoster,
     video: jonathanVideo,
     color: '#7ec9ff'
-  },
-  {
-    name: 'Nussein Iounakov',
-    initials: 'NI',
-    role: 'Head of Sales',
-    bio: 'Turns conversations into relationships and makes complex ideas easy to understand. Simply put: the guy can talk.',
-    poster: nusseinPoster,
-    video: nusseinVideo,
-    color: '#80e3cf'
   },
   {
     name: 'Eidan Jimenez',
@@ -156,7 +145,7 @@ function nodePosition(angle, radius) {
 }
 
 function selectedNodeStyle(index, orbitRotation) {
-  const angle = -90 + index * 90 + orbitRotation;
+  const angle = -90 + index * (360 / teamMembers.length) + orbitRotation;
   const desktop = nodePosition(angle, 42.5);
   const tablet = nodePosition(angle, 40.5);
   const phone = nodePosition(angle, 39);
@@ -189,7 +178,7 @@ export function TeamSection() {
     if (activeIndex === null) setOrbitPositioned(false);
 
     window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
-      const selectedAtTop = -index * 90;
+      const selectedAtTop = -index * (360 / teamMembers.length);
       const nearestTurn = selectedAtTop + 360 * Math.round((currentRotation - selectedAtTop) / 360);
       setOrbitPositioned(true);
       setOrbitRotation(nearestTurn);
@@ -211,7 +200,7 @@ export function TeamSection() {
           <div className="eyebrow gradient">The people behind the work</div>
           <h2>Meet the team<br />in our orbit.</h2>
         </div>
-        <p>Four perspectives, one shared standard. Choose a team member to bring their story into focus.</p>
+        <p>Three perspectives, one shared standard. Choose a team member to bring their story into focus.</p>
       </div>
 
       <div
@@ -229,7 +218,7 @@ export function TeamSection() {
             {teamMembers.map((member, index) => <div
               className={`team-node ${activeIndex === index ? 'active' : ''}`}
               style={{
-                '--node-angle': `${-90 + index * 90}deg`,
+                '--node-angle': `${-90 + index * (360 / teamMembers.length)}deg`,
                 '--member-color': member.color,
                 ...selectedNodeStyle(index, orbitRotation)
               }}
