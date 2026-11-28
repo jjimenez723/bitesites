@@ -352,6 +352,16 @@ const PROJECTS = [
     styleTag: OPAQUE('.site-header'),
     waitFor: '.home-featured-product-view',
     tour: STOCKROOM_TOUR
+  },
+  {
+    slug: 'fieldday',
+    url: 'https://field-day-dusky.vercel.app',
+    orientations: ['landscape', 'portrait']
+  },
+  {
+    slug: 'thegroomingcove',
+    url: 'https://thegroomingcove.com',
+    orientations: ['landscape', 'portrait']
   }
 ];
 
