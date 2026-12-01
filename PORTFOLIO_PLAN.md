@@ -351,7 +351,7 @@ ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,bit_r
 
 **There is already a working precedent in this repo:** team videos live in
 [src/assets/team/](src/assets/team/) and are emitted hashed, e.g.
-`dist/assets/nussein-iounakov-SpwrIpZj.mp4`. Do the same:
+`dist/assets/eidan-jimenez-<hash>.mp4`. Do the same:
 
 1. Move clips to `src/assets/portfolio/`
 2. `import` them and reference the imported URL in the `projects` array

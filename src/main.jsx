@@ -62,6 +62,14 @@ import stockroomClip720 from './assets/portfolio/stockroomnj-720.mp4';
 import stockroomClipPortrait from './assets/portfolio/stockroomnj-portrait.mp4';
 import stockroomPoster from './assets/portfolio/stockroomnj-poster.webp';
 import stockroomPosterPortrait from './assets/portfolio/stockroomnj-portrait-poster.webp';
+import fieldDayClip720 from './assets/portfolio/fieldday-720.mp4';
+import fieldDayClipPortrait from './assets/portfolio/fieldday-portrait.mp4';
+import fieldDayPoster from './assets/portfolio/fieldday-poster.webp';
+import fieldDayPosterPortrait from './assets/portfolio/fieldday-portrait-poster.webp';
+import groomingCoveClip720 from './assets/portfolio/thegroomingcove-720.mp4';
+import groomingCoveClipPortrait from './assets/portfolio/thegroomingcove-portrait.mp4';
+import groomingCovePoster from './assets/portfolio/thegroomingcove-poster.webp';
+import groomingCovePosterPortrait from './assets/portfolio/thegroomingcove-portrait-poster.webp';
 // Each site's own favicon, pulled from the live site and re-encoded to a 64px
 // webp so the "Visit the live site" link carries the destination's mark rather
 // than a generic glyph. Bundled rather than hotlinked: a third-party favicon
@@ -73,6 +81,8 @@ import stoneFavicon from './assets/portfolio/stonebellisimo-favicon.webp';
 import nexusFavicon from './assets/portfolio/nexusverium-favicon.webp';
 import bodegaFavicon from './assets/portfolio/bodegaproject-favicon.webp';
 import stockroomFavicon from './assets/portfolio/stockroomnj-favicon.webp';
+import fieldDayFavicon from './assets/portfolio/fieldday-favicon.webp';
+import groomingCoveFavicon from './assets/portfolio/thegroomingcove-favicon.webp';
 import './styles.css';
 import './service-colors.css';
 import './bit.css';
@@ -142,7 +152,9 @@ const projects = [
   { title: 'Nexus Verium', video720: nexusClip720, videoPortrait: nexusClipPortrait, poster: nexusPoster, posterPortrait: nexusPosterPortrait, text: 'Restoration systems & environmental engineering — integrating AI and environmental science to heal ecosystems through the River Veins initiative.', bullets: ['River Veins monitoring network — floating AI wetlands, sensors, drones', 'Digital twin models of the Meadowlands for planning', 'Continuous AI-driven water quality analysis'], stack: ['Next.js', 'Tailwind CSS', 'Turbopack'], favicon: nexusFavicon, url: 'https://nexusverium.tech' },
   { title: 'Rutgers Newark Bodega Project', video720: bodegaClip720, videoPortrait: bodegaClipPortrait, poster: bodegaPoster, posterPortrait: bodegaPosterPortrait, text: 'The research programme behind the pilot — a USDA-funded Rutgers Business School–Newark and Bergen Community College initiative building a hyperlocal supply chain from farms and school gardens to Newark bodegas, published alongside the tools the team works in.', bullets: ['“Fast vs. Fresh” access map — Leaflet heatmaps, clusters, and Rutgers locations over Newark', 'KPI Builder modelling farm, distributor, and bodega margins across 40+ crops', 'Programme story, field blog, and photo gallery documenting Team Flow Chain'], stack: ['Vite', 'Vanilla JS', 'Leaflet', 'GitHub Pages'], favicon: bodegaFavicon, url: 'https://jjimenez723.github.io/Bodega-Project-2/' },
   { title: 'Bodega Project App MVP', video720: bodegaAppClip720, videoPortrait: bodegaAppClipPortrait, poster: bodegaAppPoster, posterPortrait: bodegaAppPosterPortrait, text: 'The product side of that research, in development with Rutgers — an MVP for the neighbour-to-neighbour half of the supply chain, linking rooftop hydroponics, community gardens, and backyard plots to people looking for fresh produce a few blocks away.', bullets: ['Harvest feed filtered by crop, with walking distance, price, and how recently it was picked', 'Local map of the growers, bodegas, and community gardens across Newark', '“My Harvest” listing flow, and CO₂e saved across the neighbourhood each week'], stack: ['Next.js', 'React', 'Tailwind CSS', 'Google Maps'], favicon: bodegaFavicon, url: 'https://jjimenez723.github.io/the-bodega-project-demo/' },
-  { title: 'StockRoom NJ', video720: stockroomClip720, videoPortrait: stockroomClipPortrait, poster: stockroomPoster, posterPortrait: stockroomPosterPortrait, text: 'A hobby and collectibles shop in Wallington, NJ — cards, video games, consoles, and figures, with the counter’s real stock searchable online and every new drop live the moment it lands.', bullets: ['Live Firestore inventory, so new arrivals appear online as they hit the shelf', 'Search across product name, category, description, and price', 'Multi-photo product galleries, cart checkout, and an in-store events calendar'], stack: ['React', 'Vite', 'Firebase', 'Cloud Firestore'], favicon: stockroomFavicon, url: 'https://stockroomnj.com' }
+  { title: 'StockRoom NJ', video720: stockroomClip720, videoPortrait: stockroomClipPortrait, poster: stockroomPoster, posterPortrait: stockroomPosterPortrait, text: 'A hobby and collectibles shop in Wallington, NJ — cards, video games, consoles, and figures, with the counter’s real stock searchable online and every new drop live the moment it lands.', bullets: ['Live Firestore inventory, so new arrivals appear online as they hit the shelf', 'Search across product name, category, description, and price', 'Multi-photo product galleries, cart checkout, and an in-store events calendar'], stack: ['React', 'Vite', 'Firebase', 'Cloud Firestore'], favicon: stockroomFavicon, url: 'https://stockroomnj.com' },
+  { title: 'Field Day', video720: fieldDayClip720, videoPortrait: fieldDayClipPortrait, poster: fieldDayPoster, posterPortrait: fieldDayPosterPortrait, text: 'Fresh bowls, salads, and wraps in Fair Lawn, NJ — a bold, food-first restaurant site that brings made-to-order meals, catering, and the Field Day story into one easy-to-explore experience.', bullets: ['Menu browsing with signature salads, warm bowls, and build-your-own options', 'Order-ahead paths for pickup, delivery, and catering', 'Ingredient guides, nutrition information, and local hours and directions'], stack: ['Next.js', 'React', 'Turbopack', 'Vercel'], favicon: fieldDayFavicon, url: 'https://field-day-dusky.vercel.app' },
+  { title: 'The Grooming Cove', video720: groomingCoveClip720, videoPortrait: groomingCoveClipPortrait, poster: groomingCovePoster, posterPortrait: groomingCovePosterPortrait, text: 'Precision cuts and modern grooming across Bergen and Hudson County, NJ — a cinematic barbershop site connecting the craft, the barbers, and three neighbourhood shops to a clear booking path.', bullets: ['Location-based booking for Hasbrouck Heights, Secaucus, and Park Ridge', 'Service pages for skin fades, hot towel shaves, and kids’ haircuts', 'Barber portfolios, client reviews, and a gallery of real cuts'], stack: ['Astro', 'Vanilla JS', 'Responsive Design'], favicon: groomingCoveFavicon, url: 'https://thegroomingcove.com' }
 ];
 
 const smoothStep = (start, end, value) => {
