@@ -118,6 +118,15 @@ test('a past-due line adds a past-due notice to the email and rolls into the tot
   assert.doesNotMatch(clean.html, /Past-due notice/);
 });
 
+test('BCC addresses go on the message without appearing in the visible recipients', () => {
+  const client = { ...CAAH_BILLING_CLIENT, billingEmails: ['a@clinic.com', 'b@clinic.com'], bccEmails: ['me@bitesites.org', 'a@clinic.com'] };
+  const message = buildInvoiceEmail({ invoice: invoiceWith(), client, pdf: Buffer.from('x'), from: 'x@bitesites.org' });
+  assert.deepEqual(message.to, ['a@clinic.com', 'b@clinic.com']);
+  assert.deepEqual(message.bcc, ['me@bitesites.org'], 'a bcc that is already a recipient is dropped');
+  assert.doesNotMatch(message.html, /me@bitesites\.org/);
+  assert.equal(buildInvoiceEmail({ invoice: invoiceWith(), client: CAAH_BILLING_CLIENT, pdf: Buffer.from('x'), from: 'x@bitesites.org' }).bcc, undefined);
+});
+
 test('the invoice email escapes client-provided text and refuses to send without a recipient or PDF', () => {
   const client = { ...CAAH_BILLING_CLIENT, contactName: '<script>alert(1)</script>' };
   const lineItems = [{ kind: 'custom', description: '<img src=x onerror=alert(1)>', periodLabel: 'November 2026', quantity: 1, unitCents: 100, amountCents: 100 }];

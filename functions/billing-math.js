@@ -271,6 +271,11 @@ export function normalizeBillingClient(input) {
   if (billingEmails.length > 10) throw new Error('Use no more than 10 billing emails.');
   const invalid = billingEmails.find(value => !EMAIL.test(value));
   if (invalid) throw new Error(`${invalid} is not a valid email address.`);
+  const bccEmails = Array.from(new Set((Array.isArray(input?.bccEmails) ? input.bccEmails : String(input?.bccEmails || '').split(/[\s,;]+/))
+    .map(value => String(value || '').trim().toLowerCase()).filter(Boolean)));
+  if (bccEmails.length > 5) throw new Error('Use no more than 5 BCC emails.');
+  const invalidBcc = bccEmails.find(value => !EMAIL.test(value));
+  if (invalidBcc) throw new Error(`${invalidBcc} is not a valid email address.`);
   const leadType = input?.leadSource?.type === 'wordpress' ? 'wordpress' : 'manual';
   const endpoint = cleanText(input?.leadSource?.endpoint, 500);
   if (leadType === 'wordpress') {
@@ -288,6 +293,7 @@ export function normalizeBillingClient(input) {
     name,
     contactName: cleanText(input?.contactName, 120),
     billingEmails,
+    bccEmails,
     address: cleanText(input?.address, 300),
     lineItems: normalizeRetainerLines(input?.lineItems || []),
     leadRateCents: nonNegativeInteger(input?.leadRateCents ?? DEFAULT_LEAD_RATE_CENTS, 'Lead rate'),

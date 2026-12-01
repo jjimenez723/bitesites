@@ -45,6 +45,7 @@ export function buildInvoiceEmail({ invoice, client, pdf, from, to = client?.bil
   const recipients = (Array.isArray(to) ? to : [to]).filter(Boolean);
   if (!recipients.length) throw new Error('This client has no billing email address.');
   if (!pdf?.length) throw new Error('The invoice PDF is missing.');
+  const bccList = (Array.isArray(client?.bccEmails) ? client.bccEmails : []).filter(Boolean).filter(address => !recipients.includes(address));
   const notice = paymentNotice(invoice);
   const firstName = String(client?.contactName || '').trim().split(/\s+/)[0];
   const greetingName = firstName || (client?.name ? `${client.name} team` : 'there');
@@ -157,6 +158,7 @@ export function buildInvoiceEmail({ invoice, client, pdf, from, to = client?.bil
   return {
     from,
     to: recipients,
+    ...(bccList.length ? { bcc: bccList } : {}),
     subject,
     html,
     text,

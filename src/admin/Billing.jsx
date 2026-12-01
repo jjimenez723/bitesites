@@ -342,6 +342,7 @@ function ClientForm({ client, onSaved }) {
     name: client?.name || '',
     contactName: client?.contactName || '',
     billingEmails: (client?.billingEmails || []).join(', '),
+    bccEmails: (client?.bccEmails || []).join(', '),
     address: client?.address || '',
     lineItems: (client?.lineItems || []).map(line => ({ description: line.description, amount: toDollars(line.amountCents) })),
     leadRate: toDollars(client?.leadRateCents ?? 7500),
@@ -368,6 +369,7 @@ function ClientForm({ client, onSaved }) {
         name: form.name,
         contactName: form.contactName,
         billingEmails: form.billingEmails,
+        bccEmails: form.bccEmails,
         address: form.address,
         lineItems: form.lineItems.map(line => ({ description: line.description, amountCents: toCents(line.amount) })),
         leadRateCents: toCents(form.leadRate),
@@ -394,6 +396,7 @@ function ClientForm({ client, onSaved }) {
         <label><span>Contact name</span><input value={form.contactName} onChange={event => field('contactName', event.target.value)} placeholder="Used in the email greeting" /></label>
         <label><span>Status</span><select value={form.active ? 'active' : 'inactive'} onChange={event => field('active', event.target.value === 'active')}><option value="active">Active — invoiced monthly</option><option value="inactive">Inactive</option></select></label>
         <label className="wide"><span>Billing emails</span><input value={form.billingEmails} onChange={event => field('billingEmails', event.target.value)} placeholder="billing@client.com, owner@client.com" /></label>
+        <label className="wide"><span>BCC (hidden copy)</span><input value={form.bccEmails} onChange={event => field('bccEmails', event.target.value)} placeholder="you@bitesites.org" /></label>
         <label className="wide"><span>Address</span><input value={form.address} onChange={event => field('address', event.target.value)} /></label>
       </div>
 
