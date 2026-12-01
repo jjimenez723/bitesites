@@ -240,6 +240,12 @@ function InvoiceDetail({ invoice, client, onChanged, onNotice }) {
               { kind: 'custom', description: '', periodLabel: invoice.periodLabel, quantity: 1, unit: '0.00' },
               ...current.filter(line => line.kind === 'leads')])}>+ Line</button>
           )}
+          {isDraft && (
+            <button className="btn-admin" type="button" title="Adds an unpaid balance from an earlier invoice and a past-due notice in the email"
+                    onClick={() => setLines(current => [...current.filter(line => line.kind !== 'leads'),
+              { kind: 'past_due', description: 'Past due balance — [month] invoice', periodLabel: 'Past due', quantity: 1, unit: '0.00' },
+              ...current.filter(line => line.kind === 'leads')])}>+ Past due</button>
+          )}
         </div>
         <LineEditor lines={lines} onChange={setLines} disabled={!isDraft} leadCount={leadCount} />
         <div className="finance-form-grid">

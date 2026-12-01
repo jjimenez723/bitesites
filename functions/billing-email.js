@@ -56,6 +56,11 @@ export function buildInvoiceEmail({ invoice, client, pdf, from, to = client?.bil
   const catchUpNote = catchUp
     ? `Since this is our first invoice, it also covers every lead we've sent your way so far (${leadCount} in total). From here on, each invoice will include just the previous month's leads.`
     : '';
+  const pastDueLines = (invoice.lineItems || []).filter(line => line.kind === 'past_due' && Number(line.amountCents) > 0);
+  const pastDueCents = pastDueLines.reduce((sum, line) => sum + Number(line.amountCents), 0);
+  const pastDueNote = pastDueCents
+    ? `Past-due notice: this invoice includes ${formatMoney(pastDueCents)} that is past due (${pastDueLines.map(line => line.description).join('; ')}). Please pay it along with this invoice. If it's already on its way, thank you!`
+    : '';
   const intro = `Thanks for another great month working together! Your invoice for ${invoice.periodLabel} is attached as a PDF for your records.`;
 
   const rows = invoice.lineItems.map(line => `<tr>
@@ -99,6 +104,7 @@ export function buildInvoiceEmail({ invoice, client, pdf, from, to = client?.bil
           <p style="margin:0 0 16px;font-size:16px;line-height:26px;color:#3f3f3f;">Hi ${escapeHtml(greetingName)},</p>
           <p style="margin:0;font-size:16px;line-height:26px;color:#3f3f3f;">${escapeHtml(intro)}${showDue ? ` It's due by <strong style="color:#222222;">${escapeHtml(due)}</strong>${notice.kind === 'pay_now' ? ', and you can pay in a couple of clicks below' : ''}.` : ''}</p>
           ${catchUpNote ? `<p style="margin:16px 0 0;font-size:16px;line-height:26px;color:#3f3f3f;">${escapeHtml(catchUpNote)}</p>` : ''}
+          ${pastDueNote ? `<p style="margin:20px 0 0;padding:14px 16px;border:1px solid #e5c9c9;border-radius:10px;background-color:#fdf3f3;color:#7a1f1f;font-size:14px;line-height:21px;font-weight:600;">${escapeHtml(pastDueNote)}</p>` : ''}
           ${payNow}${banner}
         </td></tr>
         <tr><td style="padding:28px 0 0;">
@@ -127,6 +133,7 @@ export function buildInvoiceEmail({ invoice, client, pdf, from, to = client?.bil
     '',
     intro,
     ...(catchUpNote ? ['', catchUpNote] : []),
+    ...(pastDueNote ? ['', pastDueNote] : []),
     '',
     `Invoice #${invoice.number}`,
     ...textLines,

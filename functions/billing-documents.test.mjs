@@ -104,6 +104,20 @@ test('a first invoice explains that its lead line covers every lead to date', ()
   assert.match(message.text, /every lead we've sent your way so far \(15 in total\)/);
 });
 
+test('a past-due line adds a past-due notice to the email and rolls into the total', () => {
+  const lineItems = [
+    ...buildInvoiceLines(CAAH_BILLING_CLIENT, { periodLabel: 'November 2026', leadCount: 10, leadPeriodLabel: 'Through Nov 30, 2026' }),
+    { kind: 'past_due', description: 'Past due balance — October 2026 invoice', periodLabel: 'Past due', quantity: 1, unitCents: 100000, amountCents: 100000 }
+  ];
+  const invoice = invoiceWith({ lineItems, leadCount: 10, totalCents: totalCents(lineItems), payment: { payNowUrl: PAY_URL } });
+  assert.equal(invoice.totalCents, 355000, '$1,800 + 10 × $75 + $1,000 past due');
+  const message = buildInvoiceEmail({ invoice, client: CAAH_BILLING_CLIENT, pdf: Buffer.from('x'), from: 'x@bitesites.org' });
+  assert.match(message.html, /Past-due notice: this invoice includes \$1,000 that is past due/);
+  assert.match(message.text, /Past-due notice: this invoice includes \$1,000 that is past due/);
+  const clean = buildInvoiceEmail({ invoice: invoiceWith({ payment: { payNowUrl: PAY_URL } }), client: CAAH_BILLING_CLIENT, pdf: Buffer.from('x'), from: 'x@bitesites.org' });
+  assert.doesNotMatch(clean.html, /Past-due notice/);
+});
+
 test('the invoice email escapes client-provided text and refuses to send without a recipient or PDF', () => {
   const client = { ...CAAH_BILLING_CLIENT, contactName: '<script>alert(1)</script>' };
   const lineItems = [{ kind: 'custom', description: '<img src=x onerror=alert(1)>', periodLabel: 'November 2026', quantity: 1, unitCents: 100, amountCents: 100 }];

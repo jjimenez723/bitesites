@@ -11,7 +11,7 @@ export const DEFAULT_DUE_DAYS = 15;
 export const DEFAULT_TERMS = 'Payment is due within 15 days of the invoice date';
 export const INVOICE_STATUSES = Object.freeze(['draft', 'finalized', 'sent', 'paid', 'payment_failed', 'void']);
 export const PAYMENT_METHODS = Object.freeze(['stripe', 'zelle', 'check', 'other']);
-export const LINE_KINDS = Object.freeze(['retainer', 'leads', 'custom']);
+export const LINE_KINDS = Object.freeze(['retainer', 'leads', 'custom', 'past_due']);
 
 // The issuer block printed on every invoice. Public business contact details,
 // exactly as they appear on the foundation invoice (CAAH #011).
