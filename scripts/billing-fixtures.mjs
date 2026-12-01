@@ -21,7 +21,7 @@ export const CAAH_BILLING_CLIENT = Object.freeze({
   approvalMode: 'manual',
   // Invoice #011 is the one dated December 1, 2026 (for November 2026).
   invoiceNumberNext: 11,
-  terms: 'Payment is due within 15-30 days of the invoice dates',
+  terms: 'Payment is due within 15 days of the invoice date',
   active: true,
   autopay: { enabled: false }
 });

@@ -7,8 +7,8 @@
 
 export const BILLING_TIME_ZONE = 'America/New_York';
 export const DEFAULT_LEAD_RATE_CENTS = 7500;
-export const DEFAULT_DUE_DAYS = 30;
-export const DEFAULT_TERMS = 'Payment is due within 15-30 days of the invoice dates';
+export const DEFAULT_DUE_DAYS = 15;
+export const DEFAULT_TERMS = 'Payment is due within 15 days of the invoice date';
 export const INVOICE_STATUSES = Object.freeze(['draft', 'finalized', 'sent', 'paid', 'payment_failed', 'void']);
 export const PAYMENT_METHODS = Object.freeze(['stripe', 'zelle', 'check', 'other']);
 export const LINE_KINDS = Object.freeze(['retainer', 'leads', 'custom']);

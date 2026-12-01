@@ -24,7 +24,7 @@ const periodLabel = 'November 2026';
 const lineItems = buildInvoiceLines(client, { periodLabel, leadCount, leadPeriodLabel: catchUpLeadLabel('2026-11-30') });
 const base = {
   leadsCatchUp: true,
-  clientId: 'caah', number: '011', issueDate: '2026-12-01', dueDate: '2026-12-31',
+  clientId: 'caah', number: '011', issueDate: '2026-12-01', dueDate: '2026-12-16',
   periodStart: '2026-11-01', periodEnd: '2026-11-30', periodLabel,
   lineItems, leadCount, totalCents: totalCents(lineItems), currency: 'usd'
 };

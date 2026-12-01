@@ -68,7 +68,7 @@ month and a re-run is a no-op.
 | Field | Notes |
 |---|---|
 | `clientId`, `number` (`"011"`), `currency: 'usd'` | |
-| `issueDate`, `dueDate`, `periodStart`, `periodEnd` | ISO calendar dates `YYYY-MM-DD` (New York), `periodEnd` inclusive. Due = issue + 30 days |
+| `issueDate`, `dueDate`, `periodStart`, `periodEnd` | ISO calendar dates `YYYY-MM-DD` (New York), `periodEnd` inclusive. Due = issue + 15 days |
 | `periodLabel` | `November 2026` |
 | `lineItems: [{ kind, description, periodLabel, quantity, unitCents, amountCents }]` | `kind` is `retainer`, `leads` or `custom`; amounts are always `quantity × unitCents`, recomputed on the server |
 | `leadCount` | `null` until pulled or entered; a lead-billing draft cannot be finalized while null |

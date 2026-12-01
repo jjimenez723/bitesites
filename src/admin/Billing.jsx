@@ -344,7 +344,7 @@ function ClientForm({ client, onSaved }) {
     approvalMode: client?.approvalMode || 'manual',
     invoiceNumberNext: client?.invoiceNumberNext || 1,
     catchUpLeads: client?.catchUpLeads === true,
-    terms: client?.terms || 'Payment is due within 15-30 days of the invoice dates',
+    terms: client?.terms || 'Payment is due within 15 days of the invoice date',
     active: client?.active !== false
   }));
   const [busy, setBusy] = useState(false);

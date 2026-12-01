@@ -18,7 +18,7 @@ const seed = {
   clients: [{ id: 'caah', ...CAAH_BILLING_CLIENT }],
   invoices: [{
     id: 'caah_2026-11', clientId: 'caah', clientName: CAAH_BILLING_CLIENT.name, number: '011',
-    issueDate: '2026-12-01', dueDate: '2026-12-31', periodStart: '2026-11-01', periodEnd: '2026-11-30',
+    issueDate: '2026-12-01', dueDate: '2026-12-16', periodStart: '2026-11-01', periodEnd: '2026-11-30',
     periodLabel: 'November 2026', lineItems, leadCount: null, totalCents: totalCents(lineItems), currency: 'usd',
     status: 'draft', autopay: false, payment: {}, pdfPath: '', email: {},
     leadPull: { source: 'wordpress', status: 'failed', at: '2026-12-01T11:00:00.000Z', error: 'The WordPress site rejected the lead-count secret.' }

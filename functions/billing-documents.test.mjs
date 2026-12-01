@@ -12,7 +12,7 @@ const reEscape = value => value.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 const invoiceWith = (overrides = {}) => {
   const lineItems = buildInvoiceLines(CAAH_BILLING_CLIENT, { periodLabel: 'November 2026', leadCount: 12 });
   return {
-    id: 'caah_2026-11', clientId: 'caah', number: '011', issueDate: '2026-12-01', dueDate: '2026-12-31',
+    id: 'caah_2026-11', clientId: 'caah', number: '011', issueDate: '2026-12-01', dueDate: '2026-12-16',
     periodStart: '2026-11-01', periodEnd: '2026-11-30', periodLabel: 'November 2026',
     lineItems, leadCount: 12, totalCents: totalCents(lineItems), currency: 'usd',
     status: 'finalized', autopay: false, payment: {}, ...overrides
@@ -83,7 +83,7 @@ test('the invoice email attaches the PDF and mirrors the payment call to action'
   assert.match(payNow.html, /Technology Consultation &amp; Marketing/);
   assert.doesNotMatch(payNow.html, /every lead we/, 'a normal month has no catch-up note');
   assert.ok(payNow.text.includes(`Pay by bank (ACH): ${PAY_URL}\nPay by card: ${CARD_URL}`));
-  assert.match(payNow.text, /Due by December 31, 2026/);
+  assert.match(payNow.text, /Due by December 16, 2026/);
   assert.ok(payNow.tags.some(tag => tag.name === 'category' && tag.value === 'invoice'));
 
   const autopay = buildInvoiceEmail({ invoice: invoiceWith({ autopay: true, payment: { payNowUrl: PAY_URL } }), client: CAAH_BILLING_CLIENT, pdf, from: 'x@bitesites.org' });

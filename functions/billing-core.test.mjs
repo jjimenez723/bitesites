@@ -66,7 +66,7 @@ test('the December 1 run drafts CAAH #011 for November with the pulled lead coun
   assert.equal(invoice.number, '011');
   assert.equal(invoice.status, 'draft');
   assert.equal(invoice.issueDate, '2026-12-01');
-  assert.equal(invoice.dueDate, '2026-12-31');
+  assert.equal(invoice.dueDate, '2026-12-16');
   assert.equal(invoice.periodLabel, 'November 2026');
   assert.equal(invoice.leadCount, 12);
   assert.equal(invoice.leadPull.status, 'pulled');
