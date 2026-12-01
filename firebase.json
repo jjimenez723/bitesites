@@ -42,6 +42,13 @@
         }
       },
       {
+        "source": "/api/postmark-events",
+        "function": {
+          "functionId": "recordPostmarkEvent",
+          "region": "us-central1"
+        }
+      },
+      {
         "source": "/api/resend-events",
         "function": {
           "functionId": "recordResendEvent",
