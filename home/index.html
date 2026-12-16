@@ -24,10 +24,10 @@
 <meta name="twitter:title" content="BiteSites | Turn More Inquiries Into Customers." />
 <meta name="twitter:description" content="Based in New Jersey, serving businesses nationwide. Websites, local visibility, lead recovery, AI receptionists, and follow-up in one connected system." />
 <meta name="twitter:image" content="https://bitesites.org/og-cover-v2.jpg" />
-<link rel="canonical" href="/" />
+<link rel="canonical" href="https://bitesites.org/" />
 <script>
-/* links that pointed at sections of the previous home page (lead form, pricing, consultation) keep working */
-(function(){var old=/^#(start|consultation|pricing|services|portfolio|about|ai-receptionist)$/;function go(){if(old.test(location.hash))location.replace('/start'+location.search+location.hash)}addEventListener('hashchange',go);go()})();
+/* links into the retired one-page site land on the page that replaced each section */
+(function(){var to={'#start':'/audit','#pricing':'/pricing','#consultation':'/book','#services':'/services','#ai-receptionist':'/agents','#portfolio':'#work','#about':'#team'};function go(){var t=to[location.hash];if(!t)return;if(t.charAt(0)==='#')location.replace(t);else location.replace(t+location.search)}addEventListener('hashchange',go);go()})();
 </script>
 <meta name="theme-color" content="#F6F3EC">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -97,9 +97,8 @@ h2 i{font:italic 400 1em/1 var(--serif)}
 .card p{font:italic 400 clamp(26px,3.2vw,42px)/1.12 var(--serif)}
 .pipe{display:flex;gap:6px}.pipe i{flex:1;height:8px;border-radius:9px;background:color-mix(in srgb,var(--on) 25%,transparent);transition:background .3s}.pipe i.on{background:var(--on)}
 /* services */
-.svc{display:grid;grid-template-columns:repeat(2,1fr);gap:0;border-top:2px solid var(--ink)}
-.svc article{padding:30px 28px 34px 0;border-bottom:1px solid var(--line)}
-.svc article:nth-child(odd){border-right:1px solid var(--line)}.svc article:nth-child(even){padding-left:28px}
+.svc{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.svc article{padding:34px 30px;background:var(--paper2);border-radius:26px}
 .svc h3{font-size:clamp(24px,2.6vw,34px);font-weight:800;letter-spacing:-.025em;line-height:1.05;margin:6px 0 10px}
 .svc p{color:var(--mute)}.svc ul{margin:12px 0 16px 18px;font-size:15px}.svc li{margin:3px 0}
 /* work */
@@ -151,6 +150,22 @@ details p{padding:0 0 24px;max-width:70ch;color:var(--mute)}
 .close h2{margin:0 auto 34px;max-width:14ch;font-size:clamp(40px,8vw,120px)}
 .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:70px;padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--mute);text-align:left}
 .tag{position:fixed;left:14px;bottom:14px;z-index:40;font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:6px 10px;border-radius:999px}
+@property --bite{syntax:'<length>';inherits:false;initial-value:26px}
+.bitten{--bite:26px;transition:--bite .45s cubic-bezier(.34,1.56,.64,1),transform .35s cubic-bezier(.22,1,.36,1);
+-webkit-mask-image:radial-gradient(circle var(--bite) at calc(100% - 58px) -4px,#0000 98%,#000 100%),radial-gradient(circle var(--bite) at calc(100% - 26px) 22px,#0000 98%,#000 100%),radial-gradient(circle var(--bite) at calc(100% + 4px) 56px,#0000 98%,#000 100%);
+mask-image:radial-gradient(circle var(--bite) at calc(100% - 58px) -4px,#0000 98%,#000 100%),radial-gradient(circle var(--bite) at calc(100% - 26px) 22px,#0000 98%,#000 100%),radial-gradient(circle var(--bite) at calc(100% + 4px) 56px,#0000 98%,#000 100%);
+-webkit-mask-composite:source-in;mask-composite:intersect}
+a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform:rotate(-1deg) translateY(-4px)}
+.bites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.bite-card{display:flex;flex-direction:column;gap:12px;justify-content:space-between;min-height:250px;padding:30px 28px;border-radius:26px;background:#FFD21F;color:#131313;text-decoration:none}
+.bite-card:nth-child(3n+2){background:#131313;color:#F6F3EC}
+.bite-card:nth-child(3n){background:#EDE9DF}
+.bite-card small{font:italic 400 22px/1.2 'Newsreader',Georgia,serif;max-width:16ch}
+.bite-card strong{display:block;font:800 clamp(24px,2.6vw,34px)/1.02 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.03em}
+.bite-card span{font-size:15px;opacity:.82}
+.bite-card b{font-size:14px;font-weight:700}
+@media (max-width:900px){.bites{grid-template-columns:1fr 1fr}}
+@media (max-width:620px){.bites{grid-template-columns:1fr}.bite-card{min-height:0}}
 /* motion gating */
 .js .rv{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
 .js .rv.in{opacity:1;transform:none}
@@ -158,7 +173,7 @@ details p{padding:0 0 24px;max-width:70ch;color:var(--mute)}
  .nav nav{display:none}
  .step{grid-template-columns:50px 1fr;}.step .pr,.step p,.step a{grid-column:2}
  .rec,.agents .wrap{grid-template-columns:1fr}
- .svc,.work{grid-template-columns:1fr}.svc article:nth-child(odd){border-right:0}.svc article:nth-child(even){padding-left:0}
+ .svc,.work{grid-template-columns:1fr}
  .proj:nth-child(even){margin-top:0}
  .who{grid-template-columns:1fr 1fr}.team{grid-template-columns:1fr}.reels{gap:10px}.appr{grid-template-columns:1fr 1fr}
  .tag{display:none}
@@ -183,8 +198,8 @@ details p{padding:0 0 24px;max-width:70ch;color:var(--mute)}
 <a class="skip" href="#system">Skip to content</a>
 <header class="nav">
   <a class="brand" href="#top" aria-label="BiteSites, back to top"><img src="/home-assets/bitesites-logo-mark.webp" alt="" width="42" height="42"><span>BiteSites</span></a>
-  <nav aria-label="Main"><a href="#system">The system</a><a href="#work">Work</a><a href="#team">Team</a><a href="#faq">FAQ</a></nav>
-  <a class="btn sm" href="/start#start">Get my free revenue audit</a>
+  <nav aria-label="Main"><a href="/services">Services</a><a href="/pricing">Pricing</a><a href="#work">Work</a><a href="#team">Team</a><a href="/faq">FAQ</a></nav>
+  <a class="btn sm" href="/audit">Get my free revenue audit</a>
 </header>
 
 <main id="top">
@@ -206,8 +221,22 @@ details p{padding:0 0 24px;max-width:70ch;color:var(--mute)}
     <p class="swap" aria-live="off">BiteSites builds revenue systems for local businesses.<br>Right now: <b id="swapWord">Websites</b></p>
     <h1 class="rv">Stop losing <em>leads.</em> Turn more inquiries into customers.</h1>
     <p class="sub rv">BiteSites builds the digital systems local businesses use to get found, answer faster, follow up automatically, book more work, and track what actually drives revenue.</p>
-    <div class="rv"><a class="btn" href="/start#start">Get my free revenue audit <span aria-hidden="true">→</span></a>
+    <div class="rv"><a class="btn" href="/audit">Get my free revenue audit <span aria-hidden="true">→</span></a>
     <p class="fine">The introductory review is free, with no purchase commitment.</p></div>
+  </div>
+</section>
+
+<section id="bite" aria-labelledby="bite-h">
+  <div class="wrap">
+    <div class="sh"><h2 id="bite-h" class="rv">Are these things biting at you? <i>Bite back.</i></h2><p class="lead rv">You don’t need to know tech or AI. Pick what’s bothering you and we’ll show you where to start.</p></div>
+    <div class="bites">
+      <a class="bite-card bitten" href="/services/ai-receptionists"><small>Calls you can’t get to?</small><div><strong>Take a bite out of missed calls</strong><span>AI that answers and hands off to your team.</span></div><b>Bite back →</b></a>
+      <a class="bite-card bitten" href="/services/revenue-tracking"><small>Ad money vanishing?</small><div><strong>Take a bite out of ads</strong><span>See which inquiries your spend actually brings in.</span></div><b>Bite back →</b></a>
+      <a class="bite-card bitten" href="/audit?service=social"><small>Posting when you remember?</small><div><strong>Take a bite out of social media</strong><span>Show up consistently without it eating your week.</span></div><b>Bite back →</b></a>
+      <a class="bite-card bitten" href="/services/ai-consulting"><small>AI everywhere, no idea where to start?</small><div><strong>Take a bite out of AI</strong><span>A plain-English plan. No tech background needed.</span></div><b>Bite back →</b></a>
+      <a class="bite-card bitten" href="/services/follow-up-automation"><small>Quotes going quiet?</small><div><strong>Take a bite out of follow-up</strong><span>Reminders and next steps that don’t rely on memory.</span></div><b>Bite back →</b></a>
+      <a class="bite-card bitten" href="/services/websites-local-seo"><small>Customers can’t find you?</small><div><strong>Take a bite out of being invisible</strong><span>A website and local search built to get the inquiry.</span></div><b>Bite back →</b></a>
+    </div>
   </div>
 </section>
 
@@ -239,12 +268,12 @@ details p{padding:0 0 24px;max-width:70ch;color:var(--mute)}
   <div class="wrap">
     <div class="sh"><h2 id="svc-h" class="rv">Five systems, <i>scoped around your business.</i></h2></div>
     <div class="svc">
-      <article class="rv"><span class="cap">A</span><h3>Lead recovery</h3><p>Connect missed calls, website inquiries, and open estimates to a clear response and follow-up process.</p><ul><li>Missed-call recovery and response routing</li><li>Lead qualification and team notifications</li><li>Estimate follow-up and booking handoffs</li></ul><a class="tl" href="/services/lead-recovery">Explore lead recovery</a></article>
-      <article class="rv"><span class="cap">B</span><h3>Websites &amp; local visibility</h3><p>Make your services easier to discover, your work easier to trust, and your business easier to contact.</p><ul><li>Custom websites and clear quote or booking paths</li><li>Local search content and technical SEO</li><li>Search and AI visibility built on useful, crawlable information</li></ul><a class="tl" href="/services/websites-local-seo">Explore websites &amp; visibility</a></article>
-      <article class="rv"><span class="cap">C</span><h3>AI receptionists</h3><p>Answer inbound calls and website chats, qualify inquiries, connect calendars, and hand off to your team.</p><ul><li>Inbound phone and website chat assistance</li><li>Calendar and CRM integrations</li><li>Approved business answers and human handoff rules</li></ul><a class="tl" href="/services/ai-receptionists">Explore AI receptionists</a></article>
-      <article class="rv"><span class="cap">D</span><h3>Follow-up &amp; automation</h3><p>Keep estimates, appointments, and customer conversations moving without relying on someone to remember every task.</p><ul><li>CRM connections and automatic task routing</li><li>Estimate and appointment follow-up</li><li>Reactivation workflows for eligible existing contacts</li></ul><a class="tl" href="/services/follow-up-automation">Explore follow-up</a></article>
-      <article class="rv"><span class="cap">E</span><h3>Tracking &amp; attribution</h3><p>Connect your marketing activity to inquiries, appointments, customer outcomes, and revenue where the data is available.</p><ul><li>Form, call, and booking conversion measurement</li><li>Lead source and CRM pipeline reporting</li><li>Revenue attribution when sales data can be connected</li></ul><a class="tl" href="/services/revenue-tracking">Explore tracking</a></article>
-      <article class="rv"><span class="cap">+</span><h3>Social media and custom AI.</h3><p>We also offer social media management and custom AI projects. Scope, integrations and consent requirements are agreed before anything goes live.</p><p style="margin-top:18px"><a class="btn sm" href="/start#start">Get my free revenue audit</a></p></article>
+      <article class="rv bitten"><span class="cap">A</span><h3>Lead recovery</h3><p>Connect missed calls, website inquiries, and open estimates to a clear response and follow-up process.</p><ul><li>Missed-call recovery and response routing</li><li>Lead qualification and team notifications</li><li>Estimate follow-up and booking handoffs</li></ul><a class="tl" href="/services/lead-recovery">Explore lead recovery</a></article>
+      <article class="rv bitten"><span class="cap">B</span><h3>Websites &amp; local visibility</h3><p>Make your services easier to discover, your work easier to trust, and your business easier to contact.</p><ul><li>Custom websites and clear quote or booking paths</li><li>Local search content and technical SEO</li><li>Search and AI visibility built on useful, crawlable information</li></ul><a class="tl" href="/services/websites-local-seo">Explore websites &amp; visibility</a></article>
+      <article class="rv bitten"><span class="cap">C</span><h3>AI receptionists</h3><p>Answer inbound calls and website chats, qualify inquiries, connect calendars, and hand off to your team.</p><ul><li>Inbound phone and website chat assistance</li><li>Calendar and CRM integrations</li><li>Approved business answers and human handoff rules</li></ul><a class="tl" href="/services/ai-receptionists">Explore AI receptionists</a></article>
+      <article class="rv bitten"><span class="cap">D</span><h3>Follow-up &amp; automation</h3><p>Keep estimates, appointments, and customer conversations moving without relying on someone to remember every task.</p><ul><li>CRM connections and automatic task routing</li><li>Estimate and appointment follow-up</li><li>Reactivation workflows for eligible existing contacts</li></ul><a class="tl" href="/services/follow-up-automation">Explore follow-up</a></article>
+      <article class="rv bitten"><span class="cap">E</span><h3>Tracking &amp; attribution</h3><p>Connect your marketing activity to inquiries, appointments, customer outcomes, and revenue where the data is available.</p><ul><li>Form, call, and booking conversion measurement</li><li>Lead source and CRM pipeline reporting</li><li>Revenue attribution when sales data can be connected</li></ul><a class="tl" href="/services/revenue-tracking">Explore tracking</a></article>
+      <article class="rv bitten"><span class="cap">+</span><h3>Social media and custom AI.</h3><p>We also offer social media management and custom AI projects. Scope, integrations and consent requirements are agreed before anything goes live.</p><p style="margin-top:18px"><a class="btn sm" href="/audit">Get my free revenue audit</a></p></article>
     </div>
   </div>
 </section>
@@ -278,7 +307,7 @@ details p{padding:0 0 24px;max-width:70ch;color:var(--mute)}
 
 <section class="agents" aria-labelledby="ag-h">
   <div class="wrap">
-    <div><p class="cap" style="color:inherit">Our own AI agents</p><h2 id="ag-h" class="rv" style="margin:10px 0 18px">Meet <i>Byte</i> and <i>Bit.</i></h2><p class="rv" style="max-width:50ch;font-size:19px">Byte is BiteSites’ voice agent and Bit is our chat agent. They demonstrate service questions, lead capture, and booking tools. A client build is scoped around that business’s systems and rules.</p><p style="margin-top:20px"><a class="tl" href="/start#ai-receptionist">Try Byte and Bit on bitesites.org</a></p></div>
+    <div><p class="cap" style="color:inherit">Our own AI agents</p><h2 id="ag-h" class="rv" style="margin:10px 0 18px">Meet <i>Byte</i> and <i>Bit.</i></h2><p class="rv" style="max-width:50ch;font-size:19px">Byte is BiteSites’ voice agent and Bit is our chat agent. They demonstrate service questions, lead capture, and booking tools. A client build is scoped around that business’s systems and rules.</p><p style="margin-top:20px"><a class="tl" href="/agents">Try Byte and Bit on bitesites.org</a></p></div>
     <div class="bubbles" aria-hidden="true"><div class="bub"><span>Byte</span>Voice. <small>Picks up the phone.</small></div><div class="bub"><span>Bit</span>Chat. <small>Answers on your site.</small></div></div>
   </div>
 </section>
@@ -317,11 +346,11 @@ details p{padding:0 0 24px;max-width:70ch;color:var(--mute)}
   <div class="wrap">
     <p class="cap rv">Find the gap</p>
     <h2 class="rv" style="margin-top:14px">Where is your next customer <i>slipping away?</i></h2>
-    <p class="rv"><a class="btn" href="/start#start">Get my free revenue audit <span aria-hidden="true">→</span></a></p>
+    <p class="rv"><a class="btn" href="/audit">Get my free revenue audit <span aria-hidden="true">→</span></a></p>
     <p class="rv" style="margin-top:18px"><a class="tl" href="mailto:jensy@bitesites.org">jensy@bitesites.org</a></p>
     <p class="rv" style="margin-top:8px;font-size:14px;color:var(--mute)">The introductory review is free, with no purchase commitment.</p>
     <p class="rv" style="margin-top:22px;font-size:15px;color:var(--mute);max-width:52ch;margin-inline:auto"><b style="color:var(--ink)">BiteSites Instagram and socials:</b> These are under construction right now and under work, and will be available very soon.</p>
-    <div class="foot"><span>BiteSites · Based in New Jersey, serving businesses nationwide</span><span><a class="tl" href="/faq">FAQ</a> · <a class="tl" href="/pricing">Pricing</a> · <a class="tl" href="/start#consultation">Book a consultation</a> · <a class="tl" href="/privacy">Privacy</a> · <a class="tl" href="/terms">Terms</a></span></div>
+    <div class="foot"><span>BiteSites · Based in New Jersey, serving businesses nationwide</span><span><a class="tl" href="/faq">FAQ</a> · <a class="tl" href="/pricing">Pricing</a> · <a class="tl" href="/book">Book a consultation</a> · <a class="tl" href="/privacy">Privacy</a> · <a class="tl" href="/terms">Terms</a></span></div>
   </div>
 </footer>
 
@@ -436,7 +465,7 @@ details p{padding:0 0 24px;max-width:70ch;color:var(--mute)}
   if('ResizeObserver' in window) new ResizeObserver(function(){if(ready){size();draw(still?t0:performance.now())}}).observe(hero);
 })();
 </script>
-<a class="btn fab away" id="fab" href="/start#start">Get my free revenue audit <span aria-hidden="true">→</span></a>
+<a class="btn fab away" id="fab" href="/audit">Get my free revenue audit <span aria-hidden="true">→</span></a>
 <script>
 (function(){
   var fab=document.getElementById('fab'), first=document.querySelector('.hero .btn'), last=document.querySelector('.close .btn'), tick=0;

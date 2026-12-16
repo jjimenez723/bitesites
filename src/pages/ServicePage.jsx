@@ -1,19 +1,49 @@
-import React, { useEffect } from 'react';
+import React from 'react';
+import { Link } from 'react-router-dom';
 import { revenueServices } from '../content/revenue';
-import { startAnalytics } from '../lib/analytics';
-import StickyAuditCta from '../components/StickyAuditCta';
-import SocialLinks from '../components/SocialLinks';
+import Layout, { AUDIT_LABEL } from '../site/Layout';
 
-export function MarketingShell({ children }) {
-  useEffect(() => startAnalytics(), []);
-  return <div className="service-page"><header className="faq-header"><div className="wrap faq-header-inner"><a href="/" className="faq-brand"><img src="/favicon.svg" width="42" height="42" alt="" /><span>BiteSites</span></a><nav aria-label="Page navigation"><a href="/services">Services</a><a href="/faq">FAQ</a><a href="/#start" className="btn btn-ai">Get a free audit</a></nav></div></header>{children}<StickyAuditCta /><footer className="faq-footer wrap"><a className="faq-brand" href="/">BiteSites</a><span>Revenue systems for local businesses.</span><SocialLinks /><nav aria-label="Footer"><a href="/pricing">Pricing</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></nav></footer></div>;
-}
+export const serviceBite = {
+  recovery: 'Take a bite out of missed leads',
+  web: 'Take a bite out of being invisible',
+  ai: 'Take a bite out of missed calls',
+  followup: 'Take a bite out of follow-up',
+  tracking: 'Take a bite out of guesswork',
+  consulting: 'Take a bite out of AI'
+};
 
 export default function ServicePage({ service }) {
-  return <MarketingShell><main className="wrap service-page-main"><nav className="revenue-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/services">Services</a><span aria-hidden="true">/</span><span>{service.label}</span></nav>
-    <div className="service-page-hero"><p className="eyebrow gradient">{service.label}</p><h1>{service.heading}</h1><p className="lead">{service.description}</p><div className="hero-actions"><a className="btn btn-ai" href="/#start">Find my revenue leaks</a><a className="btn btn-ghost" href={service.key === 'ai' ? '/#ai-receptionist' : '/book'}>{service.key === 'ai' ? 'Try Byte & Bit' : 'Talk to BiteSites'}</a></div></div>
-    <div className="service-editorial"><section><h2>Where the opportunity gets lost</h2><p>{service.problem}</p></section><section><h2>How we connect the next step</h2><p>{service.approach}</p><ul>{service.bullets.map(item => <li key={item}>{item}</li>)}</ul></section><section><h2>What this looks like in practice</h2><p>{service.example}</p><a className="text-link" href="/#portfolio">Explore our work →</a></section><section><h2>What we scope together</h2><p>{service.scope}</p><a className="text-link" href="/pricing">See how pricing works →</a></section></div>
-    <section className="service-related"><h2>The other pieces of your system</h2><div>{service.related.map(slug => { const item = revenueServices.find(s => s.slug === slug); return <a key={slug} href={`/services/${slug}`}><strong>{item.label}</strong><span>{item.description}</span></a>; })}</div></section>
-    <section className="faq-cta"><div><p className="eyebrow gradient">Start with a clear next step</p><h2>Find the gap worth fixing first.</h2><p>Tell us how customers reach you today. We’ll review the path from inquiry to follow-up.</p></div><a className="btn btn-ai" href="/#start">Get a free revenue leak audit</a></section>
-  </main></MarketingShell>;
+  return <Layout>
+    <div className="wrap site-head">
+      <nav className="crumbs" aria-label="Breadcrumb"><Link to="/">Home</Link><span aria-hidden="true">/</span><Link to="/services">Services</Link><span aria-hidden="true">/</span><span>{service.label}</span></nav>
+      <p className="bite-tag">{serviceBite[service.key]}</p>
+      <h1>{service.heading}</h1>
+      <p className="lead">{service.description}</p>
+      <div className="site-actions">
+        <Link className="btn" to="/audit">{AUDIT_LABEL} →</Link>
+        <Link className="btn ghost" to={service.key === 'ai' ? '/agents' : '/book'}>{service.key === 'ai' ? 'Try Byte & Bit' : 'Book a call'}</Link>
+      </div>
+    </div>
+    <section className="site-section tint">
+      <div className="wrap cols">
+        <div className="bite-panel bitten"><p className="cap">What’s biting</p><h2>{service.problem.split('. ')[0]}.</h2><p>{service.problem.slice(service.problem.indexOf('. ') + 2)}</p></div>
+        <div><p className="cap">How we bite back</p><p>{service.approach}</p><ul className="ticks">{service.bullets.map(item => <li key={item}>{item}</li>)}</ul></div>
+      </div>
+    </section>
+    <section className="site-section">
+      <div className="wrap cols">
+        <div><h3>What this looks like in practice</h3><p>{service.example}</p><p><a className="tl" href="/#work">See our work</a></p></div>
+        <div><h3>What we scope together</h3><p>{service.scope}</p><p><Link className="tl" to="/pricing">How pricing works</Link></p></div>
+      </div>
+    </section>
+    <section className="site-section tint">
+      <div className="wrap">
+        <div className="sh"><h2>Take the next <i>bite.</i></h2></div>
+        <div className="bites">{service.related.concat('ai-consulting').filter((slug, i, all) => slug !== service.slug && all.indexOf(slug) === i).map(slug => {
+          const item = revenueServices.find(entry => entry.slug === slug);
+          return <Link className="bite-card bitten" key={slug} to={`/services/${slug}`}><small>{serviceBite[item.key]}</small><div><strong>{item.label}</strong><span>{item.description}</span></div><b>Bite back →</b></Link>;
+        })}</div>
+      </div>
+    </section>
+  </Layout>;
 }

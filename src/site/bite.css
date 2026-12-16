@@ -1,0 +1,17 @@
+/* The bite: three overlapping circles taken out of the top-right corner. Shared with home/index.html. */
+@property --bite{syntax:'<length>';inherits:false;initial-value:26px}
+.bitten{--bite:26px;transition:--bite .45s cubic-bezier(.34,1.56,.64,1),transform .35s cubic-bezier(.22,1,.36,1);
+-webkit-mask-image:radial-gradient(circle var(--bite) at calc(100% - 58px) -4px,#0000 98%,#000 100%),radial-gradient(circle var(--bite) at calc(100% - 26px) 22px,#0000 98%,#000 100%),radial-gradient(circle var(--bite) at calc(100% + 4px) 56px,#0000 98%,#000 100%);
+mask-image:radial-gradient(circle var(--bite) at calc(100% - 58px) -4px,#0000 98%,#000 100%),radial-gradient(circle var(--bite) at calc(100% - 26px) 22px,#0000 98%,#000 100%),radial-gradient(circle var(--bite) at calc(100% + 4px) 56px,#0000 98%,#000 100%);
+-webkit-mask-composite:source-in;mask-composite:intersect}
+a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform:rotate(-1deg) translateY(-4px)}
+.bites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.bite-card{display:flex;flex-direction:column;gap:12px;justify-content:space-between;min-height:250px;padding:30px 28px;border-radius:26px;background:#FFD21F;color:#131313;text-decoration:none}
+.bite-card:nth-child(3n+2){background:#131313;color:#F6F3EC}
+.bite-card:nth-child(3n){background:#EDE9DF}
+.bite-card small{font:italic 400 22px/1.2 'Newsreader',Georgia,serif;max-width:16ch}
+.bite-card strong{display:block;font:800 clamp(24px,2.6vw,34px)/1.02 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.03em}
+.bite-card span{font-size:15px;opacity:.82}
+.bite-card b{font-size:14px;font-weight:700}
+@media (max-width:900px){.bites{grid-template-columns:1fr 1fr}}
+@media (max-width:620px){.bites{grid-template-columns:1fr}.bite-card{min-height:0}}
