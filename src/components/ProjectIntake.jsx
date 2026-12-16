@@ -129,7 +129,7 @@ export default function ProjectIntake({ selectedServices, setSelectedServices })
   return <section className="project-intake" id="start" aria-labelledby={`${id}-title`}>
     <div className="wrap">
       <div className="project-intro">
-        <div><p className="eyebrow gradient">Your free revenue leak audit</p><h2 id={`${id}-title`}>Find what’s missing. <span>Build what’s next.</span></h2></div>
+        <div><p className="eyebrow">Your free revenue leak audit</p><h1 id={`${id}-title`}>Tell us what’s biting. <span>Bite back.</span></h1></div>
         <p>A few quick questions.<br /> A clearer path to more customers.</p>
       </div>
       <noscript><p>To request your free audit or discuss a project, email <a href="mailto:jensy@bitesites.org">jensy@bitesites.org</a>. Enable JavaScript to use the guided form.</p></noscript>

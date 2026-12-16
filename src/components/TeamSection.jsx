@@ -1,6 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import eidanPoster from '../assets/team/eidan-jimenez.webp';
-import eidanVideo from '../assets/team/eidan-jimenez.mp4';
 import jensyPoster from '../assets/team/jensy-jimenez.webp';
 import jensyVideo from '../assets/team/jensy-jimenez.mp4';
 import jonathanPoster from '../assets/team/jonathan-arroyo.webp';
@@ -11,7 +9,7 @@ const teamMembers = [
     name: 'Jensy Jimenez',
     initials: 'JJ',
     role: 'CEO & Founder',
-    bio: 'The head, hands, and heart behind BiteSites—leading the vision while staying close to every part of the operation.',
+    bio: 'The head, hands, and heart behind BiteSites, leading the vision while staying close to every part of the operation.',
     poster: jensyPoster,
     video: jensyVideo,
     color: '#b598ff'
@@ -20,19 +18,10 @@ const teamMembers = [
     name: 'Jonathan Arroyo',
     initials: 'JA',
     role: 'Co-Founder & AI Architect',
-    bio: 'Designs and builds custom AI workflows for BiteSites and our partners. Hands-on across the business—except social media.',
+    bio: 'Designs and builds custom AI workflows for BiteSites and our partners. Hands-on across the business.',
     poster: jonathanPoster,
     video: jonathanVideo,
     color: '#7ec9ff'
-  },
-  {
-    name: 'Eidan Jimenez',
-    initials: 'EJ',
-    role: 'Lead Database Engineer',
-    bio: 'Data science–trained and focused on the systems that keep our data structured, reliable, and ready to scale.',
-    poster: eidanPoster,
-    video: eidanVideo,
-    color: '#f1a6ce'
   }
 ];
 
@@ -200,7 +189,7 @@ export function TeamSection() {
           <div className="eyebrow gradient">The people behind the work</div>
           <h2>Meet the team<br />in our orbit.</h2>
         </div>
-        <p>Three perspectives, one shared standard. Choose a team member to bring their story into focus.</p>
+        <p>Two perspectives, one shared standard. Choose a team member to bring their story into focus.</p>
       </div>
 
       <div

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import logoMark from '../assets/bitesites-logo-mark.webp';
+import logoMark from '../site/mark.webp';
+import '../site/site.css';
+import '../thank-you.css';
 
 const REDIRECT_SECONDS = 12;
 
@@ -51,7 +53,7 @@ export default function ThankYou() {
   const progress = useMemo(() => `${(remaining / REDIRECT_SECONDS) * 360}deg`, [remaining]);
 
   return (
-    <main className="thank-you-page">
+    <main className="site thank-you-page">
       <div className="thank-you-aurora" aria-hidden="true"><i /><i /><i /></div>
 
       <Link className="thank-you-brand" to="/" aria-label="BiteSites home">

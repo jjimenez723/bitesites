@@ -47,6 +47,10 @@ export function metadataForPath(pathname) {
   const route = pathname.replace(/\/+$/, '') || '/';
   if (route === '/') return homeMeta;
   if (route === '/faq') return faqMeta;
+  if (route === '/audit') return { title: 'Free Revenue Leak Audit | BiteSites', description: 'Tell us how customers reach you and we will show you where they slip away. The introductory review is free.', canonical: `${SITE_URL}/audit`,
+    schema: { '@context': 'https://schema.org', '@graph': [organization, breadcrumbSchema([['Home', '/'], ['Free revenue audit', '/audit']])] } };
+  if (route === '/agents') return { title: 'Byte & Bit: AI Voice and Chat Receptionists | BiteSites', description: 'Talk to Byte, our voice AI receptionist, and chat with Bit, our AI chat receptionist.', canonical: `${SITE_URL}/agents`,
+    schema: { '@context': 'https://schema.org', '@graph': [organization, breadcrumbSchema([['Home', '/'], ['Byte & Bit', '/agents']])] } };
   const service = revenueServices.find(item => route === `/services/${item.slug}`);
   if (service) return {
     title: `${({ ai: 'Voice AI Receptionists & AI Phone Agents', consulting: 'AI Consulting for Local & Small Businesses' })[service.key] || service.heading} | BiteSites`,

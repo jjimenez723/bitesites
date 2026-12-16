@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { feedbackErrorMessage, loadEmailPreferences, saveEmailPreferences } from '../lib/feedback';
-import logo from '../assets/bitesites-logo-full.webp';
+import logo from '../site/mark.webp';
 import '../feedback.css';
 
 export default function EmailPreferences() {
