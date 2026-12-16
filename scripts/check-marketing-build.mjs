@@ -1,5 +1,6 @@
 // Stop Hosting releases that omit the public redesign or crawlable SEO pages.
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
@@ -9,9 +10,11 @@ import { metadataForPath } from '../src/content/seo.js';
 
 const dist = resolve(process.argv[2] || fileURLToPath(new URL('../dist', import.meta.url)));
 const read = file => readFile(resolve(dist, file), 'utf8');
+// After scripts/place-home.mjs has run, the React home page is app.html and index.html is the static home page.
+const appHome = existsSync(resolve(dist, 'app.html')) ? 'app.html' : 'index.html';
 const routes = ['/', '/services', '/pricing', '/faq', ...revenueServices.map(service => `/services/${service.slug}`)];
 for (const route of routes) {
-  const html = await read(route === '/' ? 'index.html' : `${route.slice(1)}.html`);
+  const html = await read(route === '/' ? appHome : `${route.slice(1)}.html`);
   const meta = metadataForPath(route);
   const title = meta.title.replaceAll('&', '&amp;');
   assert.ok(html.includes(`<title>${title}</title>`), `${route}: current search title is missing`);
