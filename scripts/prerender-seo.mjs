@@ -12,6 +12,8 @@ import { faqItems } from '../src/content/faq.js';
 import { positioning } from '../src/content/revenue.js';
 import { localPages } from '../src/content/local.js';
 import { notAffiliated } from '../src/content/business.js';
+import { caseStudies } from '../src/content/work.js';
+import { socialProfiles } from '../src/content/social.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = path.join(root, 'dist');
@@ -81,6 +83,19 @@ try {
     const body = render(React.createElement(LocalPage, { page }));
     await writeFile(file, withMetadata(template, metadataForPath(page.path)).replace('<div id="root"></div>', () => `<div id="root">${body}</div>`));
   }
+  const { default: CaseStudy } = await vite.ssrLoadModule('/src/pages/CaseStudy.jsx');
+  await mkdir(path.join(dist, 'work'), { recursive: true });
+  for (const study of caseStudies) {
+    currentRoute = study.path;
+    const body = render(React.createElement(CaseStudy, { study }));
+    await writeFile(path.join(dist, `${study.path.slice(1)}.html`), withMetadata(template, metadataForPath(study.path)).replace('<div id="root"></div>', () => `<div id="root">${body}</div>`));
+  }
+  // Served by Firebase Hosting, with a 404 status, for any address that has no page.
+  // The canonical is dropped: a missing page must not point at an address of its own.
+  const { default: NotFound } = await vite.ssrLoadModule('/src/pages/NotFound.jsx');
+  currentRoute = '/404';
+  const missing = render(React.createElement(NotFound));
+  await writeFile(path.join(dist, '404.html'), withMetadata(template, metadataForPath('/404')).replace(/<link rel="canonical"[^>]*>\s*/, '').replace('<div id="root"></div>', () => `<div id="root">${missing}</div>`));
   // The legal pages and the booking page were metadata-only, so a reader without
   // JavaScript got an empty document with no heading. The legal text is static
   // and renders as it is. Booking is a live calendar, so it gets its heading and
@@ -108,11 +123,15 @@ try {
     ...revenueServices.map(service => `- [${service.label}](${SITE_URL}/services/${service.slug}): ${service.description}`), '',
     '## New Jersey and New York',
     ...localPages.map(page => `- [${page.label}](${SITE_URL}${page.path}): ${page.answer}`), '',
+    '## Case studies',
+    ...caseStudies.map(study => `- [${study.label}](${SITE_URL}${study.path}): ${study.answer}`), '',
     '## Key pages',
     `- [Free revenue leak audit](${SITE_URL}/audit): five-step project and audit request form`,
     `- [Pricing](${SITE_URL}/pricing): how pricing and project scope work`,
     `- [FAQ](${SITE_URL}/faq): ${faqItems.length} answers about services, AI, pricing, ownership and support`,
     `- [Book a consultation](${SITE_URL}/book)`, '',
+    '## Official profiles',
+    ...socialProfiles.map(profile => `- [${profile.label}](${profile.url})`), '',
     '## Frequently asked questions',
     ...faqItems.map(item => `### ${item.question}\n${item.answer}\n`)
   ].join('\n');

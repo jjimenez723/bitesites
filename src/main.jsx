@@ -17,6 +17,9 @@ import ServicesOverview from './pages/ServicesOverview';
 import Pricing from './pages/Pricing';
 import LocalPage from './pages/LocalPage';
 import { localPages } from './content/local';
+import CaseStudy from './pages/CaseStudy';
+import { caseStudies } from './content/work';
+import NotFound from './pages/NotFound';
 import ComingSoon from './pages/ComingSoon';
 import Join from './pages/Join';
 import Audit from './pages/Audit';
@@ -27,17 +30,18 @@ import Agents from './pages/Agents';
 // should have to download. It only loads once someone navigates to /admin.
 const AdminApp = lazy(() => import('./admin/AdminApp'));
 
-// The home page is static (home/index.html). Anything that reaches the app without a page of its
-// own goes there, and links into the retired one-page site land on the page that replaced them.
+// The home page is static (home/index.html). Links into the retired one-page site land on the page
+// that replaced them; any other address without a page of its own is a real 404 (dist/404.html).
 const moved = { '#start': '/audit', '#pricing': '/pricing', '#consultation': '/book', '#services': '/services', '#system': '/services', '#industries': '/services', '#ai-receptionist': '/agents', '#portfolio': '/#work', '#about': '/#team', '#team': '/#team' };
-function ToHome() {
+function MovedOrMissing() {
   const { search, hash } = useLocation();
   const target = moved[hash];
   const service = new URLSearchParams(search).get('service');
   useEffect(() => {
-    if (!target) window.location.replace(service ? `/audit${search}` : `/${search}`);
-    else if (target.startsWith('/#')) window.location.replace(target);
+    if (!target && service) window.location.replace(`/audit${search}`);
+    else if (target?.startsWith('/#')) window.location.replace(target);
   }, [target, service, search]);
+  if (!target && !service) return <NotFound />;
   return target && !target.startsWith('/#') ? <Navigate to={target + search} replace /> : null;
 }
 
@@ -52,6 +56,7 @@ createRoot(document.getElementById('root')).render(
       <Route path="/pricing" element={<Pricing />} />
       {revenueServices.map(service => <Route key={service.slug} path={`/services/${service.slug}`} element={<ServicePage service={service} />} />)}
       {localPages.map(page => <Route key={page.path} path={page.path} element={<LocalPage page={page} />} />)}
+      {caseStudies.map(study => <Route key={study.path} path={study.path} element={<CaseStudy study={study} />} />)}
       <Route path="/terms" element={<Terms />} />
       <Route path="/privacy" element={<Privacy />} />
       <Route path="/feedback" element={<Feedback />} />
@@ -64,7 +69,7 @@ createRoot(document.getElementById('root')).render(
       <Route path="/book" element={<Book />} />
       <Route path="/questionnaire" element={<Questionnaire />} />
       <Route path="/admin/*" element={<Suspense fallback={<div>Loading dashboard…</div>}><AdminApp /></Suspense>} />
-      <Route path="*" element={<ToHome />} />
+      <Route path="*" element={<MovedOrMissing />} />
     </Routes>
   </BrowserRouter>
 );

@@ -198,7 +198,19 @@
         "destination": "/events/hclacc_2026_2027_schedule.ics"
       },
       {
-        "source": "**",
+        "source": "/admin",
+        "destination": "/app.html"
+      },
+      {
+        "source": "/admin/**",
+        "destination": "/app.html"
+      },
+      {
+        "source": "/pay/success",
+        "destination": "/app.html"
+      },
+      {
+        "source": "/pay/cancel",
         "destination": "/app.html"
       }
     ],
@@ -289,6 +301,18 @@
             "value": "attachment; filename=\"hclacc_2026_2027_schedule.ics\""
           }
         ]
+      }
+    ],
+    "redirects": [
+      {
+        "source": "/start",
+        "destination": "/audit",
+        "type": 301
+      },
+      {
+        "source": "/work",
+        "destination": "/#work",
+        "type": 302
       }
     ]
   },

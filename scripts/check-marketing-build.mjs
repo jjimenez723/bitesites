@@ -5,14 +5,16 @@ import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { revenueServices } from '../src/content/revenue.js';
 import { faqItems } from '../src/content/faq.js';
-import { metadataForPath } from '../src/content/seo.js';
+import { homeSchema, metadataForPath } from '../src/content/seo.js';
+import { socialProfiles } from '../src/content/social.js';
+import { caseStudies } from '../src/content/work.js';
 import { localPages } from '../src/content/local.js';
 
 const dist = resolve(process.argv[2] || fileURLToPath(new URL('../dist', import.meta.url)));
 const read = file => readFile(resolve(dist, file), 'utf8');
 // "/" is the static page in home/, placed in front of the app by scripts/place-home.mjs.
 const home = fileURLToPath(new URL('../home/index.html', import.meta.url));
-const routes = ['/', '/audit', '/agents', '/services', '/pricing', '/faq', ...revenueServices.map(service => `/services/${service.slug}`), ...localPages.map(page => page.path)];
+const routes = ['/', '/audit', '/agents', '/services', '/pricing', '/faq', ...revenueServices.map(service => `/services/${service.slug}`), ...localPages.map(page => page.path), ...caseStudies.map(study => study.path)];
 for (const route of routes) {
   const html = route === '/' ? await readFile(home, 'utf8') : await read(`${route.slice(1)}.html`);
   const meta = metadataForPath(route);
@@ -25,8 +27,11 @@ for (const route of routes) {
   assert.ok(schema?.['@graph']?.length, `${route}: structured data is missing`);
   if (route === '/') {
     assert.match(html, /Stop losing/, 'The home page headline is missing');
+    // home/index.html is edited by hand, so hold it to the same facts as the rest of the site.
+    assert.deepEqual(schema, JSON.parse(JSON.stringify(homeSchema)), 'home/index.html structured data differs from homeSchema in src/content/seo.js');
     assert.equal(schema['@graph'].filter(item => item['@type'] === 'Service').length, revenueServices.length);
   }
+  for (const { label, url } of socialProfiles) assert.ok(html.includes(`href="${url}"`), `${route}: the ${label} link is missing`);
   const local = localPages.find(page => page.path === route);
   if (local) {
     assert.ok(html.includes(`>${local.h1}</h1>`), `${route}: the page heading is missing from the HTML`);
@@ -39,6 +44,12 @@ for (const route of routes) {
 }
 // Indexable pages a crawler reads without JavaScript must still have a heading.
 for (const file of ['book.html', 'terms.html', 'privacy.html']) assert.match(await read(file), /<h1[\s>]/, `${file}: no heading without JavaScript`);
+// Unknown addresses must be a real 404, never the app shell with a 200.
+const missing = await read('404.html');
+assert.match(missing, /<h1[\s>]/, '404.html: no heading');
+assert.match(missing, /<meta name="robots" content="noindex/, '404.html: must not be indexed');
+const { hosting } = JSON.parse(await readFile(fileURLToPath(new URL('../firebase.json', import.meta.url)), 'utf8'));
+assert.ok(!hosting.rewrites.some(rule => rule.source === '**'), 'firebase.json: a catch-all rewrite turns every missing page into a 200');
 assert.match(await read('llms.txt'), /is not affiliated with/, 'llms.txt must say which same-name companies BiteSites is not');
 assert.match(await read('robots.txt'), /Sitemap: https:\/\/bitesites.org\/sitemap.xml/);
 const sitemap = await read('sitemap.xml');
