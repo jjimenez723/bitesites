@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { startAnalytics, trackEvent } from '../lib/analytics';
 import { BitChat } from '../components/BitChat';
+import { socialProfiles } from '../content/social';
 import mark from './mark.webp';
 import './site.css';
 import '../bit.css';
@@ -39,6 +40,7 @@ export default function Layout({ children, close = true, chat = true }) {
           <Link className="btn" to="/audit">{AUDIT_LABEL} <span aria-hidden="true">→</span></Link>
           <p style={{ marginTop: 18 }}><a className="tl" href="mailto:jensy@bitesites.org">jensy@bitesites.org</a></p>
         </>}
+        <nav className="site-social" aria-label="BiteSites on social media">{socialProfiles.map(({ key, label, url }) => <a className="tl" key={key} href={url} target="_blank" rel="me noopener">{label}</a>)}</nav>
         <div className="site-foot">
           <span><span className="foot-line">© 2026 BiteSites · <Link to="/new-york-new-jersey">Based in New Jersey</Link>, serving businesses nationwide</span><a href="tel:+12018093049">(201) 809-3049</a></span>
           <span><a href="/#work">Work</a><a href="/#team">Team</a><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></span>

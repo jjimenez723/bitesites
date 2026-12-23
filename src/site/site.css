@@ -135,3 +135,16 @@ body:has(.site){margin:0;background:#F6F3EC;color:#131313;font:400 17px/1.55 'Br
 .area-links span{color:var(--mute);font-size:15px}
 .site .area-links a:hover strong{text-decoration:underline;text-decoration-color:var(--yel);text-decoration-thickness:4px;text-underline-offset:4px}
 @media (max-width:860px){.area-links{grid-template-columns:1fr}}
+/* social links above the footer line */
+.site-social{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin-top:56px;font-size:15px}
+.site-social+.site-foot{margin-top:28px}
+/* case studies */
+.site .ba{width:100%;border-collapse:collapse;border-top:2px solid var(--ink);font-variant-numeric:tabular-nums}
+.ba :is(th,td){padding:20px 16px 20px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:baseline;font-weight:400}
+.ba thead th{font-size:13px;font-weight:700;color:var(--mute);padding:14px 16px 14px 0}
+.ba tbody th{font-weight:600;width:46%}
+.ba td{font-size:clamp(19px,2.6vw,34px);letter-spacing:-.02em;color:var(--mute);white-space:nowrap}
+.ba td strong{color:var(--ink);font-weight:800;background:linear-gradient(var(--yel),var(--yel)) 0 86%/100% .3em no-repeat}
+.ba-shot{align-items:center}
+.ba-shot img{display:block;width:100%;height:auto;border:2px solid var(--ink);border-radius:18px}
+@media (max-width:560px){.ba tbody th{font-size:15px;width:40%}.ba :is(th,td){padding-right:10px}}

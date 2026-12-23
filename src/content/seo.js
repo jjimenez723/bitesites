@@ -3,6 +3,7 @@ import { positioning, revenueServices } from './revenue.js';
 import { socialProfiles } from './social.js';
 import { business, notAffiliated } from './business.js';
 import { localPageFor } from './local.js';
+import { caseStudyFor } from './work.js';
 
 const liveProfiles = socialProfiles.map(profile => profile.url).filter(Boolean);
 
@@ -39,6 +40,15 @@ export function localPageSchema(page) {
     breadcrumbSchema([['Home', '/'], ['Services', '/services'], [page.label, page.path]])
   ] };
 }
+export function caseStudySchema(study) {
+  const url = `${SITE_URL}${study.path}`;
+  return { '@context': 'https://schema.org', '@graph': [organization,
+    { '@type': 'Article', '@id': `${url}#article`, headline: study.h1, name: study.label, description: study.description, url, mainEntityOfPage: url, inLanguage: 'en', image: `${SITE_URL}/og-cover-v3.jpg`,
+      datePublished: study.published, dateModified: study.updated, author: { '@id': organization['@id'] }, publisher: { '@id': organization['@id'] },
+      about: { '@type': study.client.type, name: study.client.name, url: study.client.url } },
+    breadcrumbSchema([['Home', '/'], [study.label, study.path]])
+  ] };
+}
 export const homeSchema = {
   '@context': 'https://schema.org',
   '@graph': [organization,
@@ -73,6 +83,8 @@ export function metadataForPath(pathname) {
   if (route === '/faq') return faqMeta;
   const local = localPageFor(route);
   if (local) return { title: local.title, description: local.description, canonical: `${SITE_URL}${local.path}`, schema: localPageSchema(local) };
+  const study = caseStudyFor(route);
+  if (study) return { title: study.title, description: study.description, canonical: `${SITE_URL}${study.path}`, schema: caseStudySchema(study) };
   if (route === '/audit') return { title: 'Free Revenue Leak Audit | BiteSites', description: 'Tell us how customers reach you and we will show you where they slip away. The introductory review is free.', canonical: `${SITE_URL}/audit`,
     schema: { '@context': 'https://schema.org', '@graph': [organization, breadcrumbSchema([['Home', '/'], ['Free revenue audit', '/audit']])] } };
   if (route === '/agents') return { title: 'Byte & Bit: AI Voice and Chat Receptionists | BiteSites', description: 'Talk to Byte, our voice AI receptionist, and chat with Bit, our AI chat receptionist.', canonical: `${SITE_URL}/agents`,
@@ -105,12 +117,13 @@ export function metadataForPath(pathname) {
     '/pay/cancel': ['Payment', 'Your BiteSites invoice payment.'],
     '/questionnaire': ['Project Questionnaire', 'Share project details with the BiteSites team.'],
     '/email-preferences': ['Email Preferences', 'Manage your BiteSites email preferences.'],
+    '/404': ['Page Not Found', 'This BiteSites page does not exist.'],
     '/coming-soon': ['Coming Soon', 'This BiteSites page is on the way.'],
     '/join': ['Welcome to the Team', 'Sales team onboarding for BiteSites.']
   };
   const page = pages[route];
   return {
-    title: `${page?.[0] || (route.startsWith('/admin') ? 'Team Portal' : 'BiteSites')} | BiteSites`,
+    title: `${page?.[0] || (route.startsWith('/admin') ? 'Team Portal' : 'Page Not Found')} | BiteSites`,
     description: page?.[1] || homeMeta.description,
     canonical: `${SITE_URL}${route}`,
     noindex: !['/terms', '/privacy', '/book'].includes(route), schema: null

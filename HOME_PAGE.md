@@ -11,7 +11,9 @@ site and its `/start` address are retired.
 | Home page `/` (static) | `home/index.html`, `home/assets/`, `home/analytics-entry.js` |
 | Shared look for every other page | `src/site/site.css`, `src/site/bite.css`, `src/site/Layout.jsx`, `src/site/BiteBack.jsx` |
 | Pages | `src/pages/` (`Audit.jsx` is the free audit form at `/audit`; `Agents.jsx` is Byte and Bit at `/agents`) |
-| Routes and old-link redirects | `src/main.jsx` |
+| Case studies `/work/<client>` | `src/content/work.js`, `src/pages/CaseStudy.jsx` |
+| Social links | `src/content/social.js`, and by hand in `home/index.html` (the build fails if they differ) |
+| Routes and old-link redirects | `src/main.jsx`; unknown addresses are a 404 (`firebase.json`, `src/pages/NotFound.jsx`) |
 | Admin console | unchanged; its old stylesheets are loaded by `src/admin/legacy-styles.js` |
 
 `scripts/place-home.mjs` runs before a hosting deploy: it renames the built app shell to

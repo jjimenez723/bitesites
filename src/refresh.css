@@ -207,7 +207,7 @@ body.menu-open .sticky-audit-cta.is-shown, body.portfolio-open .sticky-audit-cta
   .sticky-audit-cta { transition: opacity var(--r-fast) ease; transform: none; }
 }
 
-/* Footer social links; profiles not live yet open /coming-soon. */
+/* Social links (old design). */
 .social-links { display: flex; align-items: center; gap: 8px; }
 .social-links a { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; color: inherit; opacity: .72; border: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 22%, transparent); transition: opacity var(--r-fast), background var(--r-fast); }
 .social-links a:hover { opacity: 1; background: color-mix(in srgb, currentColor 8%, transparent); }
