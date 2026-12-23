@@ -4,7 +4,7 @@ import { caseStudies } from '../content/work';
 import { localPages } from '../content/local';
 import Layout, { AUDIT_LABEL } from '../site/Layout';
 import stonePoster from '../assets/portfolio/stonebellisimo-poster.webp';
-import cliftonPoster from '../assets/portfolio/cliftonaveanimalhospital-poster.webp';
+import cliftonPoster from '../assets/portfolio/cliftonaveanimalhospital-2026-12-poster.webp';
 
 const posters = { stonebellisimo: stonePoster, cliftonaveanimalhospital: cliftonPoster };
 const limits = 'AI answers change from one run to the next, and other things can move them too. These figures show how often AI named the business in our tests. They do not measure leads or sales, and they do not promise the same result for anyone else.';
