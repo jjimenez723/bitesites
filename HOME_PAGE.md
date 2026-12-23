@@ -45,7 +45,7 @@ ranges to play video, so on bitesites.org the home page loads its clips from `bi
 **Deploy from an up-to-date `main`.** On 2026-12-16 some local copies were far behind GitHub; a hosting
 deploy from one of those would drop pages and `/events` files that are live.
 
-**The cloud image** (`home/assets/hero-clouds.webp`) is an original, made for BiteSites on 2026-12-23. It replaced one
+**The cloud image** (`home/assets/sky-clouds.webp`) is an original, made for BiteSites on 2026-12-23. It replaced one
 taken from a Pinterest pin.
 
 **Pages for New Jersey, New York and GEO** come from `src/content/local.js` (one buyer question per page) through

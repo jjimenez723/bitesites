@@ -184,7 +184,7 @@ a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform
 .hero{position:relative;overflow:hidden;isolation:isolate;--mute:#3A372F}
 .hero .wrap{position:relative;z-index:2}
 .fx,.fx-still{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-.fx-still{background:url(/home-assets/hero-clouds.webp) repeat-x left bottom/auto 46%,linear-gradient(#e7ebea,#bccbce)}
+.fx-still{background:url(/home-assets/sky-clouds.webp) repeat-x left bottom/auto 46%,linear-gradient(#e7ebea,#bccbce)}
 .hero::after{content:"";position:absolute;inset:auto 0 0 0;height:140px;z-index:1;background:linear-gradient(rgba(246,243,236,0),var(--paper))}
 
 /* follow-along button */
@@ -437,7 +437,7 @@ a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform
     '  col=mix(col,n.rgb*1.01,n.a);',
     '  gl_FragColor=vec4(col,1.);',
     '}'].join('\n');
-  var SRC='/home-assets/hero-clouds.webp';
+  var SRC='/home-assets/sky-clouds.webp';
   function sh(type,src){var o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.error(gl.getShaderInfoLog(o));return null}return o}
   var v=sh(gl.VERTEX_SHADER,VS), f=sh(gl.FRAGMENT_SHADER,FS); if(!v||!f){c.style.display='none';return}
   var pr=gl.createProgram();gl.attachShader(pr,v);gl.attachShader(pr,f);gl.linkProgram(pr);gl.useProgram(pr);
