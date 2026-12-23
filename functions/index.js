@@ -2705,6 +2705,8 @@ export {
   outboundNightlyMaintenance
 } from './outbound-api.js';
 
+export { byteMainLine, bytePhoneTools, byteMainLineTranscripts } from './byte-phone-line.js';
+
 export {
   createQuestionnaireSession,
   getQuestionnaireSession,

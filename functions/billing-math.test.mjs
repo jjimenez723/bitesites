@@ -103,3 +103,17 @@ test('a first invoice labels its lead line as a catch-up through the period end'
   assert.equal(lines[1].amountCents, 112500);
   assert.equal(buildInvoiceLines(client, { periodLabel: 'December 2026', leadCount: 3 })[1].periodLabel, 'December 2026');
 });
+
+
+test('the AI phone assistant usage line bills minutes at the client rate, and only when both exist', async () => {
+  const { buildInvoiceLines: lines, voiceRate: rate } = await import('./billing-math.js');
+  const client = { lineItems: [{ description: 'Retainer', amountCents: 180000 }], leadRateCents: 7500, voiceRateCentsPerMinute: 35 };
+  const usage = lines(client, { periodLabel: 'December 2026', leadCount: 4, voiceUsage: { minutes: 120, calls: 31 } })
+    .find(l => l.description.startsWith('AI phone assistant'));
+  assert.deepEqual(usage, { kind: 'custom', description: 'AI phone assistant: 31 calls, 120 minutes', periodLabel: 'December 2026', quantity: 120, unitCents: 35, amountCents: 4200 });
+  assert.ok(!lines({ ...client, voiceRateCentsPerMinute: 0 }, { periodLabel: 'December 2026', leadCount: 4, voiceUsage: { minutes: 120, calls: 31 } })
+    .some(l => l.description.startsWith('AI phone assistant')));
+  assert.ok(!lines(client, { periodLabel: 'December 2026', leadCount: 4, voiceUsage: null }).some(l => l.description.startsWith('AI phone assistant')));
+  assert.equal(rate({ voiceRateCentsPerMinute: '35' }), 35);
+  assert.equal(rate({}), 0);
+});

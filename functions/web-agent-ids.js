@@ -26,5 +26,18 @@ export const WEB_AGENT_IDS = Object.freeze({
     "record_interest_signal": "tool_8701m7xr6tadeqaa04zkfq82h6pj",
     "request_rating": "tool_7701m7xr6tn7fs7vjd1gdk8pb1kj",
     "end_call": "tool_2301m7xr6tt9ebhsv4y2esqdmxvc"
-  }
+  },
+  "bytePhoneSecretId": "Z9EDwSLdXRnfKSBVelmo",
+  "bytePhoneTools": {
+    "lookup_knowledge": "tool_4401m9ed0vhff479nbwf5gv379rz",
+    "lookup_approved_pricing": "tool_8301m9ed0vz7fs3t8wnweq1afk36",
+    "check_availability": "tool_6901m9ed0w90f048a2btd6bd9bhj",
+    "hold_slot": "tool_9701m9ed0wjne8wsf0xphc4ehhj6",
+    "book_meeting": "tool_9801m9ed0x07es9tap3nj2ey1wj8",
+    "save_contact_details": "tool_4701m9ed0xg2e2pa62vqf02acw21",
+    "request_human_followup": "tool_5301m9ed0y0tfkg8zx1tfhp4etnq",
+    "record_interest_signal": "tool_5901m9ed0z1gf2frq7fdf2yd1gc2",
+    "mark_do_not_call": "tool_4801m9ed0zccfwxbj09hsgtxfkhh"
+  },
+  "bytePhone": "agent_9601m9ed0zpbf5p8de59rqm192bz"
 });

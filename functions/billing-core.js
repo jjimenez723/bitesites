@@ -199,7 +199,8 @@ export function createBillingService({
     const lineItems = buildInvoiceLines(client, {
       periodLabel: period.periodLabel,
       leadCount: lead.leadCount,
-      leadPeriodLabel: firstInvoice ? catchUpLeadLabel(period.periodEnd) : ''
+      leadPeriodLabel: firstInvoice ? catchUpLeadLabel(period.periodEnd) : '',
+      voiceUsage: lead.voiceUsage || null
     });
     const { totalCents } = recomputeInvoice({ lineItems, leadCount: lead.leadCount, leadRateCents: leadRate(client), periodLabel: period.periodLabel });
 

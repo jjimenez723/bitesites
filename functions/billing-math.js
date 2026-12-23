@@ -204,7 +204,26 @@ export const catchUpLeadLabel = periodEnd => {
 };
 
 /** Initial invoice lines from a billing client's template. */
-export function buildInvoiceLines(client, { periodLabel, leadCount = null, leadPeriodLabel = '' }) {
+/**
+ * The AI phone assistant's usage for the month: billable minutes (each call rounded up to a
+ * whole minute by the site) times the client's per-minute rate. A 'custom' line, so it edits,
+ * prints and emails like any other line.
+ */
+export const buildVoiceUsageLine = ({ minutes, calls = 0, rateCents, periodLabel }) => ({
+  kind: 'custom',
+  description: `AI phone assistant: ${calls} ${calls === 1 ? 'call' : 'calls'}, ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`,
+  periodLabel,
+  quantity: minutes,
+  unitCents: rateCents,
+  amountCents: minutes * rateCents
+});
+
+export const voiceRate = client => {
+  const rate = Number(client?.voiceRateCentsPerMinute);
+  return Number.isInteger(rate) && rate > 0 ? rate : 0;
+};
+
+export function buildInvoiceLines(client, { periodLabel, leadCount = null, leadPeriodLabel = '', voiceUsage = null }) {
   const lines = normalizeRetainerLines(client?.lineItems || []).map(line => ({
     kind: 'retainer',
     description: line.description,
@@ -215,6 +234,10 @@ export function buildInvoiceLines(client, { periodLabel, leadCount = null, leadP
   }));
   if (clientBillsLeads(client)) {
     lines.push(buildLeadLine({ leadCount, leadRateCents: leadRate(client), periodLabel: leadPeriodLabel || periodLabel }));
+  }
+  const minutes = Number(voiceUsage?.minutes);
+  if (voiceRate(client) > 0 && Number.isInteger(minutes) && minutes > 0) {
+    lines.push(buildVoiceUsageLine({ minutes, calls: Number(voiceUsage.calls) || 0, rateCents: voiceRate(client), periodLabel }));
   }
   return lines;
 }
@@ -297,6 +320,8 @@ export function normalizeBillingClient(input) {
     address: cleanText(input?.address, 300),
     lineItems: normalizeRetainerLines(input?.lineItems || []),
     leadRateCents: nonNegativeInteger(input?.leadRateCents ?? DEFAULT_LEAD_RATE_CENTS, 'Lead rate'),
+    // AI phone assistant usage, billed per minute when the client's site reports it (0 = off).
+    voiceRateCentsPerMinute: nonNegativeInteger(input?.voiceRateCentsPerMinute ?? 0, 'Phone assistant rate'),
     leadSource: leadType === 'wordpress' ? { type: 'wordpress', endpoint } : { type: 'manual' },
     approvalMode: input?.approvalMode === 'auto' ? 'auto' : 'manual',
     invoiceNumberNext,

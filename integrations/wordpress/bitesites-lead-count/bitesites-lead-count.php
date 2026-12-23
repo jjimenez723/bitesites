@@ -2,7 +2,7 @@
 /**
  * Plugin Name: BiteSites Lead Count
  * Description: Read-only, secret-protected REST endpoint that tells BiteSites how many operational leads the site received in a date range, for monthly "Lead Generation" invoicing. Returns counts only — never names, emails or phone numbers.
- * Version: 1.1.0
+ * Version: 1.2.0
  * Requires at least: 6.0
  * Requires PHP: 8.0
  * Author: BiteSites
@@ -175,6 +175,30 @@ function bitesites_lead_count_apply_rules($rows)
     return [count($operational), bitesites_lead_count_distinct($operational)];
 }
 
+/**
+ * Calls and billable minutes (each call rounded up to a whole minute) from an AI phone
+ * agent's usage table, or null when the site has none. The table is filterable so other
+ * clients' agents can report the same way.
+ */
+function bitesites_lead_count_voice_usage(DateTimeImmutable $start_at, DateTimeImmutable $end_at)
+{
+    global $wpdb;
+    $table = (string) apply_filters('bitesites_voice_usage_table', $wpdb->prefix . 'caah_voice_usage');
+    if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($table))) !== $table) {
+        return null;
+    }
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is internal.
+    $row = $wpdb->get_row($wpdb->prepare(
+        "SELECT COUNT(*) AS calls, COALESCE(SUM(CEIL(seconds / 60)), 0) AS minutes FROM {$table} WHERE started_at >= %s AND started_at < %s",
+        $start_at->format('Y-m-d H:i:s'),
+        $end_at->format('Y-m-d H:i:s')
+    ));
+    if (!$row || '' !== (string) $wpdb->last_error) {
+        return null;
+    }
+    return ['calls' => (int) $row->calls, 'minutes' => (int) $row->minutes];
+}
+
 function bitesites_lead_count_response(WP_REST_Request $request)
 {
     global $wpdb;
@@ -212,8 +236,13 @@ function bitesites_lead_count_response(WP_REST_Request $request)
 
     [$operational_count, $count] = bitesites_lead_count_apply_rules($rows);
 
+    // Phone-agent usage for the same range, when the site runs one (counts only).
+    $voice = bitesites_lead_count_voice_usage($start_at, $end_at);
+
     $response = new WP_REST_Response([
         'count' => $count,
+        'voice_calls' => $voice ? $voice['calls'] : null,
+        'voice_minutes' => $voice ? $voice['minutes'] : null,
         'total_rows' => count($rows),
         'excluded_test' => count($rows) - $operational_count,
         'duplicates' => $operational_count - $count,

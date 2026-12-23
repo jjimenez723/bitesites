@@ -85,3 +85,14 @@ test('consecutive months request back-to-back, non-overlapping New York ranges',
   ]);
   for (let i = 1; i < 3; i += 1) assert.equal(seen[i][0], seen[i - 1][1], 'each month starts exactly where the last ended');
 });
+
+
+test('plugin v1.2 voice usage fields come through; older plugins report none', async () => {
+  const { fetchWordPressLeadCount } = await import('./billing-leads.js');
+  const reply = body => async () => ({ ok: true, status: 200, json: async () => body });
+  const base = { endpoint: 'https://example.com/wp-json/bitesites/v1/lead-count', secret: 'x'.repeat(32), start: '2026-12-01', endExclusive: '2027-01-01' };
+  const withVoice = await fetchWordPressLeadCount({ ...base, fetchImpl: reply({ count: 3, timezone: 'America/New_York', voice_calls: 12, voice_minutes: 40 }) });
+  assert.deepEqual(withVoice.voiceUsage, { minutes: 40, calls: 12 });
+  const old = await fetchWordPressLeadCount({ ...base, fetchImpl: reply({ count: 3, timezone: 'America/New_York' }) });
+  assert.equal(old.voiceUsage, null);
+});

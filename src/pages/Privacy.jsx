@@ -85,6 +85,16 @@ export default function Privacy() {
           along with any details you give the agent. Section 3 explains this in full.
         </p>
 
+        <h3>Calls and texts to our main line</h3>
+        <p>
+          When you call <a href={LEGAL.phoneHref}>{LEGAL.phone}</a>, we receive your phone number and
+          call details such as the time, duration and outcome. If Byte, our AI assistant, answers, we
+          keep a transcript and a short summary of the conversation, along with any details you give,
+          so our team can follow up. No call audio is recorded. ElevenLabs, which powers Byte, keeps the
+          transcript for up to two days before we store it. If we text you after a missed call, we keep
+          the messages we exchange and any opt-out request.
+        </p>
+
         <h3>Information collected automatically</h3>
         <p>
           We use first-party analytics to understand whether the site is useful and where its design
@@ -264,6 +274,13 @@ export default function Privacy() {
             address to return an approximate city-level location for our first-party analytics; we do
             not store that IP address in our analytics database. Other providers may handle email
             delivery and business operations. Each is used only to provide the relevant service.
+          </li>
+          <li>
+            <strong>Calls and text messages.</strong> Twilio connects calls to our main line and delivers
+            our text messages. We do not share or sell your mobile phone number, or your consent to
+            receive text messages, with third parties or affiliates for their marketing or promotional
+            purposes. Text-messaging opt-in data and consent are never shared with any third party,
+            other than the providers that deliver our messages.
           </li>
           <li>
             <strong>Professional advisers.</strong> Lawyers, accountants and insurers where reasonably
