@@ -355,3 +355,75 @@ export function buildByteWebRuntime() {
     }
   };
 }
+
+
+// ------------------------------------------------------------- phone line
+//
+// Byte on BiteSites' main number, (201) 809-3049. The call rings the owner
+// first (see byte-phone-line.js); Byte only answers a caller nobody picked up,
+// or one who called outside ring hours. Same identity, knowledge and booking
+// tools as the homepage, minus everything that assumes a screen: no rating
+// card, no visual cues, and the caller's number is already known.
+
+export const PHONE_SESSION_CONTEXT = Object.freeze({
+  version: 1,
+  instructions: [
+    CRISIS_INSTRUCTION,
+    'PHONE CALL — you are answering BiteSites’ main business line. The caller dialed the business and nobody on the team could pick up right now, so the call came to you. They cannot see a screen.',
+    'You already said your opening line. From there, help with whatever they called about. You are openly AI; never pretend to be a person, and say so plainly if asked.',
+    'Speak in short, natural sentences for the phone. Never refer to buttons, links, cards or anything on a screen.',
+    'You already have the number they are calling from — never ask for it. Ask for their name, and for an email only when booking or when they want something in writing.',
+    'If they want a person, save what they told you with save_contact_details and call request_human_followup — the team calls them back. Never promise a named person, a day or a time.',
+    'If they ask not to be contacted again, call mark_do_not_call straight away, confirm it in one sentence, and say goodbye.',
+    'Keep the call under about ten minutes. When the goal is reached — booked, a call-back recorded, or a clear no — say a short goodbye and stop talking; the caller hangs up.'
+  ]
+});
+
+/** Tools Byte is granted on the phone line. Server-authorized on every call. */
+export const PHONE_TOOL_NAMES = Object.freeze([
+  'lookup_knowledge', 'lookup_approved_pricing',
+  'check_availability', 'hold_slot', 'book_meeting',
+  'save_contact_details', 'request_human_followup',
+  'record_interest_signal', 'mark_do_not_call'
+]);
+
+export const PHONE_ONLY_TOOL_SCHEMAS = Object.freeze({
+  mark_do_not_call: fn(
+    'mark_do_not_call',
+    'The caller clearly asked not to be called, texted or contacted again. Suppresses their number immediately.',
+    { reason: str('Brief paraphrase of what they asked.') }
+  )
+});
+
+/** Byte's phone runtime: same compiler, phone context instead of web. */
+export function buildBytePhoneRuntime() {
+  const compiled = compileAgentRuntime({
+    profile: { ...BYTE_WEB_PROFILE, id: 'byte-phone' },
+    campaign: {
+      name: 'BiteSites main line — inbound calls',
+      objective: 'A caller dialed BiteSites’ main number and the team could not answer. Help them, answer real questions, and book the 20-minute call or record a call-back when there is a fit.'
+    },
+    contact: {
+      companyName: 'Caller',
+      researchSummary: 'Unknown caller on the BiteSites main line. You know only their phone number — everything else must come from the conversation.'
+    },
+    knowledgeChunks: BYTE_CORE_KNOWLEDGE,
+    inlineKnowledge: false
+  });
+  const booking = BOOKING_PLAYBOOK.instructions.filter(line => !/request_rating|end_call/.test(line));
+  const instructions = [
+    compiled.instructions, '',
+    ...BYTE_WEB_IDENTITY.instructions, '',
+    ...PHONE_SESSION_CONTEXT.instructions, '',
+    ...booking,
+    'Own the ending: once the goal is reached, confirm what happens next in one sentence and say goodbye.', '',
+    ...HARD_QUESTION_POLICY.instructions
+  ].join('\n');
+  const schemas = { ...WEB_TOOL_SCHEMAS, ...PHONE_ONLY_TOOL_SCHEMAS };
+  return {
+    compiled,
+    tools: [...PHONE_TOOL_NAMES],
+    instructions: clean(instructions, 30000),
+    toolSchemas: PHONE_TOOL_NAMES.map(name => schemas[name])
+  };
+}

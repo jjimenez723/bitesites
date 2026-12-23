@@ -92,10 +92,14 @@ export async function fetchWordPressLeadCount({ endpoint, secret, start, endExcl
   }
   const count = Number(body.count);
   if (!Number.isInteger(count) || count < 0) throw new Error(`${host} answered without a valid lead count.`);
+  // Plugin v1.2+: AI phone agent usage for the same range (null when the site runs none).
+  const voiceMinutes = Number.isInteger(body.voice_minutes) && body.voice_minutes >= 0 ? body.voice_minutes : null;
+  const voiceCalls = Number.isInteger(body.voice_calls) && body.voice_calls >= 0 ? body.voice_calls : null;
   return {
     count,
     excludedTest: Number.isInteger(body.excluded_test) ? body.excluded_test : null,
-    duplicates: Number.isInteger(body.duplicates) ? body.duplicates : null
+    duplicates: Number.isInteger(body.duplicates) ? body.duplicates : null,
+    voiceUsage: voiceMinutes === null ? null : { minutes: voiceMinutes, calls: voiceCalls ?? 0 }
   };
 }
 
@@ -118,7 +122,11 @@ export async function resolveLeadCount(client, period, { secret, fetchImpl = fet
     });
     return {
       leadCount: result.count,
-      leadPull: { source: 'wordpress', status: 'pulled', at, excludedTest: result.excludedTest, duplicates: result.duplicates }
+      voiceUsage: result.voiceUsage,
+      leadPull: {
+        source: 'wordpress', status: 'pulled', at, excludedTest: result.excludedTest, duplicates: result.duplicates,
+        ...(result.voiceUsage ? { voiceMinutes: result.voiceUsage.minutes, voiceCalls: result.voiceUsage.calls } : {})
+      }
     };
   } catch (error) {
     return { leadCount: null, leadPull: { source: 'wordpress', status: 'failed', at, error: String(error?.message || error).slice(0, 300) } };

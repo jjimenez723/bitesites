@@ -346,6 +346,7 @@ function ClientForm({ client, onSaved }) {
     address: client?.address || '',
     lineItems: (client?.lineItems || []).map(line => ({ description: line.description, amount: toDollars(line.amountCents) })),
     leadRate: toDollars(client?.leadRateCents ?? 7500),
+    voiceRate: toDollars(client?.voiceRateCentsPerMinute ?? 0),
     leadSourceType: client?.leadSource?.type || 'manual',
     leadEndpoint: client?.leadSource?.endpoint || '',
     approvalMode: client?.approvalMode || 'manual',
@@ -373,6 +374,7 @@ function ClientForm({ client, onSaved }) {
         address: form.address,
         lineItems: form.lineItems.map(line => ({ description: line.description, amountCents: toCents(line.amount) })),
         leadRateCents: toCents(form.leadRate),
+        voiceRateCentsPerMinute: toCents(form.voiceRate),
         leadSource: form.leadSourceType === 'wordpress' ? { type: 'wordpress', endpoint: form.leadEndpoint } : { type: 'manual' },
         approvalMode: form.approvalMode,
         invoiceNumberNext: Number(form.invoiceNumberNext),
@@ -421,6 +423,7 @@ function ClientForm({ client, onSaved }) {
         <div className="finance-form-section-head"><div><strong>Lead Generation</strong><small>Billed per lead each month. Set the rate to 0 to leave the line off.</small></div></div>
         <div className="finance-form-grid">
           <label><span>Rate per lead</span><div className="finance-input-affix"><i>$</i><input type="number" min="0" step="0.01" value={form.leadRate} onChange={event => field('leadRate', event.target.value)} /></div></label>
+          <label><span>AI phone assistant, per minute (0 = not billed)</span><div className="finance-input-affix"><i>$</i><input type="number" min="0" step="0.01" value={form.voiceRate} onChange={event => field('voiceRate', event.target.value)} /></div></label>
           <label><span>Lead count source</span><select value={form.leadSourceType} onChange={event => field('leadSourceType', event.target.value)}><option value="manual">Entered manually</option><option value="wordpress">WordPress lead endpoint</option></select></label>
           {form.leadSourceType === 'wordpress' && (
             <label className="wide"><span>Endpoint (BiteSites Lead Count plugin)</span><input type="url" value={form.leadEndpoint} onChange={event => field('leadEndpoint', event.target.value)} placeholder="https://example.com/wp-json/bitesites/v1/lead-count" required /></label>

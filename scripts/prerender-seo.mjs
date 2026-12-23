@@ -10,6 +10,8 @@ import { revenueServices } from '../src/content/revenue.js';
 import { metadataForPath, serializeSchema, SITE_URL } from '../src/content/seo.js';
 import { faqItems } from '../src/content/faq.js';
 import { positioning } from '../src/content/revenue.js';
+import { localPages } from '../src/content/local.js';
+import { notAffiliated } from '../src/content/business.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = path.join(root, 'dist');
@@ -69,8 +71,30 @@ try {
   const faq = withMetadata(template, metadataForPath('/faq')).replace('<div id="root"></div>', () => `<div id="root">${render(React.createElement(Faq))}</div>`);
   if (!faq.includes('Good questions.') || !faq.includes('application/ld+json')) throw new Error('FAQ pre-render did not produce content and structured data.');
   await writeFile(path.join(dist, 'faq.html'), faq);
+  // One page per buyer question (src/content/local.js), rendered in full so the
+  // answer, the FAQ and the links are in the HTML an AI crawler fetches.
+  const { default: LocalPage } = await vite.ssrLoadModule('/src/pages/LocalPage.jsx');
+  for (const page of localPages) {
+    const file = path.join(dist, `${page.path.slice(1)}.html`);
+    await mkdir(path.dirname(file), { recursive: true });
+    currentRoute = page.path;
+    const body = render(React.createElement(LocalPage, { page }));
+    await writeFile(file, withMetadata(template, metadataForPath(page.path)).replace('<div id="root"></div>', () => `<div id="root">${body}</div>`));
+  }
+  // The legal pages and the booking page were metadata-only, so a reader without
+  // JavaScript got an empty document with no heading. The legal text is static
+  // and renders as it is. Booking is a live calendar, so it gets its heading and
+  // summary only; a calendar frozen at build time would offer dates that are gone.
+  for (const [route, file] of [['/terms', '/src/pages/Terms.jsx'], ['/privacy', '/src/pages/Privacy.jsx']]) {
+    const { default: Page } = await vite.ssrLoadModule(file);
+    currentRoute = route;
+    const body = render(React.createElement(Page));
+    await writeFile(path.join(dist, `${route.slice(1)}.html`), withMetadata(template, metadataForPath(route)).replace('<div id="root"></div>', () => `<div id="root">${body}</div>`));
+  }
+  const book = metadataForPath('/book');
+  await writeFile(path.join(dist, 'book.html'), withMetadata(template, book).replace('<div id="root"></div>', () => `<div id="root"><main class="book-page"><section class="book-card"><aside class="book-summary"><p class="book-kicker">Free consultation</p><h1>Book a consultation</h1><p>${escape(book.description)}</p></aside></section></main></div>`));
   // These routes also need accurate initial metadata on direct requests.
-  for (const route of ['/terms', '/privacy', '/book', '/feedback', '/thank-you', '/questionnaire', '/email-preferences', '/coming-soon', '/join']) {
+  for (const route of ['/feedback', '/thank-you', '/questionnaire', '/email-preferences', '/coming-soon', '/join']) {
     await writeFile(path.join(dist, `${route.slice(1)}.html`), withMetadata(template, metadataForPath(route)));
   }
   // Plain-text summary for AI assistants and answer engines, built from the
@@ -78,9 +102,12 @@ try {
   const llms = [
     '# BiteSites', '',
     `> ${positioning.about}`, '',
+    notAffiliated, '',
     '## Services',
     `- [All services](${SITE_URL}/services): what BiteSites builds and who it helps`,
     ...revenueServices.map(service => `- [${service.label}](${SITE_URL}/services/${service.slug}): ${service.description}`), '',
+    '## New Jersey and New York',
+    ...localPages.map(page => `- [${page.label}](${SITE_URL}${page.path}): ${page.answer}`), '',
     '## Key pages',
     `- [Free revenue leak audit](${SITE_URL}/audit): five-step project and audit request form`,
     `- [Pricing](${SITE_URL}/pricing): how pricing and project scope work`,
@@ -90,7 +117,7 @@ try {
     ...faqItems.map(item => `### ${item.question}\n${item.answer}\n`)
   ].join('\n');
   await writeFile(path.join(dist, 'llms.txt'), llms + '\n');
-  console.log(`Pre-rendered homepage, ${revenueServices.length} service pages, pricing, FAQ, and utility route metadata.`);
+  console.log(`Pre-rendered homepage, ${revenueServices.length} service pages, ${localPages.length} local pages, pricing, FAQ, legal pages, and utility route metadata.`);
 } finally {
   await vite.close();
 }

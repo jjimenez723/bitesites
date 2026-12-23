@@ -1,9 +1,12 @@
 // Visible answers and structured data share this source. Keep factual claims
 // aligned with the public services and the approved Bit/Byte knowledge base.
+import { notAffiliated } from './business.js';
+
 export const faqGroups = [
   {
     id: 'getting-started', title: 'Getting started', items: [
       { id: 'service-area', question: 'Where is BiteSites based, and do you work nationwide?', answer: 'BiteSites is based in New Jersey and works with businesses across the United States. Most of our current clients are in New Jersey and New York, and we welcome projects nationwide.' },
+      { id: 'same-name', question: 'Is BiteSites related to bitesites.com or bite-sites.com?', answer: `No. ${notAffiliated} Those are separate companies with similar names.` },
       { id: 'services', question: 'What does BiteSites do?', answer: 'BiteSites builds revenue systems for local businesses: websites and local visibility, lead capture and recovery, AI receptionists, follow-up automation, booking connections, and tracking. We also offer social media management and custom AI projects. These services connect how customers find you to what happens after they inquire. Choose Custom AI project in the form if your idea needs its own scope.' },
       { id: 'start-project', question: 'How do I start a project with BiteSites?', answer: 'Use the free audit and project form to choose your services, business size, and preferred timeline. Add any project details and your contact information, then send your request. The team will follow up to discuss scope and next steps. You can also book a consultation directly.', link: ['Start your project', '/#start'] },
       { id: 'cost', question: 'How much does a website or AI project cost?', answer: 'Pricing depends on scope, integrations, and how much content needs to be created. You can sign in to view current service pricing on the website. Custom requirements are discussed with the team and confirmed in a proposal; submitting the project form does not make a purchase.', link: ['Explore pricing', '/#pricing'] },

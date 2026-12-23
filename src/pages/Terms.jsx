@@ -180,6 +180,26 @@ export default function Terms() {
             <Link to="/privacy">Privacy Policy</Link> for detail.
           </li>
         </ul>
+
+        <h3 id="sms">Calls and text messages on our main line</h3>
+        <p>
+          When you call {LEGAL.brand} at <a href={LEGAL.phoneHref}>{LEGAL.phone}</a> and no one on our
+          team can pick up, Byte, our AI assistant, may answer instead. Byte tells you it is an AI,
+          and the conversation is transcribed so our team can follow up with you.
+        </p>
+        <p>
+          <strong>BiteSites missed-call texts.</strong> If you call our main line and we miss your call,
+          we may send one text message to the number you called from, inviting you to reply or book a
+          time. We send no more than one such text per day to the same number, and replies are read and
+          answered by our team. Message frequency varies. Message and data rates may apply.
+        </p>
+        <p>
+          <strong>Reply STOP to opt out</strong> of texts at any time; we will confirm by text and send
+          nothing further. <strong>Reply HELP for help</strong>, or email{' '}
+          <a href={`mailto:${LEGAL.contactEmail}`}>{LEGAL.contactEmail}</a>. Carriers are not liable for
+          delayed or undelivered messages. Your mobile number and text-messaging consent are handled as
+          described in our <Link to="/privacy">Privacy Policy</Link>.
+        </p>
       </Section>
 
       <Section id="ip" heading="8. Intellectual property">

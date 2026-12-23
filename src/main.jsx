@@ -15,6 +15,8 @@ import Faq from './pages/Faq';
 import ServicePage from './pages/ServicePage';
 import ServicesOverview from './pages/ServicesOverview';
 import Pricing from './pages/Pricing';
+import LocalPage from './pages/LocalPage';
+import { localPages } from './content/local';
 import ComingSoon from './pages/ComingSoon';
 import Join from './pages/Join';
 import Audit from './pages/Audit';
@@ -49,6 +51,7 @@ createRoot(document.getElementById('root')).render(
       <Route path="/services" element={<ServicesOverview />} />
       <Route path="/pricing" element={<Pricing />} />
       {revenueServices.map(service => <Route key={service.slug} path={`/services/${service.slug}`} element={<ServicePage service={service} />} />)}
+      {localPages.map(page => <Route key={page.path} path={page.path} element={<LocalPage page={page} />} />)}
       <Route path="/terms" element={<Terms />} />
       <Route path="/privacy" element={<Privacy />} />
       <Route path="/feedback" element={<Feedback />} />

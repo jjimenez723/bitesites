@@ -8,7 +8,7 @@
 
 import { BIT_HISTORY_VARIABLE } from './bit-agent-turn.js';
 import { buildBitChatRuntime } from './bit-persona.js';
-import { buildByteWebRuntime } from './byte-persona.js';
+import { buildBytePhoneRuntime, buildByteWebRuntime } from './byte-persona.js';
 
 const AGENT_LLM = 'claude-haiku-5-5';
 const BYTE_VOICE_ID = 'hpp4J3VqNfWAUOO0d1Us';
@@ -82,3 +82,74 @@ export function byteAgentConfig({ toolIds = [] } = {}) {
 
 export const bitToolConfigs = () => buildBitChatRuntime().toolSchemas.map(schema => clientTool(schema, 30));
 export const byteToolConfigs = () => buildByteWebRuntime().session.tools.map(schema => clientTool(schema, 20));
+
+
+// ------------------------------------------------------------- phone line
+//
+// Byte on the main number. Twilio hands an unanswered call to this agent via
+// /v1/convai/twilio/register-call (byte-phone-line.js). Nothing on the phone
+// can run a browser tool, so these are webhook tools: each one posts to
+// bytePhoneTools with a shared secret header and the call's session id,
+// injected from the dynamic variable set when the call was registered.
+
+export const BYTE_PHONE_FIRST_MESSAGE = 'Hi, you’ve reached BiteSites. I’m Byte, the team’s AI assistant — they can’t get to the phone right now. How can I help?';
+export const BYTE_PHONE_SESSION_VARIABLE = 'bs_session';
+const BYTE_PHONE_MAX_CALL_SECONDS = 600;
+
+function webhookTool({ name, description, parameters }, { url, secretId }) {
+  const { additionalProperties: _unused, ...schema } = parameters || {};
+  return {
+    tool_config: {
+      type: 'webhook',
+      name,
+      description,
+      response_timeout_secs: 20,
+      api_schema: {
+        url: `${url}?tool=${encodeURIComponent(name)}`,
+        method: 'POST',
+        request_headers: { 'x-byte-phone-secret': { secret_id: secretId } },
+        request_body_schema: {
+          type: 'object',
+          description: `Arguments for ${name}.`,
+          properties: {
+            ...(schema.properties || {}),
+            // Filled by ElevenLabs from the call's dynamic variable, never by the model.
+            session: { type: 'string', dynamic_variable: BYTE_PHONE_SESSION_VARIABLE }
+          },
+          required: [...(schema.required || []), 'session']
+        }
+      }
+    }
+  };
+}
+
+export const bytePhoneToolConfigs = ({ url, secretId }) =>
+  buildBytePhoneRuntime().toolSchemas.map(schema => webhookTool(schema, { url, secretId }));
+
+export function bytePhoneAgentConfig({ toolIds = [] } = {}) {
+  const runtime = buildBytePhoneRuntime();
+  return {
+    name: 'BiteSites Phone - Byte voice',
+    tags: ['bitesites-phone-agent'],
+    conversation_config: {
+      agent: {
+        first_message: BYTE_PHONE_FIRST_MESSAGE,
+        language: 'en',
+        dynamic_variables: { dynamic_variable_placeholders: { [BYTE_PHONE_SESSION_VARIABLE]: 'none' } },
+        prompt: { prompt: runtime.instructions, llm: AGENT_LLM, temperature: 0.6, tool_ids: toolIds }
+      },
+      tts: { voice_id: BYTE_VOICE_ID, model_id: 'eleven_flash_v2' },
+      turn: { turn_timeout: 10, silence_end_call_timeout: 30 },
+      conversation: { max_duration_seconds: BYTE_PHONE_MAX_CALL_SECONDS }
+    },
+    // Not LOCKED_PLATFORM_SETTINGS: register-call is an authenticated server
+    // call already, and the per-call session id arrives as a dynamic variable.
+    // A phone call has no browser to capture the transcript, so ElevenLabs
+    // keeps it (never the audio) for two days — long enough for
+    // byteMainLineTranscripts to copy it into Firestore.
+    platform_settings: {
+      overrides: {},
+      privacy: { record_voice: false, retention_days: 2 }
+    }
+  };
+}

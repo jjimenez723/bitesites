@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { industries, positioning, revenueServices, revenueSteps } from '../content/revenue';
+import { localPages } from '../content/local';
 import Layout, { AUDIT_LABEL } from '../site/Layout';
 import BiteBack from '../site/BiteBack';
 import { serviceBite } from './ServicePage';
@@ -25,6 +26,10 @@ export default function ServicesOverview() {
       <div className="rows">{revenueSteps.map(([title, short, detail], i) => <div className="row" key={title}><b>0{i + 1}</b><h3>{title}</h3><p><strong>{short}</strong> {detail}</p></div>)}</div>
     </div></section>
     <section className="site-section"><div className="wrap">
+      <div className="sh"><h2>For <i>New Jersey</i> and New York businesses.</h2></div>
+      <div className="area-links">{localPages.map(page => <Link key={page.path} to={page.path}><strong>{page.label}</strong><span>{page.description}</span></Link>)}</div>
+    </div></section>
+    <section className="site-section tint"><div className="wrap">
       <div className="sh"><h2>Built for <i>high-value leads.</i></h2></div>
       <ul className="chips">{industries.map(item => <li key={item}>{item}</li>)}</ul>
     </div></section>

@@ -15,3 +15,8 @@ import '../revenue.css';
 import '../revenue-interactions.css';
 import '../molten-sections.css';
 import '../refresh.css';
+
+// The console's typeface. The public pages load their own fonts from index.html.
+if (typeof document !== 'undefined' && !document.getElementById('admin-font')) {
+  document.head.append(Object.assign(document.createElement('link'), { id: 'admin-font', rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Tomorrow:wght@400;500;600;700;800&display=swap' }));
+}

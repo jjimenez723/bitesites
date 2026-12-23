@@ -1,12 +1,26 @@
 import { faqItems } from './faq.js';
 import { positioning, revenueServices } from './revenue.js';
 import { socialProfiles } from './social.js';
+import { business, notAffiliated } from './business.js';
+import { localPageFor } from './local.js';
 
 const liveProfiles = socialProfiles.map(profile => profile.url).filter(Boolean);
 
 export const SITE_URL = 'https://bitesites.org';
-const organization = { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: 'BiteSites', url: `${SITE_URL}/`, logo: `${SITE_URL}/apple-touch-icon.png`, description: positioning.about,
-  areaServed: 'US', address: { '@type': 'PostalAddress', addressRegion: 'NJ', addressCountry: 'US' },
+// Titles carry the home state after the brand. The December 2026 audit found
+// 0 of 14 titles naming New Jersey; putting it beside the brand names the place
+// without competing with the /new-jersey/ pages for "<service> in New Jersey".
+const BRAND = `${business.name}, ${business.regionName}`;
+const areaServed = business.areasServed.map(([type, name]) => ({ '@type': type, name }));
+// ProfessionalService alongside Organization: it is the type the audit's local
+// check looks for, and it lets the entity carry a place, a phone and a legal
+// name once the owner confirms them (see business.js; empty values are omitted).
+const organization = { '@type': ['Organization', 'ProfessionalService'], '@id': `${SITE_URL}/#organization`, name: business.name, url: `${SITE_URL}/`, logo: `${SITE_URL}/apple-touch-icon.png`, image: `${SITE_URL}/og-cover-v3.jpg`, description: positioning.about,
+  disambiguatingDescription: notAffiliated,
+  ...(business.legalName ? { legalName: business.legalName } : {}),
+  ...(business.telephone ? { telephone: business.telephone } : {}),
+  email: business.email, areaServed,
+  address: { '@type': 'PostalAddress', ...(business.locality ? { addressLocality: business.locality } : {}), addressRegion: business.region, addressCountry: business.country },
   knowsAbout: ['AI consulting', 'Voice AI receptionists', 'AI chat agents', 'Missed-call and lead recovery', 'Local SEO', 'Website development', 'Follow-up automation', 'CRM integration', 'Lead tracking and revenue attribution', 'Generative engine optimization'],
   ...(liveProfiles.length ? { sameAs: liveProfiles } : {}) };
 export function breadcrumbSchema(items) {
@@ -14,6 +28,16 @@ export function breadcrumbSchema(items) {
 }
 export function serviceSchema(service) {
   return { '@type': 'Service', '@id': `${SITE_URL}/services/${service.slug}#service`, name: service.label, serviceType: service.heading, description: service.description, provider: { '@id': organization['@id'] }, url: `${SITE_URL}/services/${service.slug}`, areaServed: 'US' };
+}
+// A local page describes the same offer as its core service, narrowed to an
+// area, and carries its own FAQ. The FAQ text is the text on the page.
+export function localPageSchema(page) {
+  const url = `${SITE_URL}${page.path}`;
+  return { '@context': 'https://schema.org', '@graph': [organization,
+    { '@type': 'Service', '@id': `${url}#service`, name: page.label, serviceType: page.h1, description: page.answer, provider: { '@id': organization['@id'] }, url, areaServed },
+    { '@type': 'FAQPage', '@id': `${url}#faq`, url, inLanguage: 'en', publisher: { '@id': organization['@id'] }, mainEntity: page.faqs.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) },
+    breadcrumbSchema([['Home', '/'], ['Services', '/services'], [page.label, page.path]])
+  ] };
 }
 export const homeSchema = {
   '@context': 'https://schema.org',
@@ -31,7 +55,7 @@ export const faqSchema = {
 };
 
 export const homeMeta = {
-  title: 'Revenue Systems for Local Businesses | BiteSites',
+  title: `Revenue Systems for Local Businesses | ${BRAND}`,
   description: 'New Jersey-based BiteSites serves businesses nationwide with websites, local SEO, lead recovery, AI receptionists, follow-up automation, and revenue tracking.',
   socialTitle: 'BiteSites | Turn More Inquiries Into Customers.',
   socialDescription: 'Based in New Jersey, serving businesses nationwide. Websites, local visibility, lead recovery, AI receptionists, and follow-up in one connected system.',
@@ -47,18 +71,20 @@ export function metadataForPath(pathname) {
   const route = pathname.replace(/\/+$/, '') || '/';
   if (route === '/') return homeMeta;
   if (route === '/faq') return faqMeta;
+  const local = localPageFor(route);
+  if (local) return { title: local.title, description: local.description, canonical: `${SITE_URL}${local.path}`, schema: localPageSchema(local) };
   if (route === '/audit') return { title: 'Free Revenue Leak Audit | BiteSites', description: 'Tell us how customers reach you and we will show you where they slip away. The introductory review is free.', canonical: `${SITE_URL}/audit`,
     schema: { '@context': 'https://schema.org', '@graph': [organization, breadcrumbSchema([['Home', '/'], ['Free revenue audit', '/audit']])] } };
   if (route === '/agents') return { title: 'Byte & Bit: AI Voice and Chat Receptionists | BiteSites', description: 'Talk to Byte, our voice AI receptionist, and chat with Bit, our AI chat receptionist.', canonical: `${SITE_URL}/agents`,
     schema: { '@context': 'https://schema.org', '@graph': [organization, breadcrumbSchema([['Home', '/'], ['Byte & Bit', '/agents']])] } };
   const service = revenueServices.find(item => route === `/services/${item.slug}`);
   if (service) return {
-    title: `${({ ai: 'Voice AI Receptionists & AI Phone Agents', consulting: 'AI Consulting for Local & Small Businesses' })[service.key] || service.heading} | BiteSites`,
+    title: `${({ ai: 'Voice AI Receptionists & AI Phone Agents', consulting: 'AI Consulting for Local & Small Businesses' })[service.key] || service.heading} | ${BRAND}`,
     description: service.description, canonical: `${SITE_URL}${route}`,
     schema: { '@context': 'https://schema.org', '@graph': [organization, serviceSchema(service), breadcrumbSchema([['Home', '/'], ['Services', '/services'], [service.label, route]])] }
   };
   if (route === '/services') return {
-    title: 'Services: Websites, Local SEO, AI Receptionists & Lead Recovery | BiteSites',
+    title: `Websites, Local SEO, AI Receptionists & Lead Recovery | ${BRAND}`,
     description: 'See what BiteSites builds for local businesses: websites, local SEO, lead recovery, AI receptionists, follow-up automation, revenue tracking, and AI consulting.',
     canonical: `${SITE_URL}/services`,
     schema: { '@context': 'https://schema.org', '@graph': [organization, breadcrumbSchema([['Home', '/'], ['Services', '/services']]), ...revenueServices.map(serviceSchema)] }

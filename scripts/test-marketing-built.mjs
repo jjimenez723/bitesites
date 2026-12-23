@@ -32,7 +32,7 @@ try {
   assert.equal(await page.locator('[src^="/src/"]').count(), 0, 'SSR uses built assets');
   const homeGraph = JSON.parse(await page.locator('#site-structured-data').textContent())['@graph'];
   assert.equal(homeGraph.filter(node => node['@type'] === 'Service').length, revenueServices.length);
-  assert.match(await page.locator('meta[property="og:image"]').getAttribute('content'), /og-cover-v2.jpg/);
+  assert.match(await page.locator('meta[property="og:image"]').getAttribute('content'), /og-cover-v3.jpg/);
   for (const service of revenueServices) {
     await page.goto(`${base}/services/${service.slug}`);
     assert.equal(await page.locator('h1').textContent(), service.heading);

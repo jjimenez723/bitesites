@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { revenueServices } from '../content/revenue';
+import { localPagesForService } from '../content/local';
 import Layout, { AUDIT_LABEL } from '../site/Layout';
 
 export const serviceBite = {
@@ -36,6 +37,10 @@ export default function ServicePage({ service }) {
         <div><h3>What we scope together</h3><p>{service.scope}</p><p><Link className="tl" to="/pricing">How pricing works</Link></p></div>
       </div>
     </section>
+    {localPagesForService(service.slug).length > 0 && <section className="site-section"><div className="wrap">
+      <div className="sh"><h2>In <i>New Jersey</i> and nearby.</h2></div>
+      <div className="area-links">{localPagesForService(service.slug).map(page => <Link key={page.path} to={page.path}><strong>{page.label}</strong><span>{page.description}</span></Link>)}</div>
+    </div></section>}
     <section className="site-section tint">
       <div className="wrap">
         <div className="sh"><h2>Take the next <i>bite.</i></h2></div>
