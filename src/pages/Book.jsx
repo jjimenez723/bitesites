@@ -12,7 +12,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { bookConsultation, bookingErrorMessage, loadBookingSlots } from '../lib/booking';
-import logo from '../assets/bitesites-logo-full.webp';
+import logo from '../site/mark.webp';
 import '../book.css';
 
 const WEEKDAY_INITIALS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];

@@ -73,6 +73,10 @@ export function metadataForPath(pathname) {
   if (route === '/faq') return faqMeta;
   const local = localPageFor(route);
   if (local) return { title: local.title, description: local.description, canonical: `${SITE_URL}${local.path}`, schema: localPageSchema(local) };
+  if (route === '/audit') return { title: 'Free Revenue Leak Audit | BiteSites', description: 'Tell us how customers reach you and we will show you where they slip away. The introductory review is free.', canonical: `${SITE_URL}/audit`,
+    schema: { '@context': 'https://schema.org', '@graph': [organization, breadcrumbSchema([['Home', '/'], ['Free revenue audit', '/audit']])] } };
+  if (route === '/agents') return { title: 'Byte & Bit: AI Voice and Chat Receptionists | BiteSites', description: 'Talk to Byte, our voice AI receptionist, and chat with Bit, our AI chat receptionist.', canonical: `${SITE_URL}/agents`,
+    schema: { '@context': 'https://schema.org', '@graph': [organization, breadcrumbSchema([['Home', '/'], ['Byte & Bit', '/agents']])] } };
   const service = revenueServices.find(item => route === `/services/${item.slug}`);
   if (service) return {
     title: `${({ ai: 'Voice AI Receptionists & AI Phone Agents', consulting: 'AI Consulting for Local & Small Businesses' })[service.key] || service.heading} | ${BRAND}`,

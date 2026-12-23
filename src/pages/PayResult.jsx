@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import logoMark from '../assets/bitesites-logo-mark.webp';
+import logoMark from '../site/mark.webp';
+import '../site/site.css';
+import '../thank-you.css';
 
 // Where Stripe Checkout returns a client after paying an invoice or setting up
 // autopay (success_url / cancel_url in functions/billing-stripe.js), and where
@@ -76,7 +78,7 @@ export default function PayResult({ outcome }) {
   useEffect(() => { window.scrollTo(0, 0); }, []);
 
   return (
-    <main className="thank-you-page">
+    <main className="site thank-you-page">
       <div className="thank-you-aurora" aria-hidden="true"><i /><i /><i /></div>
       <Link className="thank-you-brand" to="/" aria-label="BiteSites home">
         <img src={logoMark} alt="" width="500" height="500" />

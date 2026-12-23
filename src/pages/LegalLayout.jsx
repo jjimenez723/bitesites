@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import { LEGAL } from './legal-details';
+import Layout from '../site/Layout';
 
 // Shared shell for the Terms and Privacy documents: a stripped-back header that
 // gets people back to the site, a readable measure for long-form text, and a
@@ -12,52 +12,23 @@ export function LegalLayout({ title, intro, sections, children }) {
   }, [title]);
 
   return (
-    <div className="legal-page">
-      <header className="legal-header">
-        <div className="wrap legal-header-inner">
-          <Link to="/" className="legal-back">
-            <span aria-hidden="true">←</span> Back to {LEGAL.site}
-          </Link>
-          <nav className="legal-switch">
-            <Link to="/terms">Terms</Link>
-            <Link to="/privacy">Privacy</Link>
-          </nav>
+    <Layout close={false} chat={false}>
+      <div className="wrap site-head">
+        <h1>{title}</h1>
+        <p className="cap">Effective {LEGAL.effectiveDate} · Last updated {LEGAL.lastUpdated}</p>
+        {intro && <p className="lead">{intro}</p>}
+      </div>
+      <div className="wrap legal-grid">
+        {sections?.length > 0 ? <nav className="legal-toc" aria-label="Table of contents">
+          <p className="cap">Contents</p>
+          <ol>{sections.map(([id, label]) => <li key={id}><a href={`#${id}`}>{label}</a></li>)}</ol>
+        </nav> : <span />}
+        <div className="legal-body">
+          {children}
+          <p>Questions about this document? Contact <a href={`mailto:${LEGAL.contactEmail}`}>{LEGAL.contactEmail}</a>.</p>
         </div>
-      </header>
-
-      <main className="wrap legal-main">
-        <div className="legal-title">
-          <h1>{title}</h1>
-          <p className="legal-dates">
-            Effective {LEGAL.effectiveDate} · Last updated {LEGAL.lastUpdated}
-          </p>
-          {intro && <p className="legal-intro">{intro}</p>}
-        </div>
-
-        {sections?.length > 0 && (
-          <nav className="legal-toc" aria-label="Table of contents">
-            <h2>Contents</h2>
-            <ol>
-              {sections.map(([id, label]) => (
-                <li key={id}>
-                  <a href={`#${id}`}>{label}</a>
-                </li>
-              ))}
-            </ol>
-          </nav>
-        )}
-
-        <div className="legal-body">{children}</div>
-
-        <footer className="legal-footer">
-          <p>
-            Questions about this document? Contact{' '}
-            <a href={`mailto:${LEGAL.contactEmail}`}>{LEGAL.contactEmail}</a>.
-          </p>
-          <p className="legal-copy">© 2026 {LEGAL.entity}. All rights reserved.</p>
-        </footer>
-      </main>
-    </div>
+      </div>
+    </Layout>
   );
 }
 

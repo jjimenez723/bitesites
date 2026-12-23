@@ -18,7 +18,8 @@
   "hosting": {
     "public": "dist",
     "predeploy": [
-      "node scripts/check-marketing-build.mjs"
+      "node scripts/check-marketing-build.mjs",
+      "node scripts/place-home.mjs"
     ],
     "cleanUrls": true,
     "ignore": [
@@ -198,7 +199,7 @@
       },
       {
         "source": "**",
-        "destination": "/index.html"
+        "destination": "/app.html"
       }
     ],
     "headers": [
@@ -229,6 +230,15 @@
           {
             "key": "Cache-Control",
             "value": "public, max-age=86400"
+          }
+        ]
+      },
+      {
+        "source": "/home-assets/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=3600"
           }
         ]
       },

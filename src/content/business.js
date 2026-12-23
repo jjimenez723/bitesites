@@ -13,8 +13,8 @@ export const business = {
   // From the verified Google Business Profile ("BiteSites LLC") and the NJ filing
   // (BITESITES L.L.C., Wood-Ridge). Owner to confirm before this goes live.
   legalName: 'BiteSites LLC',
-  // TODO(owner): public business phone, E.164, e.g. "+12015550123".
-  telephone: '',
+  // The main line: public on Google, Clutch and LinkedIn (see BYTE_MAIN_LINE.md).
+  telephone: '+12018093049',
   email: 'jensy@bitesites.org',
   // The Google Business Profile names Wood-Ridge and Bergen County. Owner to confirm.
   locality: 'Wood-Ridge',

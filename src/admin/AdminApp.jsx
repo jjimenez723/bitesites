@@ -7,6 +7,7 @@
 // managers, and focused outbound reps. Firestore rules and callables remain the
 // security boundary; hiding a route is only a usability affordance.
 
+import './legacy-styles';
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import {

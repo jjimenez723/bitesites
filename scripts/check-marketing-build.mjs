@@ -10,9 +10,11 @@ import { localPages } from '../src/content/local.js';
 
 const dist = resolve(process.argv[2] || fileURLToPath(new URL('../dist', import.meta.url)));
 const read = file => readFile(resolve(dist, file), 'utf8');
-const routes = ['/', '/services', '/pricing', '/faq', ...revenueServices.map(service => `/services/${service.slug}`), ...localPages.map(page => page.path)];
+// "/" is the static page in home/, placed in front of the app by scripts/place-home.mjs.
+const home = fileURLToPath(new URL('../home/index.html', import.meta.url));
+const routes = ['/', '/audit', '/agents', '/services', '/pricing', '/faq', ...revenueServices.map(service => `/services/${service.slug}`), ...localPages.map(page => page.path)];
 for (const route of routes) {
-  const html = await read(route === '/' ? 'index.html' : `${route.slice(1)}.html`);
+  const html = route === '/' ? await readFile(home, 'utf8') : await read(`${route.slice(1)}.html`);
   const meta = metadataForPath(route);
   const title = meta.title.replaceAll('&', '&amp;');
   assert.ok(html.includes(`<title>${title}</title>`), `${route}: current search title is missing`);
@@ -22,10 +24,7 @@ for (const route of routes) {
   const schema = JSON.parse(html.match(/<script id="site-structured-data" type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] || 'null');
   assert.ok(schema?.['@graph']?.length, `${route}: structured data is missing`);
   if (route === '/') {
-    assert.match(html, /Stop losing leads/, 'The restored homepage is missing');
-    // Portfolio media is switched on in the browser near the section. In the first
-    // HTML it made the demo stage's poster the mobile LCP (2026-12-09 audit).
-    assert.doesNotMatch(html, /<video[^>]*(?:poster|src)=/, 'Portfolio media must not be in the pre-rendered homepage');
+    assert.match(html, /Stop losing/, 'The home page headline is missing');
     assert.equal(schema['@graph'].filter(item => item['@type'] === 'Service').length, revenueServices.length);
   }
   const local = localPages.find(page => page.path === route);

@@ -1,0 +1,49 @@
+# The website
+
+The public site was rebuilt in one design (cream, black, yellow; Bricolage Grotesque and
+Newsreader) with a "bite back" theme: cards with a bite taken out of them. The old one-page
+site and its `/start` address are retired.
+
+## Where things are
+
+| Part | Files |
+|---|---|
+| Home page `/` (static) | `home/index.html`, `home/assets/`, `home/analytics-entry.js` |
+| Shared look for every other page | `src/site/site.css`, `src/site/bite.css`, `src/site/Layout.jsx`, `src/site/BiteBack.jsx` |
+| Pages | `src/pages/` (`Audit.jsx` is the free audit form at `/audit`; `Agents.jsx` is Byte and Bit at `/agents`) |
+| Routes and old-link redirects | `src/main.jsx` |
+| Admin console | unchanged; its old stylesheets are loaded by `src/admin/legacy-styles.js` |
+
+`scripts/place-home.mjs` runs before a hosting deploy: it renames the built app shell to
+`app.html` and copies the home page to `index.html`. Edit the bite cards in two places:
+`src/site/BiteBack.jsx` and `home/index.html`.
+
+## Not up to date
+
+`scripts/test-marketing-built.mjs`, `test-marketing-browser.mjs` and
+`test-marketing-interactions.mjs` are manual browser tests that still describe the old site.
+`npm run build` checks the new pages; CI does not run those three.
+
+## Deploying and history
+
+**Deploying.** `npm run build`, then a normal hosting deploy. `firebase.json` runs `scripts/place-home.mjs`
+before uploading (after the marketing build check). The script moves the built app to `dist/app.html` and puts the home page in front of it.
+A deploy from a branch without this file, `home/`, the script and the `firebase.json` change
+puts the previous home page back.
+The rebuilt pages were published on 2026-12-16 the same way (live version `c5afe5ebe4cf9c73`;
+to undo only that release, re-release `74cac0798fef6023`). Build with `VITE_STRIPE_DASHBOARD_MODE=live`
+for production, or the admin billing screens show Stripe test links.
+
+The 2026-12-16 release was published by layering these files onto the release then live
+(Hosting API), so no other changes in the working tree were deployed with it.
+Live version: `74cac0798fef6023`. Rollback to the old home page: re-release `a9ed7d874bfd0fb8` from the
+Firebase console's release history.
+
+**Videos.** Cloudflare in front of bitesites.org answers range requests with the whole file, and Safari needs
+ranges to play video, so on bitesites.org the home page loads its clips from `bitesites-org.web.app`.
+
+**Deploy from an up-to-date `main`.** On 2026-12-16 some local copies were far behind GitHub; a hosting
+deploy from one of those would drop pages and `/events` files that are live.
+
+**Before relying on this long term:** the cloud image in the hero (`home/assets/hero-clouds.webp`)
+came from a Pinterest pin and is not licensed for commercial use. Replace it with a licensed or original image.

@@ -1,39 +1,62 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { revenueServices } from '../content/revenue';
 import { localPages } from '../content/local';
-import { MarketingShell } from './ServicePage';
+import Layout, { AUDIT_LABEL } from '../site/Layout';
+import { serviceBite } from './ServicePage';
 
-// One buyer question per page (see src/content/local.js). Plain links and
-// native <details> only, so the pre-rendered HTML is the whole page: an AI
-// crawler that never runs JavaScript reads the same answer a visitor does.
+// One buyer question per page (see src/content/local.js), in the same design as
+// the service pages. Plain links and native <details> only, so the pre-rendered
+// HTML is the whole page: an AI crawler that never runs JavaScript reads the
+// same answer a visitor does. Every page has four sections: what you get, who it
+// is for, the proof, and how it runs.
+const To = ({ href, ...props }) => href.includes('#') ? <a href={href} {...props} /> : <Link to={href} {...props} />;
+const sentences = text => { const cut = text.indexOf('. '); return cut < 0 ? [text, ''] : [text.slice(0, cut + 1), text.slice(cut + 2)]; };
+
+function Block({ section: [heading, text, bullets, link], bite }) {
+  return <div className={bite ? 'bite-panel bitten yellow' : undefined}>
+    {bite ? <h2>{heading}</h2> : <h3>{heading}</h3>}
+    <p>{text}</p>
+    {bullets && <ul className="ticks">{bullets.map(item => <li key={item}>{item}</li>)}</ul>}
+    {link && <p><To className="tl" href={link[1]}>{link[0]}</To></p>}
+  </div>;
+}
+
 export default function LocalPage({ page }) {
   const service = revenueServices.find(item => item.slug === page.service);
-  const audit = `/?service=${page.formKey}#start`;
+  const audit = `/audit?service=${page.formKey}`;
   // Closest pages first: the ones selling the same core service, then the rest.
   const others = localPages.filter(item => item.path !== page.path);
-  const siblings = [...others.filter(item => item.service === page.service), ...others.filter(item => item.service !== page.service)].slice(0, page.hub ? others.length : 3);
-  return <MarketingShell><main className="wrap service-page-main local-page">
-    <nav className="revenue-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/services">Services</a><span aria-hidden="true">/</span><span>{page.label}</span></nav>
-    <div className="service-page-hero">
-      <p className="eyebrow gradient">{page.area}</p>
-      <h1>{page.h1}</h1>
+  const siblings = [...others.filter(item => item.service === page.service), ...others.filter(item => item.service !== page.service)].slice(0, page.hub ? others.length : 4);
+  const [offer, audience, proof, how] = page.sections;
+  const [first, rest] = sentences(audience[1]);
+  return <Layout>
+    <div className="wrap site-head">
+      <nav className="crumbs" aria-label="Breadcrumb"><Link to="/">Home</Link><span aria-hidden="true">/</span><Link to="/services">Services</Link><span aria-hidden="true">/</span><span>{page.label}</span></nav>
+      <p className="bite-tag">{serviceBite[service.key]}</p>
+      <h1 className="local-h1">{page.h1}</h1>
       <p className="lead">{page.answer}</p>
-      <div className="hero-actions"><a className="btn btn-ai" href={audit}>Get my free audit</a><a className="btn btn-ghost" href="/book">Book a consultation</a></div>
+      <div className="site-actions"><Link className="btn" to={audit}>{AUDIT_LABEL} →</Link><Link className="btn ghost" to="/book">Book a call</Link></div>
     </div>
-    <div className="service-editorial">{page.sections.map(([heading, text, bullets, link]) => <section key={heading}>
-      <h2>{heading}</h2><p>{text}</p>
-      {bullets && <ul>{bullets.map(item => <li key={item}>{item}</li>)}</ul>}
-      {link && <a className="text-link" href={link[1]}>{link[0]} →</a>}
-    </section>)}</div>
-    <section className="local-faq" aria-labelledby="local-faq-heading">
-      <h2 id="local-faq-heading">Common questions</h2>
-      {page.faqs.map(([question, answer]) => <details className="faq-item" key={question}><summary>{question}<span aria-hidden="true">+</span></summary><div className="faq-answer"><p>{answer}</p></div></details>)}
-      <a className="text-link" href="/faq">More questions? Read the full FAQ →</a>
-    </section>
-    <section className="service-related"><h2>Related services</h2><div>
-      <a href={`/services/${service.slug}`}><strong>{service.label}</strong><span>{service.description}</span></a>
-      {siblings.map(item => <a key={item.path} href={item.path}><strong>{item.label}</strong><span>{item.description}</span></a>)}
+    <section className="site-section tint"><div className="wrap cols">
+      <div><h2 className="local-h2">{offer[0]}</h2><p>{offer[1]}</p>{offer[3] && <p><To className="tl" href={offer[3][1]}>{offer[3][0]}</To></p>}</div>
+      <ul className="ticks">{(offer[2] || []).map(item => <li key={item}>{item}</li>)}</ul>
     </div></section>
-    <section className="faq-cta"><div><p className="eyebrow gradient">Start with a clear next step</p><h2>Find the gap worth fixing first.</h2><p>Tell us how customers reach you today. The audit is free, and requesting it is not a purchase.</p></div><a className="btn btn-ai" href={audit}>Get my free audit</a></section>
-  </main></MarketingShell>;
+    <section className="site-section"><div className="wrap cols">
+      <Block section={proof} bite />
+      <div><p className="cap">{audience[0]}</p><h3 className="local-who">{first}</h3>{rest && <p>{rest}</p>}</div>
+    </div></section>
+    <section className="site-section ink"><div className="wrap cols local-how"><h2 className="local-h2">{how[0]}</h2><p className="lead">{how[1]}</p></div></section>
+    <section className="site-section"><div className="wrap faq-layout">
+      <div><h2 className="local-h2" id="local-faq-heading">Common <i>questions.</i></h2><p style={{ marginTop: 18 }}><Link className="tl" to="/faq">Read the full FAQ</Link></p></div>
+      <div className="faq-group local-faq" aria-labelledby="local-faq-heading">{page.faqs.map(([question, answer]) => <details className="faq-item" key={question}><summary>{question}<span aria-hidden="true">+</span></summary><div className="faq-answer"><p>{answer}</p></div></details>)}</div>
+    </div></section>
+    <section className="site-section tint"><div className="wrap">
+      <div className="sh"><h2>Take the next <i>bite.</i></h2></div>
+      <div className="area-links">
+        <Link to={`/services/${service.slug}`}><strong>{service.label}</strong><span>{service.description}</span></Link>
+        {siblings.map(item => <Link key={item.path} to={item.path}><strong>{item.label}</strong><span>{item.description}</span></Link>)}
+      </div>
+    </div></section>
+  </Layout>;
 }

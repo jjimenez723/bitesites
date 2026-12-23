@@ -27,7 +27,7 @@ export const localPages = [
     sections: [
       ['What a New Jersey business gets', 'Each receptionist is configured around one business, not a template. We set it up with your services, approved answers, qualification questions, calendar, and escalation rules, then test it with your team before it takes a real call.', ['Inbound calls answered during the day, after hours, and on weekends', 'Appointment booking connected to your calendar', 'Lead details sent to your CRM or inbox', 'Human handoff rules for anything outside the approved answers', 'An agent that identifies itself as AI on every call']],
       ['Who it is for', 'It fits New Jersey businesses that miss calls because the team is with a customer or on a job: contractors and remodelers, stone and countertop shops, HVAC, plumbing and electrical companies, veterinary and medical offices, barbershops and salons, and other appointment-based businesses.'],
-      ['Work you can check', 'Stone Bellisimo, a stone fabricator in Union City, NJ, uses “Bella”, an AI voice agent we built that takes quote requests around the clock. Byte, BiteSites’ own voice agent, is live on our homepage, so you can talk to it before you talk to us.', null, ['Try Byte and Bit', '/#ai-receptionist']],
+      ['Work you can check', 'Stone Bellisimo, a stone fabricator in Union City, NJ, uses “Bella”, an AI voice agent we built that takes quote requests around the clock. Byte, BiteSites’ own voice agent, is live on our site, so you can talk to it before you talk to us.', null, ['Try Byte and Bit', '/agents']],
       ['How a project runs', 'We start with a free audit of how calls reach you today and what happens when nobody answers. You approve the answers, the limits, and the handoffs before launch. Tool access, availability, and call handling are tested during setup.']
     ],
     faqs: [
@@ -47,7 +47,7 @@ export const localPages = [
     sections: [
       ['What you get', 'The result is a practical plan, not a pitch for a tool: the use cases worth doing first, the tools and integrations involved, the rules the AI follows, and what your team will manage day to day.', ['AI readiness review of your calls, leads, and workflows', 'Use-case plan with tools, costs, and handoff rules', 'Team AI training and implementation support']],
       ['Who it is for', 'Owners who keep hearing that AI can answer calls, write follow-ups, and save hours, but not which of those fits their business, what it costs to run, or what could go wrong with customers.'],
-      ['What a first step looks like', 'A home-services company might start with an AI receptionist for after-hours calls and automated estimate reminders, while keeping pricing conversations with a person. Byte and Bit, BiteSites’ own voice and chat agents, show what that first step can look like.', null, ['Meet Byte and Bit', '/#ai-receptionist']],
+      ['What a first step looks like', 'A home-services company might start with an AI receptionist for after-hours calls and automated estimate reminders, while keeping pricing conversations with a person. Byte and Bit, BiteSites’ own voice and chat agents, show what that first step can look like.', null, ['Meet Byte and Bit', '/agents']],
       ['Build it with us, or take the plan', 'Consulting does not require you to buy a BiteSites build. We can implement the plan, or your team can take it forward. No AI tool is configured without your approval of its answers, limits, and human handoffs.']
     ],
     faqs: [
@@ -67,7 +67,7 @@ export const localPages = [
     sections: [
       ['What is included', 'The agent is configured around your services, common questions, lead qualification criteria, appointment process, and human escalation rules. Your business information and connected tools decide what it can answer and do.', ['Answers to service questions in plain language', 'Contact capture sent to your CRM or inbox', 'Booking handoffs to your calendar', 'A clear handoff to a person when it reaches its limit', 'An agent that says it is AI']],
       ['Who it is for', 'New Jersey businesses whose website gets visits outside business hours or while the team is busy: home services, healthcare and veterinary offices, restaurants and caterers, salons and barbershops, and professional services.'],
-      ['Try one before you ask us anything', 'Bit is BiteSites’ own chat agent. Open it on our homepage and ask it about services, pricing, or booking. It is the same kind of agent we scope for a client.', null, ['Chat with Bit', '/#ai-receptionist']],
+      ['Try one before you ask us anything', 'Bit is BiteSites’ own chat agent. Open it on our site and ask it about services, pricing, or booking. It is the same kind of agent we scope for a client.', null, ['Chat with Bit', '/agents']],
       ['Chat and voice together', 'A chat agent covers the website; a voice agent covers the phone. Many businesses start with one channel and add the other once the answers and handoffs are proven.', null, ['AI receptionists in New Jersey', '/new-jersey/ai-receptionists']]
     ],
     faqs: [
@@ -87,7 +87,7 @@ export const localPages = [
     sections: [
       ['What is included', 'We map how inquiries arrive, who owns the next step, and what happens when nobody responds. Then we connect the agreed response channels to qualification, team alerts, booking, and your CRM.', ['Missed-call response and routing', 'Lead qualification and team notifications', 'Estimate follow-up and booking handoffs', 'A record of every inquiry in your CRM', 'Opt-out handling on every sequence']],
       ['Who it is for', 'A contractor who is on a job when the phone rings. An office that gets quote requests after hours. A shop with estimates sitting in an inbox. Buying more traffic does not fix those gaps; a response and a follow-up do.'],
-      ['Work you can check', 'Stone Bellisimo in Union City, NJ, uses a five-step estimate request that collects material, project size, and timeline before the team arranges a measurement, so the follow-up starts with the details already in hand.', null, ['See our work', '/#portfolio']],
+      ['Work you can check', 'Stone Bellisimo in Union City, NJ, uses a five-step estimate request that collects material, project size, and timeline before the team arranges a measurement, so the follow-up starts with the details already in hand.', null, ['See our work', '/#work']],
       ['The rules we follow', 'Text and call follow-up needs the right permission. Consent, opt-outs, timing, and channel rules are reviewed before anything goes live, and a reply or an opt-out stops or changes the sequence.']
     ],
     faqs: [
@@ -107,7 +107,7 @@ export const localPages = [
     sections: [
       ['What is included', 'Each site is built around the action that matters to the business: requesting an estimate, making an appointment, or contacting the team. Search work starts with useful service information, accurate business details, and technical SEO.', ['Custom website with a clear quote or booking path', 'Local search content for the towns you actually serve', 'Technical SEO and structured data', 'Lead forms, booking flows, and CRM connections', 'Google Business Profile and review workflows, scoped alongside the site']],
       ['Who it is for', 'New Jersey small businesses whose site is slow on a phone, vague about services, or hides the quote form: contractors, restaurants, clinics, shops, and appointment-based businesses.'],
-      ['New Jersey work you can visit', 'Clifton Ave Animal Hospital in Clifton books straight into its IDEXX Vello scheduling platform. The Grooming Cove has location-based booking for Hasbrouck Heights, Secaucus, and Park Ridge. Field Day in Fair Lawn has order-ahead paths for pickup, delivery, and catering. StockRoom NJ in Wallington shows live inventory.', null, ['See the projects', '/#portfolio']],
+      ['New Jersey work you can visit', 'Clifton Ave Animal Hospital in Clifton books straight into its IDEXX Vello scheduling platform. The Grooming Cove has location-based booking for Hasbrouck Heights, Secaucus, and Park Ridge. Field Day in Fair Lawn has order-ahead paths for pickup, delivery, and catering.', null, ['See the projects', '/#work']],
       ['What we do not promise', 'Local targeting uses your actual service area. Rankings and inclusion in AI answers cannot be guaranteed; we agree on the content, the technical work, and how it will be measured.']
     ],
     faqs: [
@@ -166,7 +166,7 @@ export const localPages = [
     answer: 'BiteSites is a New Jersey-based company that builds websites, AI receptionists, and follow-up automation for local businesses in New Jersey and the New York metro area.',
     sections: [
       ['What we build', 'One connected system instead of separate tools: how customers find you, what happens when they call or fill in a form, how your team follows up, and what you can track.', ['Websites and local SEO', 'AI receptionists for phone and website chat', 'Missed-call response and lead follow-up', 'CRM integrations and follow-up automation', 'Lead tracking and revenue attribution', 'AI consulting and team training']],
-      ['Where our work is', 'Most of our current clients are in New Jersey and New York. Projects you can visit include work in Clifton, Union City, Fair Lawn, Wallington, Hasbrouck Heights, Secaucus, Park Ridge, and Newark.', null, ['See the projects', '/#portfolio']],
+      ['Where our work is', 'Most of our current clients are in New Jersey and New York. Projects you can visit include work in Clifton, Union City, Fair Lawn, Hasbrouck Heights, Secaucus, Park Ridge, and Newark.', null, ['See the projects', '/#work']],
       ['Who we work with', 'Contractors and remodelers, stone and countertop companies, HVAC, plumbing and electrical, roofing and landscaping, property services, restaurants, and appointment-based businesses.'],
       ['How to start', 'Request the free revenue leak audit. We review how customers find you, what happens when they call or submit a form, how follow-up works, and what you can track, then come back with practical next steps.']
     ],

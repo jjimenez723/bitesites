@@ -7,7 +7,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { revenueServices } from '../src/content/revenue.js';
-import { homeMeta, metadataForPath, serializeSchema, SITE_URL } from '../src/content/seo.js';
+import { metadataForPath, serializeSchema, SITE_URL } from '../src/content/seo.js';
 import { faqItems } from '../src/content/faq.js';
 import { positioning } from '../src/content/revenue.js';
 import { localPages } from '../src/content/local.js';
@@ -38,34 +38,37 @@ function withMetadata(html, meta) {
 }
 
 const template = await readFile(path.join(dist, 'index.html'), 'utf8');
-const home = withMetadata(template, homeMeta);
 
 // Use Vite's JSX loader without an HTTP server or browser mount. App Check is
 // browser-only; disabling it here affects this build-time renderer, not the bundle.
 // Router conditions select its ESM exports consistently across supported Node versions.
+let currentRoute = '/';
 const vite = await createServer({ root, define: { 'import.meta.env.VITE_APPCHECK_ENABLED': '"false"' }, ssr: { noExternal: ['react-router-dom', 'react-router'], resolve: { conditions: ['module-sync', 'node'] } }, server: { middlewareMode: true }, appType: 'custom' });
 try {
-  const { HomepageSnapshot, RouteSnapshot } = await vite.ssrLoadModule('/src/main.jsx');
-  const homeBody = renderToStaticMarkup(React.createElement(HomepageSnapshot));
-  // Asset imports from Vite's SSR loader refer to source paths. Map them to
-  // the exact hashed files in the client build, including imported media.
+  const { default: Snapshot } = await vite.ssrLoadModule('/src/site/Snapshot.jsx');
+  // Asset imports from Vite's SSR loader refer to source paths. Map them to the hashed build files.
   const manifest = JSON.parse(await readFile(path.join(dist, '.vite/manifest.json'), 'utf8'));
   const assets = Object.entries(manifest).filter(([source]) => source.startsWith('src/')).map(([source, value]) => ['/' + source, '/' + value.file]);
-  const built = html => assets.reduce((out, [source, target]) => out.replaceAll(source, target), html);
-  const builtBody = built(homeBody);
-  await writeFile(path.join(dist, 'index.html'), home.replace('<div id="root"></div>', () => `<div id="root">${builtBody}</div>`));
+  const render = element => assets.reduce((html, [source, target]) => html.replaceAll(source, target), renderToStaticMarkup(React.createElement(Snapshot, { route: currentRoute }, element)));
+  // "/" is the static page in home/; the built template stays the app shell for every other route.
+  for (const [route, file] of [['/audit', 'Audit'], ['/agents', 'Agents']]) {
+    const { default: Page } = await vite.ssrLoadModule(`/src/pages/${file}.jsx`);
+    currentRoute = route;
+    const body = render(React.createElement(Page));
+    await writeFile(path.join(dist, `${route.slice(1)}.html`), withMetadata(template, metadataForPath(route)).replace('<div id="root"></div>', () => `<div id="root">${body}</div>`));
+  }
   const { default: ServicePage } = await vite.ssrLoadModule('/src/pages/ServicePage.jsx');
   await mkdir(path.join(dist, 'services'), { recursive: true });
   for (const service of revenueServices) {
-    const html = withMetadata(template, metadataForPath(`/services/${service.slug}`)).replace('<div id="root"></div>', () => `<div id="root">${renderToStaticMarkup(React.createElement(ServicePage, { service }))}</div>`);
+    const html = withMetadata(template, metadataForPath(`/services/${service.slug}`)).replace('<div id="root"></div>', () => `<div id="root">${render(React.createElement(ServicePage, { service }))}</div>`);
     await writeFile(path.join(dist, 'services', `${service.slug}.html`), html);
   }
   const { default: ServicesOverview } = await vite.ssrLoadModule('/src/pages/ServicesOverview.jsx');
-  await writeFile(path.join(dist, 'services.html'), withMetadata(template, metadataForPath('/services')).replace('<div id="root"></div>', () => `<div id="root">${renderToStaticMarkup(React.createElement(ServicesOverview))}</div>`));
+  await writeFile(path.join(dist, 'services.html'), withMetadata(template, metadataForPath('/services')).replace('<div id="root"></div>', () => `<div id="root">${render(React.createElement(ServicesOverview))}</div>`));
   const { default: Pricing } = await vite.ssrLoadModule('/src/pages/Pricing.jsx');
-  await writeFile(path.join(dist, 'pricing.html'), withMetadata(template, metadataForPath('/pricing')).replace('<div id="root"></div>', () => `<div id="root">${renderToStaticMarkup(React.createElement(Pricing))}</div>`));
+  await writeFile(path.join(dist, 'pricing.html'), withMetadata(template, metadataForPath('/pricing')).replace('<div id="root"></div>', () => `<div id="root">${render(React.createElement(Pricing))}</div>`));
   const { default: Faq } = await vite.ssrLoadModule('/src/pages/Faq.jsx');
-  const faq = withMetadata(template, metadataForPath('/faq')).replace('<div id="root"></div>', () => `<div id="root">${renderToStaticMarkup(React.createElement(Faq))}</div>`);
+  const faq = withMetadata(template, metadataForPath('/faq')).replace('<div id="root"></div>', () => `<div id="root">${render(React.createElement(Faq))}</div>`);
   if (!faq.includes('Good questions.') || !faq.includes('application/ld+json')) throw new Error('FAQ pre-render did not produce content and structured data.');
   await writeFile(path.join(dist, 'faq.html'), faq);
   // One page per buyer question (src/content/local.js), rendered in full so the
@@ -74,7 +77,9 @@ try {
   for (const page of localPages) {
     const file = path.join(dist, `${page.path.slice(1)}.html`);
     await mkdir(path.dirname(file), { recursive: true });
-    await writeFile(file, withMetadata(template, metadataForPath(page.path)).replace('<div id="root"></div>', () => `<div id="root">${built(renderToStaticMarkup(React.createElement(LocalPage, { page })))}</div>`));
+    currentRoute = page.path;
+    const body = render(React.createElement(LocalPage, { page }));
+    await writeFile(file, withMetadata(template, metadataForPath(page.path)).replace('<div id="root"></div>', () => `<div id="root">${body}</div>`));
   }
   // The legal pages and the booking page were metadata-only, so a reader without
   // JavaScript got an empty document with no heading. The legal text is static
@@ -82,7 +87,8 @@ try {
   // summary only; a calendar frozen at build time would offer dates that are gone.
   for (const [route, file] of [['/terms', '/src/pages/Terms.jsx'], ['/privacy', '/src/pages/Privacy.jsx']]) {
     const { default: Page } = await vite.ssrLoadModule(file);
-    const body = built(renderToStaticMarkup(React.createElement(RouteSnapshot, { path: route }, React.createElement(Page))));
+    currentRoute = route;
+    const body = render(React.createElement(Page));
     await writeFile(path.join(dist, `${route.slice(1)}.html`), withMetadata(template, metadataForPath(route)).replace('<div id="root"></div>', () => `<div id="root">${body}</div>`));
   }
   const book = metadataForPath('/book');
@@ -103,7 +109,7 @@ try {
     '## New Jersey and New York',
     ...localPages.map(page => `- [${page.label}](${SITE_URL}${page.path}): ${page.answer}`), '',
     '## Key pages',
-    `- [Free revenue leak audit](${SITE_URL}/#start): five-step project and audit request form`,
+    `- [Free revenue leak audit](${SITE_URL}/audit): five-step project and audit request form`,
     `- [Pricing](${SITE_URL}/pricing): how pricing and project scope work`,
     `- [FAQ](${SITE_URL}/faq): ${faqItems.length} answers about services, AI, pricing, ownership and support`,
     `- [Book a consultation](${SITE_URL}/book)`, '',

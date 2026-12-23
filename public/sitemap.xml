@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://bitesites.org/</loc></url>
+  <url><loc>https://bitesites.org/audit</loc></url>
+  <url><loc>https://bitesites.org/agents</loc></url>
   <url><loc>https://bitesites.org/pricing</loc></url>
   <url><loc>https://bitesites.org/services</loc></url>
   <url><loc>https://bitesites.org/services/lead-recovery</loc></url>

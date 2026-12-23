@@ -1,45 +1,37 @@
-import React, { useEffect } from 'react';
-import { positioning, revenueServices } from '../content/revenue';
-import { RevenueSystem, WhoWeHelp } from '../components/RevenueSections';
-import HoloCard from '../components/HoloCard';
-import { CustomIcon } from '../components/CustomIcons';
-import { MeshFieldBackdrop } from '../components/MeshFieldBackdrop';
-import { MarketingShell } from './ServicePage';
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { industries, positioning, revenueServices, revenueSteps } from '../content/revenue';
 import { localPages } from '../content/local';
+import Layout, { AUDIT_LABEL } from '../site/Layout';
+import BiteBack from '../site/BiteBack';
+import { serviceBite } from './ServicePage';
 
-const cardTones = ['blue', 'violet', 'teal', 'rose', 'blue', 'violet'];
-const cardIcons = ['recovery', 'website', 'receptionist', 'automation', 'attribution', 'consulting'];
-const formValue = key => `/?service=${key}#start`;
-
-// Everything about what BiteSites sells lives here, so the homepage can stay short.
 export default function ServicesOverview() {
-  useEffect(() => {
-    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
-      if (entry.isIntersecting) { entry.target.classList.add('in'); observer.unobserve(entry.target); }
-    }), { threshold: .12 });
-    document.querySelectorAll('.services-overview .reveal').forEach(node => observer.observe(node));
-    return () => observer.disconnect();
-  }, []);
-
-  return <MarketingShell><main className="services-overview">
-    <div className="wrap services-overview-intro">
-      <nav className="revenue-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Services</span></nav>
-      <p className="eyebrow gradient">Services</p>
-      <h1>What we build.</h1>
+  return <Layout>
+    <div className="wrap site-head">
+      <p className="bite-tag">Services</p>
+      <h1>Take a bite out of what’s <em>holding you back.</em></h1>
       <p className="lead">{positioning.description}</p>
-      <div className="hero-actions"><a className="btn btn-ai" href="/#start">Find my revenue leaks</a><a className="btn btn-ghost" href="/book">Talk to BiteSites</a></div>
+      <div className="site-actions"><Link className="btn" to="/audit">{AUDIT_LABEL} →</Link><Link className="btn ghost" to="/book">Book a call</Link></div>
     </div>
-    <RevenueSystem />
-    <section className="pad services-section" id="services"><MeshFieldBackdrop /><div className="wrap">
-      <div className="section-head reveal"><div className="eyebrow">What we build</div><h2>Fix the gap. Connect the system.</h2><p>Start with the place your business loses opportunities. We connect the right tools around it.</p></div>
-      <div className="services-grid revenue-services">{revenueServices.map((service, index) => <HoloCard as="article" className={`service-card ${service.key}`} key={service.key} tone={cardTones[index]} tiltMax={3} hoverScale={1.015}>
-        <div className="holo-card-top"><div className="service-icon" aria-hidden="true">0{index + 1}</div><span className="holo-icon"><CustomIcon name={cardIcons[index]} /></span></div>
-        <p className="revenue-service-label">{service.label}</p><h3>{service.title}</h3><p className="desc">{service.description}</p>
-        <div className="revenue-card-actions"><a className="text-link" href={`/services/${service.slug}`}>Explore {service.label} →</a><a href={formValue(service.key)} aria-label={`Discuss ${service.label}`}>Discuss your project</a></div>
-      </HoloCard>)}</div>
-      <div className="revenue-other-services"><p>Something more specific? We also build custom AI tools and manage social media.</p><a href={formValue('custom')}>Custom AI projects</a><a href={formValue('social')}>Social media management</a></div>
-      <nav className="revenue-other-services" aria-label="Services by area"><p>For New Jersey and New York businesses:</p>{localPages.map(page => <a key={page.path} href={page.path}>{page.label}</a>)}</nav>
+    <div className="site-section tint"><div className="wrap">
+      <div className="bites">{revenueServices.map(service => <Link className="bite-card bitten" key={service.slug} to={`/services/${service.slug}`}>
+        <small>{serviceBite[service.key]}</small><div><strong>{service.label}</strong><span>{service.description}</span></div><b>See how →</b>
+      </Link>)}</div>
+      <p className="lead" style={{ marginTop: 28 }}>Something more specific? We also <Link className="tl" to="/audit?service=custom">build custom AI tools</Link> and <Link className="tl" to="/audit?service=social">manage social media</Link>.</p>
+    </div></div>
+    <BiteBack />
+    <section className="site-section tint"><div className="wrap">
+      <div className="sh"><h2>Six places a customer <i>gets bitten.</i></h2></div>
+      <div className="rows">{revenueSteps.map(([title, short, detail], i) => <div className="row" key={title}><b>0{i + 1}</b><h3>{title}</h3><p><strong>{short}</strong> {detail}</p></div>)}</div>
     </div></section>
-    <WhoWeHelp />
-  </main></MarketingShell>;
+    <section className="site-section"><div className="wrap">
+      <div className="sh"><h2>For <i>New Jersey</i> and New York businesses.</h2></div>
+      <div className="area-links">{localPages.map(page => <Link key={page.path} to={page.path}><strong>{page.label}</strong><span>{page.description}</span></Link>)}</div>
+    </div></section>
+    <section className="site-section tint"><div className="wrap">
+      <div className="sh"><h2>Built for <i>high-value leads.</i></h2></div>
+      <ul className="chips">{industries.map(item => <li key={item}>{item}</li>)}</ul>
+    </div></section>
+  </Layout>;
 }
