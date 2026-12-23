@@ -20,11 +20,16 @@ export const LEGAL = {
   mailingAddress: '',
 
   contactEmail: 'jensy@bitesites.org',
+
+  // Main business line. Calls ring the team first, then Byte; missed callers
+  // may get one text (see functions/byte-phone-line.js, BYTE_MAIN_LINE.md).
+  phone: '(201) 809-3049',
+  phoneHref: 'tel:+12018093049',
   privacyEmail: 'privacy@bitesites.org',
 
   governingState: 'New Jersey',
   courtsVenue: 'the state and federal courts located in New Jersey',
 
   effectiveDate: 'July 21, 2026',
-  lastUpdated: 'July 21, 2026'
+  lastUpdated: 'December 9, 2026'
 };

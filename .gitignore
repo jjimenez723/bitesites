@@ -39,3 +39,7 @@ serviceAccountKey*.json
 
 # Firebase emulator secret overrides (functions/.secret.local) — local only.
 *.secret.local
+
+# Admin browser-test output
+tests/admin/.results/
+tests/admin/.runtime/

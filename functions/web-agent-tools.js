@@ -209,7 +209,7 @@ export async function upsertLead(db, sessionRef, captured, extra = {}, agent) {
       services: [],
       preferredContactMethod: patch.phone && !patch.email ? 'phone' : 'email',
       source: agent.source,
-      emailLifecycle: inboundInquiryEmailLifecycle(agent.source === 'byte_voice' ? 'byte_web' : 'bit_chat'),
+      emailLifecycle: inboundInquiryEmailLifecycle(agent.lifecycleKey || (agent.source === 'byte_voice' ? 'byte_web' : 'bit_chat')),
       status: 'new',
       createdAt: FieldValue.serverTimestamp(),
       pagePath: text(session.path, 300) || '/',
