@@ -43,5 +43,5 @@ assert.match(await read('llms.txt'), /is not affiliated with/, 'llms.txt must sa
 assert.match(await read('robots.txt'), /Sitemap: https:\/\/bitesites.org\/sitemap.xml/);
 const sitemap = await read('sitemap.xml');
 for (const route of routes) assert.ok(sitemap.includes(`<loc>https://bitesites.org${route}</loc>`), `${route}: missing from sitemap`);
-assert.ok((await readFile(resolve(dist, 'og-cover-v2.jpg'))).length > 0, 'The current share image is missing');
+assert.ok((await readFile(resolve(dist, 'og-cover-v3.jpg'))).length > 0, 'The current share image is missing');
 console.log('PASS: Hosting includes the redesigned homepage, service/pricing/FAQ pages, rendered content, structured data, sitemap, robots and share image.');

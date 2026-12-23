@@ -45,5 +45,11 @@ ranges to play video, so on bitesites.org the home page loads its clips from `bi
 **Deploy from an up-to-date `main`.** On 2026-12-16 some local copies were far behind GitHub; a hosting
 deploy from one of those would drop pages and `/events` files that are live.
 
-**Before relying on this long term:** the cloud image in the hero (`home/assets/hero-clouds.webp`)
-came from a Pinterest pin and is not licensed for commercial use. Replace it with a licensed or original image.
+**The cloud image** (`home/assets/hero-clouds.webp`) is an original, made for BiteSites on 2026-12-23. It replaced one
+taken from a Pinterest pin.
+
+**Pages for New Jersey, New York and GEO** come from `src/content/local.js` (one buyer question per page) through
+`src/pages/LocalPage.jsx`; `src/content/business.js` holds the facts used in structured data. See `AI_VISIBILITY_20261209.md`.
+
+**Fonts.** Public pages load Bricolage Grotesque and Newsreader from `index.html`; the admin console loads Tomorrow itself
+(`src/admin/legacy-styles.js`).

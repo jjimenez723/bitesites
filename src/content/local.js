@@ -107,7 +107,7 @@ export const localPages = [
     sections: [
       ['What is included', 'Each site is built around the action that matters to the business: requesting an estimate, making an appointment, or contacting the team. Search work starts with useful service information, accurate business details, and technical SEO.', ['Custom website with a clear quote or booking path', 'Local search content for the towns you actually serve', 'Technical SEO and structured data', 'Lead forms, booking flows, and CRM connections', 'Google Business Profile and review workflows, scoped alongside the site']],
       ['Who it is for', 'New Jersey small businesses whose site is slow on a phone, vague about services, or hides the quote form: contractors, restaurants, clinics, shops, and appointment-based businesses.'],
-      ['New Jersey work you can visit', 'Clifton Ave Animal Hospital in Clifton books straight into its IDEXX Vello scheduling platform. The Grooming Cove has location-based booking for Hasbrouck Heights, Secaucus, and Park Ridge. Field Day in Fair Lawn has order-ahead paths for pickup, delivery, and catering.', null, ['See the projects', '/#work']],
+      ['New Jersey work you can visit', 'Clifton Ave Animal Hospital in Clifton books straight into its IDEXX Vello scheduling platform. The Grooming Cove has location-based booking for Hasbrouck Heights, Secaucus, and Park Ridge. Oasis Pure Water takes water refill and delivery orders across New Jersey and New York.', null, ['See the projects', '/#work']],
       ['What we do not promise', 'Local targeting uses your actual service area. Rankings and inclusion in AI answers cannot be guaranteed; we agree on the content, the technical work, and how it will be measured.']
     ],
     faqs: [
@@ -166,7 +166,7 @@ export const localPages = [
     answer: 'BiteSites is a New Jersey-based company that builds websites, AI receptionists, and follow-up automation for local businesses in New Jersey and the New York metro area.',
     sections: [
       ['What we build', 'One connected system instead of separate tools: how customers find you, what happens when they call or fill in a form, how your team follows up, and what you can track.', ['Websites and local SEO', 'AI receptionists for phone and website chat', 'Missed-call response and lead follow-up', 'CRM integrations and follow-up automation', 'Lead tracking and revenue attribution', 'AI consulting and team training']],
-      ['Where our work is', 'Most of our current clients are in New Jersey and New York. Projects you can visit include work in Clifton, Union City, Fair Lawn, Hasbrouck Heights, Secaucus, Park Ridge, and Newark.', null, ['See the projects', '/#work']],
+      ['Where our work is', 'Most of our current clients are in New Jersey and New York. Projects you can visit include work in Clifton, Union City, Hasbrouck Heights, Secaucus, Park Ridge, and Newark.', null, ['See the projects', '/#work']],
       ['Who we work with', 'Contractors and remodelers, stone and countertop companies, HVAC, plumbing and electrical, roofing and landscaping, property services, restaurants, and appointment-based businesses.'],
       ['How to start', 'Request the free revenue leak audit. We review how customers find you, what happens when they call or submit a form, how follow-up works, and what you can track, then come back with practical next steps.']
     ],

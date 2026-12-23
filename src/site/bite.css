@@ -1,8 +1,8 @@
 /* The bite: three overlapping circles taken out of the top-right corner. Shared with home/index.html. */
 @property --bite{syntax:'<length>';inherits:false;initial-value:26px}
 .bitten{--bite:26px;transition:--bite .45s cubic-bezier(.34,1.56,.64,1),transform .35s cubic-bezier(.22,1,.36,1);
--webkit-mask-image:radial-gradient(circle var(--bite) at calc(100% - 58px) -4px,#0000 98%,#000 100%),radial-gradient(circle var(--bite) at calc(100% - 26px) 22px,#0000 98%,#000 100%),radial-gradient(circle var(--bite) at calc(100% + 4px) 56px,#0000 98%,#000 100%);
-mask-image:radial-gradient(circle var(--bite) at calc(100% - 58px) -4px,#0000 98%,#000 100%),radial-gradient(circle var(--bite) at calc(100% - 26px) 22px,#0000 98%,#000 100%),radial-gradient(circle var(--bite) at calc(100% + 4px) 56px,#0000 98%,#000 100%);
+-webkit-mask-image:radial-gradient(circle var(--bite) at calc(100% - 58px) -4px,#0000 98%,#000 100%),radial-gradient(circle var(--bite) at calc(100% - 26px) 22px,#0000 98%,#000 100%),radial-gradient(circle var(--bite) at calc(100% + 4px) 56px,#0000 98%,#000 100%),radial-gradient(circle calc(var(--bite)*.85) at 100% 14px,#0000 98%,#000 100%);
+mask-image:radial-gradient(circle var(--bite) at calc(100% - 58px) -4px,#0000 98%,#000 100%),radial-gradient(circle var(--bite) at calc(100% - 26px) 22px,#0000 98%,#000 100%),radial-gradient(circle var(--bite) at calc(100% + 4px) 56px,#0000 98%,#000 100%),radial-gradient(circle calc(var(--bite)*.85) at 100% 14px,#0000 98%,#000 100%);
 -webkit-mask-composite:source-in;mask-composite:intersect}
 a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform:rotate(-1deg) translateY(-4px)}
 .bites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}

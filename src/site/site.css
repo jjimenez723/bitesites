@@ -47,6 +47,7 @@ body:has(.site){margin:0;background:#F6F3EC;color:#131313;font:400 17px/1.55 'Br
 .site-close h2{margin:14px auto 30px}
 .site-foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:72px;padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--mute);text-align:left}
 .site-foot span{display:flex;flex-wrap:wrap;gap:6px 18px}
+.site-foot .foot-line{display:inline}
 /* two-column text, lists, rows */
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,80px)}
 .cols p{color:var(--mute);margin-top:12px}

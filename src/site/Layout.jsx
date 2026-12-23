@@ -40,7 +40,7 @@ export default function Layout({ children, close = true, chat = true }) {
           <p style={{ marginTop: 18 }}><a className="tl" href="mailto:jensy@bitesites.org">jensy@bitesites.org</a></p>
         </>}
         <div className="site-foot">
-          <span>© 2026 BiteSites · Based in New Jersey, serving businesses nationwide</span>
+          <span><span className="foot-line">© 2026 BiteSites · <Link to="/new-york-new-jersey">Based in New Jersey</Link>, serving businesses nationwide</span><a href="tel:+12018093049">(201) 809-3049</a></span>
           <span><a href="/#work">Work</a><a href="/#team">Team</a><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></span>
         </div>
       </div>

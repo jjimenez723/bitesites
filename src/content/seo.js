@@ -15,7 +15,7 @@ const areaServed = business.areasServed.map(([type, name]) => ({ '@type': type, 
 // ProfessionalService alongside Organization: it is the type the audit's local
 // check looks for, and it lets the entity carry a place, a phone and a legal
 // name once the owner confirms them (see business.js; empty values are omitted).
-const organization = { '@type': ['Organization', 'ProfessionalService'], '@id': `${SITE_URL}/#organization`, name: business.name, url: `${SITE_URL}/`, logo: `${SITE_URL}/apple-touch-icon.png`, image: `${SITE_URL}/og-cover-v2.jpg`, description: positioning.about,
+const organization = { '@type': ['Organization', 'ProfessionalService'], '@id': `${SITE_URL}/#organization`, name: business.name, url: `${SITE_URL}/`, logo: `${SITE_URL}/apple-touch-icon.png`, image: `${SITE_URL}/og-cover-v3.jpg`, description: positioning.about,
   disambiguatingDescription: notAffiliated,
   ...(business.legalName ? { legalName: business.legalName } : {}),
   ...(business.telephone ? { telephone: business.telephone } : {}),

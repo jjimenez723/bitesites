@@ -11,7 +11,13 @@ import { serviceBite } from './ServicePage';
 // same answer a visitor does. Every page has four sections: what you get, who it
 // is for, the proof, and how it runs.
 const To = ({ href, ...props }) => href.includes('#') ? <a href={href} {...props} /> : <Link to={href} {...props} />;
-const sentences = text => { const cut = text.indexOf('. '); return cut < 0 ? [text, ''] : [text.slice(0, cut + 1), text.slice(cut + 2)]; };
+// The first thought is set large; a list after a colon, or the next sentence, reads as body text.
+const lead = text => {
+  const cut = text.search(/: |\. /);
+  if (cut < 0) return [text, ''];
+  const rest = text.slice(cut + 2);
+  return [`${text.slice(0, cut)}.`, rest[0].toUpperCase() + rest.slice(1)];
+};
 
 function Block({ section: [heading, text, bullets, link], bite }) {
   return <div className={bite ? 'bite-panel bitten yellow' : undefined}>
@@ -29,7 +35,7 @@ export default function LocalPage({ page }) {
   const others = localPages.filter(item => item.path !== page.path);
   const siblings = [...others.filter(item => item.service === page.service), ...others.filter(item => item.service !== page.service)].slice(0, page.hub ? others.length : 4);
   const [offer, audience, proof, how] = page.sections;
-  const [first, rest] = sentences(audience[1]);
+  const [first, rest] = lead(audience[1]);
   return <Layout>
     <div className="wrap site-head">
       <nav className="crumbs" aria-label="Breadcrumb"><Link to="/">Home</Link><span aria-hidden="true">/</span><Link to="/services">Services</Link><span aria-hidden="true">/</span><span>{page.label}</span></nav>

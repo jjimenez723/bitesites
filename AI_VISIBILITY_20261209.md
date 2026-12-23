@@ -2,9 +2,7 @@
 
 Source: the AI + SEO audit at archive-ai-audits.web.app (client `bitesites`, run
 `2026-12-09`). BiteSites was named in 0 of 54 unbranded AI answers; SEO 64/100.
-Branch `feat/ai-visibility-nj-pages`. **Not committed. Not on the live site.** Preview channel
-`seo-audit-1209` on project `bitesites-org` (noindex, expires 2026-12-23):
-https://bitesites-org--seo-audit-1209-f65by2mq.web.app
+Rebuilt in the new site design and released 2026-12-23.
 
 The audit was rerun later the same day with Google answering: 1 of 97 unbranded answers
 named BiteSites (Google AI Overviews, citing `/services/revenue-tracking`), SEO 63/100.
@@ -39,7 +37,7 @@ named BiteSites (Google AI Overviews, citing `/services/revenue-tracking`), SEO 
 ## Waiting on the owner (fill in `src/content/business.js`)
 
 Filled from the verified Google Business Profile, owner to confirm before go-live:
-`legalName` BiteSites LLC, `locality` Wood-Ridge. Phone is still empty (none on the profile).
+`legalName` BiteSites LLC, `locality` Wood-Ridge. Phone is the main line, (201) 809-3049 (2026-12-23).
 
 
 Legal name, public phone, the New Jersey town to name, social profile URLs
