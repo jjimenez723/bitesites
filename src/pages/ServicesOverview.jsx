@@ -5,6 +5,7 @@ import HoloCard from '../components/HoloCard';
 import { CustomIcon } from '../components/CustomIcons';
 import { MeshFieldBackdrop } from '../components/MeshFieldBackdrop';
 import { MarketingShell } from './ServicePage';
+import { localPages } from '../content/local';
 
 const cardTones = ['blue', 'violet', 'teal', 'rose', 'blue', 'violet'];
 const cardIcons = ['recovery', 'website', 'receptionist', 'automation', 'attribution', 'consulting'];
@@ -37,6 +38,7 @@ export default function ServicesOverview() {
         <div className="revenue-card-actions"><a className="text-link" href={`/services/${service.slug}`}>Explore {service.label} →</a><a href={formValue(service.key)} aria-label={`Discuss ${service.label}`}>Discuss your project</a></div>
       </HoloCard>)}</div>
       <div className="revenue-other-services"><p>Something more specific? We also build custom AI tools and manage social media.</p><a href={formValue('custom')}>Custom AI projects</a><a href={formValue('social')}>Social media management</a></div>
+      <nav className="revenue-other-services" aria-label="Services by area"><p>For New Jersey and New York businesses:</p>{localPages.map(page => <a key={page.path} href={page.path}>{page.label}</a>)}</nav>
     </div></section>
     <WhoWeHelp />
   </main></MarketingShell>;

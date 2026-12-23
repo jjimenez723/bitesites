@@ -19,6 +19,8 @@ import { LeadRecovery, ExistingOpportunities, MoreThanAWebsite, AboutValues } fr
 import ServicePage from './pages/ServicePage';
 import ServicesOverview from './pages/ServicesOverview';
 import Pricing from './pages/Pricing';
+import LocalPage from './pages/LocalPage';
+import { localPages } from './content/local';
 import { BitMascot } from './components/BitMascot';
 import MoltenBackdrop from './components/MoltenBackdrop';
 import StickyAuditCta from './components/StickyAuditCta';
@@ -1193,6 +1195,7 @@ export function App() {
     demo.style.setProperty('--portfolio-clip', `inset(${rect.top - stage.top}px ${stage.right - rect.right}px ${stage.bottom - rect.bottom}px ${rect.left - stage.left}px round ${radius})`);
   };
   const openPortfolioProject = index => {
+    setPortfolioMediaOn(true);
     if (index !== activeProject) setActiveProject(index);
     writePortfolioClipOrigin(index);
     showProject(index);
@@ -1385,6 +1388,29 @@ export function App() {
   }, [portfolioPhase.expanded]);
   useEffect(() => () => document.body.classList.remove('portfolio-open'), []);
 
+  // The portfolio's posters and the stage clip's metadata wait until the section
+  // is within half a screen. A <video poster> cannot be lazy-loaded, so
+  // with the attribute always present every visit fetched all eight posters
+  // (about 0.8 MB) before the hero had finished loading, and the pre-rendered
+  // page fetched the eight landscape ones first and then, on a phone, the eight
+  // portrait ones again after mount. On a throttled phone that was most of what
+  // the first screen was competing with (December 2026 audit: mobile LCP 11.8 s).
+  // False during the build-time render, so the static HTML names no poster and
+  // the tier is only ever chosen by the browser that knows its own viewport.
+  const [portfolioMediaOn, setPortfolioMediaOn] = useState(false);
+  useEffect(() => {
+    const section = portfolioSection.current;
+    if (!section || typeof IntersectionObserver === 'undefined') { setPortfolioMediaOn(true); return undefined; }
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) { setPortfolioMediaOn(true); observer.disconnect(); }
+    }, { rootMargin: '50% 0px' });
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+  // The clips exist only from this commit on. A visitor who lands on #portfolio is
+  // already in range when the rail's own observer first syncs, so sync once more.
+  useEffect(() => { if (portfolioMediaOn) portfolioRailSyncRef.current(); }, [portfolioMediaOn]);
+
   // The rail's clips used to carry `autoPlay`, so four decoders ran from page
   // load onwards — off screen, in a background tab, and straight through the
   // scrub, which is the one moment the decoder is needed elsewhere.
@@ -1521,7 +1547,7 @@ export function App() {
                     at metadata every card in the deck went to the network the moment
                     the section came near, and the effect raises it to auto for the
                     three that are actually on screen. */}
-                <video muted loop playsInline preload="none" poster={portfolioPoster(project)} aria-hidden="true" onError={handlePortfolioRailError}><source src={portfolioClip(project)} type="video/mp4" /></video>
+                <video muted loop playsInline preload="none" poster={portfolioMediaOn ? portfolioPoster(project) : undefined} aria-hidden="true" onError={handlePortfolioRailError}>{portfolioMediaOn && <source src={portfolioClip(project)} type="video/mp4" />}</video>
                 <div className="portfolio-project-shade" />
                 <span className="project-number">0{index + 1}</span>
                 <div className="portfolio-project-title"><span>Selected project</span><h3>{project.title}</h3></div>
@@ -1574,7 +1600,7 @@ export function App() {
                 animation runs from its first frame. It used to be keyed on the
                 master's URL, which no longer exists — and the title is the more
                 honest name for "this is a different project" in any case. */}
-            <video key={projects[activeProject].title} ref={portfolioVideo} muted loop={!prefersReducedMotion()} playsInline preload="metadata" poster={portfolioPoster(projects[activeProject])} onLoadedMetadata={handlePortfolioMetadata} onTimeUpdate={handlePortfolioTimeUpdate} onWaiting={handlePortfolioWaiting} onPlaying={handlePortfolioPlaying} onError={handlePortfolioDemoError} onEnded={() => { if (prefersReducedMotion()) { portfolioConsentedRef.current = false; setPortfolioNeedsPlay(true); } }} aria-label={`${projects[activeProject].title} project demo`} src={portfolioClip(projects[activeProject])} />
+            <video key={projects[activeProject].title} ref={portfolioVideo} muted loop={!prefersReducedMotion()} playsInline preload={portfolioMediaOn ? 'metadata' : 'none'} poster={portfolioMediaOn ? portfolioPoster(projects[activeProject]) : undefined} onLoadedMetadata={handlePortfolioMetadata} onTimeUpdate={handlePortfolioTimeUpdate} onWaiting={handlePortfolioWaiting} onPlaying={handlePortfolioPlaying} onError={handlePortfolioDemoError} onEnded={() => { if (prefersReducedMotion()) { portfolioConsentedRef.current = false; setPortfolioNeedsPlay(true); } }} aria-label={`${projects[activeProject].title} project demo`} src={portfolioMediaOn ? portfolioClip(projects[activeProject]) : undefined} />
             <div className="portfolio-demo-vignette" />
             <div className="portfolio-hud">
               <div className="portfolio-playback" aria-hidden="true"><span /> Playing</div>
@@ -1749,6 +1775,8 @@ export function App() {
 const AdminApp = lazy(() => import('./admin/AdminApp'));
 
 export function HomepageSnapshot() { return <MemoryRouter><App /></MemoryRouter>; }
+// Build-time wrapper for pages that use router links (see scripts/prerender-seo.mjs).
+export function RouteSnapshot({ path, children }) { return <MemoryRouter initialEntries={[path]}>{children}</MemoryRouter>; }
 
 if (typeof document !== 'undefined') createRoot(document.getElementById('root')).render(
   <BrowserRouter>
@@ -1758,6 +1786,7 @@ if (typeof document !== 'undefined') createRoot(document.getElementById('root'))
       <Route path="/services" element={<ServicesOverview />} />
       <Route path="/pricing" element={<Pricing />} />
       {revenueServices.map(service => <Route key={service.slug} path={`/services/${service.slug}`} element={<ServicePage service={service} />} />)}
+      {localPages.map(page => <Route key={page.path} path={page.path} element={<LocalPage page={page} />} />)}
       <Route path="/terms" element={<Terms />} />
       <Route path="/privacy" element={<Privacy />} />
       <Route path="/feedback" element={<Feedback />} />
