@@ -53,7 +53,7 @@ await build({
   loader: { '.webp': 'file', '.svg': 'file' },
   jsx: 'automatic',
   plugins: [rawImports],
-  define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env': JSON.stringify({ VITE_SITE_VERSION: `home-${new Date().toISOString().slice(0, 10)}` }) },
+  define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env': JSON.stringify({ VITE_SITE_VERSION: `home-${new Date().toISOString().slice(0, 10)}`, VITE_BYTE_PREVIEW_AGENT: process.env.VITE_BYTE_PREVIEW_AGENT }) },
   logLevel: 'warning'
 });
 console.log('home page placed in dist/');

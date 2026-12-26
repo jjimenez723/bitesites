@@ -62,3 +62,34 @@ body:is(.voice-agent-open,.bit-open) :is(.fab,.site-chat){display:none}
 @media (max-width:600px){.voice-agent-center{padding:70px 18px 22px}.voice-agent-prompts{min-height:0}.voice-agent-prompts button{font-size:15px}.voice-agent-prompts button:nth-child(3){display:none}}
 @media (max-height:700px){.voice-agent-portrait{width:120px}.voice-agent-captions{height:120px}.voice-agent-prompts{min-height:0}}
 @media (prefers-reduced-motion:reduce){.voice-agent-shell,.voice-agent-shell *{animation:none!important;transition:none!important}.voice-agent-shell::after{display:none}}
+
+/* While Byte shows a page, it fills the screen and the call becomes a panel in the corner. */
+.voice-agent-page{position:absolute;inset:0;z-index:0;width:100%;height:100%;border:0;background:#F6F3EC;visibility:hidden;opacity:0;transition:opacity .35s,visibility 0s .35s}
+.voice-agent-shell>:not(.voice-agent-page){position:relative;z-index:1}
+.voice-agent-shell>:is(.voice-agent-tools,.voice-agent-close){position:absolute;z-index:3}
+.voice-agent-shell.is-touring{place-items:end;padding:0;overflow:hidden}
+.is-touring .voice-agent-page{visibility:visible;opacity:1;transition:opacity .45s}
+.is-touring>:is(.voice-agent-tools,.voice-agent-close){display:none}
+.is-touring .voice-agent-center{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:4px 14px;width:min(400px,calc(100% - 32px));margin:0 24px 24px;padding:16px;border-radius:26px;background:#131313;box-shadow:0 0 0 3px #FFD21F,0 24px 60px rgba(19,19,19,.35);text-align:left;animation:voiceDock .55s cubic-bezier(.22,1,.36,1)}
+@keyframes voiceDock{from{opacity:0;transform:translate(-18vw,-22vh) scale(1.5)}}
+.is-touring .voice-agent-portrait{grid-row:1/3;width:72px}
+.is-touring .voice-agent-portrait .voice-agent-halo{border-width:2px}
+.is-touring :is(.voice-waveform,.voice-agent-prompts){display:none}
+.is-touring .voice-agent-status{margin:0!important;padding-right:42px;font-size:14px}
+.is-touring .voice-agent-captions{width:auto;padding-right:34px;height:auto;min-height:44px;max-height:84px;margin:0;gap:0;justify-content:flex-start;mask-image:none}
+.is-touring .voice-agent-captions p{display:none}
+.is-touring .voice-agent-captions p:is(.latest,.voice-agent-error){display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:3;margin:0;font-size:18px;line-height:1.25;text-wrap:pretty}
+.voice-agent-dock-tools{position:absolute;top:10px;right:10px;z-index:2}
+.voice-agent-dock-tools button{display:grid;width:40px;height:40px;place-items:center;border:0;border-radius:50%;background:rgba(246,243,236,.1)}
+.voice-agent-dock-tools button:hover{background:rgba(246,243,236,.22)}
+.voice-agent-dock-tools svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.is-touring .voice-agent-call{grid-column:1/-1;min-height:46px;margin-top:8px;padding:3px 18px 3px 4px;font-size:15px}
+.is-touring .voice-agent-mic{width:36px;height:36px}
+.is-touring .voice-agent-book.quiet{grid-column:1/-1}
+.is-touring .voice-agent-feedback{display:flex;text-align:center;padding:20px}
+.is-touring .voice-agent-feedback .voice-agent-portrait{display:none}
+.is-touring .voice-agent-feedback-title{margin-top:0;font-size:28px}
+.is-touring .voice-agent-feedback-sub{margin-top:8px;font-size:15px}
+.is-touring .voice-agent-book{margin-top:14px;min-height:46px;font-size:15px}
+@media (max-width:600px){.is-touring .voice-agent-center{width:calc(100% - 20px);margin:0 10px calc(10px + env(safe-area-inset-bottom));padding:12px 14px;grid-template-columns:52px minmax(0,1fr) auto}.is-touring .voice-agent-portrait{width:52px}.is-touring .voice-agent-status{padding-right:44px}.is-touring .voice-agent-captions{grid-column:2/-1;min-height:40px;max-height:62px}.is-touring .voice-agent-captions p:is(.latest,.voice-agent-error){font-size:16px;-webkit-line-clamp:3}.is-touring .voice-agent-call{min-height:44px;margin-top:4px}}
+@media (prefers-reduced-motion:reduce){.voice-agent-page{transition:none!important}}

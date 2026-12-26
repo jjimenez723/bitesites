@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  endVoiceCall, isLiveState, observeVoiceState,
-  observeVoiceTranscript, sayToByte, startVoiceCall, voiceRatingRequested
+  closeTour, endVoiceCall, isLiveState, observeTour, observeVoiceState,
+  observeVoiceTranscript, sayToByte, startVoiceCall, tourExit, voiceRatingRequested
 } from '../lib/byte-voice';
+import { inByteTour, tourFrameLoaded, setTourFrame } from '../lib/byte-tour';
 import { finishCall, logCallState, logCallTranscript, startCall } from '../lib/conversations';
 import { trackEvent } from '../lib/analytics';
 import { BYTE_FACE } from '../lib/byte-face';
@@ -136,7 +137,7 @@ const STATUS_TEXT = {
 };
 
 // Tapped instead of spoken, for anyone who freezes when a mic goes live. Byte still answers out loud.
-const PROMPTS = ['What happens if you don’t know the answer?', 'Can you book me a call?'];
+const PROMPTS = ['Show me around', 'Can you book me a call?', '¿Hablas español?'];
 
 /**
  * `autoStart` calls Byte as soon as the panel opens, because the visitor has already pressed "Talk to Byte".
@@ -152,6 +153,7 @@ export function VoiceAIReceptionist({ open, onClose, onComplete, onBook, autoSta
   const [asked, setAsked] = useState([]);
   const [error, setError] = useState('');
   const [completedCallId, setCompletedCallId] = useState('');
+  const [touring, setTouring] = useState(false);
   const shellRef = useRef(null);
   const sawConnectingRef = useRef(false);
   // The close gate needs the completed-call id synchronously, before React has
@@ -214,12 +216,22 @@ export function VoiceAIReceptionist({ open, onClose, onComplete, onBook, autoSta
     endVoiceCall();
   };
 
+  // After a tour the visitor stays on the page Byte took them to, now for real.
+  const leaveToTourPage = () => {
+    const path = tourExit();
+    if (!path || path === window.location.pathname + window.location.search + window.location.hash) return false;
+    window.location.assign(path);
+    return true;
+  };
+
   // The post-call flow is done — rated or explicitly skipped. Hand the visitor
   // to the thank-you page and close the panel.
   const finishFeedback = () => {
     feedbackDoneRef.current = true;
+    if (leaveToTourPage()) return;
     clearFeedbackScreen();
-    onComplete?.();
+    if (!touring || tourExit() === '') onComplete?.();
+    closeTour();
     onClose();
   };
 
@@ -238,7 +250,9 @@ export function VoiceAIReceptionist({ open, onClose, onComplete, onBook, autoSta
       finishFeedback();
       return;
     }
+    if (leaveToTourPage()) return;
     clearFeedbackScreen();
+    closeTour();
     onClose();
   };
 
@@ -305,6 +319,8 @@ export function VoiceAIReceptionist({ open, onClose, onComplete, onBook, autoSta
     trackEvent('call_open', { label: 'Byte voice agent' });
     return observeVoiceState(setCallState);
   }, [open]);
+
+  useEffect(() => (open ? observeTour(setTouring) : undefined), [open]);
 
   // Two logging subscriptions, both no-ops until a call record exists: the state
   // timeline and the live transcript the realtime engine emits from the
@@ -381,11 +397,13 @@ export function VoiceAIReceptionist({ open, onClose, onComplete, onBook, autoSta
     return () => {
       closeCallRecord('auto');
       endVoiceCall();
+      closeTour();
       clearFeedbackScreen();
     };
   }, [open]);
 
-  if (!open) return null;
+  // A "Talk to Byte" button on a page she is already showing must not start a second call.
+  if (!open || inByteTour()) return null;
   const statusText = error ? 'Call not connected' : STATUS_TEXT[starting && callState === 'idle' ? 'connecting' : callState] ?? STATUS_TEXT.idle;
   const intensity = callState === 'speaking' ? 1 : callState === 'thinking' ? .3 : callState === 'listening' ? .45 : callState === 'connecting' || starting ? .2 : 0;
   const actionText = live && callState !== 'connecting' ? 'End call' : starting || live ? 'Calling Byte…' : callState === 'ended' ? 'Call again' : 'Call Byte';
@@ -393,11 +411,12 @@ export function VoiceAIReceptionist({ open, onClose, onComplete, onBook, autoSta
   const showFeedback = Boolean(completedCallId) && !live && !starting;
 
   return <aside
-    className={`voice-agent-shell is-${callState}`}
+    className={`voice-agent-shell is-${callState}${touring ? ' is-touring' : ''}`}
     ref={shellRef}
     style={origin ? { '--from-x': `${origin.x}px`, '--from-y': `${origin.y}px` } : undefined}
     role="dialog" aria-modal="true" aria-labelledby="voice-agent-title" tabIndex="-1"
   >
+    <iframe className="voice-agent-page" ref={setTourFrame} onLoad={tourFrameLoaded} title="The page Byte is showing you" tabIndex={touring ? undefined : -1} aria-hidden={touring ? undefined : 'true'} />
     <h2 id="voice-agent-title" className="sr-only">Talk with Byte, BiteSites’ AI voice receptionist</h2>
     <div className="voice-agent-tools">
       <button type="button" onClick={toggleFullscreen} aria-label={isFullscreen ? 'Exit full screen' : 'Enter full screen'} title={isFullscreen ? 'Exit full screen' : 'Full screen'}><ExpandIcon collapse={isFullscreen} /></button>
@@ -413,6 +432,10 @@ export function VoiceAIReceptionist({ open, onClose, onComplete, onBook, autoSta
       <ConversationRating agent="byte" sourceType="call" sourceId={completedCallId} variant="panel" onDone={finishFeedback} />
       <button className="voice-agent-feedback-skip" type="button" onClick={finishFeedback}>Skip</button>
     </div> : <div className={`voice-agent-center is-${callState}`}>
+      {touring && <div className="voice-agent-dock-tools">
+        {live && <button type="button" onClick={closeTour} aria-label="Back to the full call screen" title="Back to the full call screen"><ExpandIcon /></button>}
+        {!live && <button type="button" onClick={requestClose} aria-label="Close voice agent"><CloseIcon /></button>}
+      </div>}
       <span className="voice-agent-portrait">
         <span className="voice-agent-halo" /><span className="voice-agent-halo" /><span className="voice-agent-halo" />
         <ByteAvatar state={callState === 'speaking' ? 'speaking' : connected ? 'listening' : 'idle'} decorative={false} />
