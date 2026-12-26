@@ -15,11 +15,29 @@
 
 The press-1 screen is the point: a carrier voicemail cannot press 1, so it can never swallow a call Byte should take. Each phone is its own outbound call and the caller waits in a conference, rather than one `<Dial>` with several numbers: with simultaneous `<Dial>`, the first pickup — usually a voicemail — cancels the other phones.
 
+## Keeping robocalls out
+
+Every new caller hears "Thanks for calling BiteSites. To connect, press 4." (`functions/phone-line-gate.js`). The key is 2 to 9 and changes per call; they get two tries. Until it is pressed no phone rings, Byte does not start, and no lead is filed.
+
+| Caller | What happens |
+| --- | --- |
+| Pressed through in the last 180 days | Straight in, unless the carrier reports the number as faked (`StirVerstat` contains "Failed"). |
+| More than 3 calls in an hour (10 for known callers) | Busy tone. Twilio does not bill it. |
+| Hidden number | Always asked. |
+| Byte hears a recording or a cold sales call | She calls `report_unwanted_call`, then hangs up with ElevenLabs' `end_call`. The number-only lead is deleted; the call stays in `phoneLineCalls` with `unwanted`. Refused if the caller left details, booked or asked for a call back. |
+| Reported twice | Blocked for 90 days, busy tone. |
+
+- Unblock a number: `phoneLineCallers/{hash}` holds `phone`; set `blockedUntilMs` to 0 and `strikes` to 0.
+- `phoneLineCalls/{id}.gate` says why a call was asked, let in or refused; `status` is `screened_out` or `refused` for calls that never got through.
+- Turn it off: `PHONE_GATE=disabled` in `functions/.env.bitesites-org`, then redeploy `byteMainLine`.
+- Going live needs both halves, in this order: deploy `byteMainLine` and `bytePhoneTools`, then run `setup-web-agents.mjs --phone-only` so Byte gets the new tool and can hang up.
+
 ## Where it lands
 
 - `phoneLineCalls/{line_<CallSid>}` — every call: route, dial status, text-back result, final status, Byte transcript and summary.
 - `phoneVoiceSessions/{line_<CallSid>}` — the live session Byte's tools act on (15-minute TTL, 40 tool calls).
 - `leads/{id}` — every call that reached Byte or voicemail, `source: byte_voice`, `emailLifecycle.channel: byte_inbound`, phone prefilled. Byte's tools merge name, email, booking and call-back requests into it. The transcript sweep adds `voice.summary`, `voice.transcript`, and copies the summary into `projectDetails` when that is empty.
+- `phoneLineCallers/{hash}` — one per caller number: when they last pressed through, recent calls, strikes, block.
 - `suppressedNumbers` — callers who ask Byte not to be contacted (`mark_do_not_call`).
 - `phoneLineTexts/{hash}` — the once-a-day text-back guard.
 
@@ -56,6 +74,7 @@ Turning the text-back on: set `MISSED_CALL_SMS=enabled` in `functions/.env.bites
 ## Tests
 
 `npm run test:byte-phone` — ring hours across DST, team numbers, hold/join/wait TwiML, screen, voicemail, call ids, Twilio signatures, phone tool configs, transcripts.
+`npm run test:phone-gate` — plays whole calls against the emulator: robocalls, customers, known and faked numbers, repeat callers, reports and blocks.
 
 ## Not built / known limits
 

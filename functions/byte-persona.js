@@ -375,7 +375,10 @@ export const PHONE_SESSION_CONTEXT = Object.freeze({
     'You already have the number they are calling from — never ask for it. Ask for their name, and for an email only when booking or when they want something in writing.',
     'If they want a person, save what they told you with save_contact_details and call request_human_followup — the team calls them back. Never promise a named person, a day or a time.',
     'If they ask not to be contacted again, call mark_do_not_call straight away, confirm it in one sentence, and say goodbye.',
-    'Keep the call under about ten minutes. When the goal is reached — booked, a call-back recorded, or a clear no — say a short goodbye and stop talking; the caller hangs up.'
+    'Keep the call under about ten minutes. When the goal is reached — booked, a call-back recorded, or a clear no — say a short goodbye, then use end_call. Never hang up on someone who is still talking, still needs help, or may be in danger.',
+    'RECORDINGS — if what you hear is a recorded message, a phone menu or another bot, do not answer it: call report_unwanted_call with kind recording, then end_call.',
+    'COLD SALES CALLS — if someone is plainly selling something to BiteSites, say once that the team is not looking for that, say goodbye, call report_unwanted_call with kind sales_pitch, then end_call.',
+    'When you are not sure, treat them as a customer. A bad line, silence, an accent, a blunt or skeptical question, or asking about price is never a reason to report or hang up. Partners, clients, job seekers and press are not sales calls: take a message.'
   ]
 });
 
@@ -384,7 +387,7 @@ export const PHONE_TOOL_NAMES = Object.freeze([
   'lookup_knowledge', 'lookup_approved_pricing',
   'check_availability', 'hold_slot', 'book_meeting',
   'save_contact_details', 'request_human_followup',
-  'record_interest_signal', 'mark_do_not_call'
+  'record_interest_signal', 'mark_do_not_call', 'report_unwanted_call'
 ]);
 
 export const PHONE_ONLY_TOOL_SCHEMAS = Object.freeze({
@@ -392,6 +395,12 @@ export const PHONE_ONLY_TOOL_SCHEMAS = Object.freeze({
     'mark_do_not_call',
     'The caller clearly asked not to be called, texted or contacted again. Suppresses their number immediately.',
     { reason: str('Brief paraphrase of what they asked.') }
+  ),
+  report_unwanted_call: fn(
+    'report_unwanted_call',
+    'This call is a recording or bot, or a person cold-calling to sell something to BiteSites. Never for a possible customer.',
+    { kind: { type: 'string', enum: ['recording', 'sales_pitch'], description: 'recording: a recorded message, menu or bot. sales_pitch: a person selling to BiteSites.' } },
+    ['kind']
   )
 });
 
