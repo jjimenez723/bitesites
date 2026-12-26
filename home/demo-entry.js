@@ -9,7 +9,7 @@ let live = null;
 const load = () => live ||= Promise.all([
   import('./agents-live.jsx'),
   new Promise((resolve, reject) => {
-    document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/home-assets/agents-live.css', onload: resolve, onerror: reject }));
+    document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: import.meta.env.VITE_LIVE_CSS, onload: resolve, onerror: reject }));
   })
 ]).then(([module]) => module).catch(error => { live = null; throw error; });
 

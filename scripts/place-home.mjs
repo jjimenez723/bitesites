@@ -4,6 +4,7 @@
 //   dist/home-assets/ <- home/assets plus the bundled analytics
 // Runs from firebase.json's hosting predeploy. Safe to run twice.
 import { build } from 'esbuild';
+import { createHash } from 'node:crypto';
 import { cpSync, existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { socialIcons } from '../src/content/social-icons.js';
@@ -37,23 +38,26 @@ page = page.replace(/<svg data-icon="(\w+)"><\/svg>/g, (_, key) => {
   return `<svg class="soc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="${socialIcons[key]}"/></svg>`;
 });
 if (page.includes('data-inline')) throw new Error('home/index.html: an inline file was not placed.');
-writeFileSync('dist/index.html', page);
+
+// These files keep their names, and browsers and Cloudflare keep them for hours. The page asks for them by content
+// (demo.js?v=3f9a...), so a release reaches people who were here before it.
+const versioned = file => `${file}?v=${createHash('sha256').update(readFileSync(`dist/${file}`)).digest('hex').slice(0, 10)}`;
+const shared = { outdir: 'dist/home-assets', bundle: true, minify: true, target: 'es2020', assetNames: '[name]-[hash]', publicPath: '/home-assets', loader: { '.webp': 'file', '.svg': 'file' }, plugins: [rawImports], logLevel: 'warning' };
+await build({ ...shared, entryPoints: { 'agents-live': 'home/agents-live.css' } });
 
 await build({
-  entryPoints: { analytics: 'home/analytics-entry.js', bites: 'home/bites-entry.js', demo: 'home/demo-entry.js', 'agents-live': 'home/agents-live.css' },
-  outdir: 'dist/home-assets',
-  bundle: true,
+  ...shared,
+  entryPoints: { analytics: 'home/analytics-entry.js', bites: 'home/bites-entry.js', demo: 'home/demo-entry.js' },
   splitting: true,
   format: 'esm',
-  minify: true,
-  target: 'es2020',
   chunkNames: 'chunk-[hash]',
-  assetNames: '[name]-[hash]',
-  publicPath: '/home-assets',
-  loader: { '.webp': 'file', '.svg': 'file' },
   jsx: 'automatic',
-  plugins: [rawImports],
-  define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env': JSON.stringify({ VITE_SITE_VERSION: `home-${new Date().toISOString().slice(0, 10)}`, VITE_BYTE_PREVIEW_AGENT: process.env.VITE_BYTE_PREVIEW_AGENT, VITE_BYTE_PREVIEW_DESK: process.env.VITE_BYTE_PREVIEW_DESK, VITE_BYTE_PREVIEW_DESK_CHAT: process.env.VITE_BYTE_PREVIEW_DESK_CHAT }) },
-  logLevel: 'warning'
+  define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env': JSON.stringify({ VITE_LIVE_CSS: `/${versioned('home-assets/agents-live.css')}`, VITE_SITE_VERSION: `home-${new Date().toISOString().slice(0, 10)}`, VITE_BYTE_PREVIEW_AGENT: process.env.VITE_BYTE_PREVIEW_AGENT, VITE_BYTE_PREVIEW_DESK: process.env.VITE_BYTE_PREVIEW_DESK, VITE_BYTE_PREVIEW_DESK_CHAT: process.env.VITE_BYTE_PREVIEW_DESK_CHAT }) }
 });
+for (const name of ['analytics', 'bites', 'demo']) {
+  const file = `home-assets/${name}.js`;
+  if (!page.includes(`/${file}"`)) throw new Error(`home/index.html does not load ${file}.`);
+  page = page.replaceAll(`/${file}"`, `/${versioned(file)}"`);
+}
+writeFileSync('dist/index.html', page);
 console.log('home page placed in dist/');
