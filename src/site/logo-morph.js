@@ -239,6 +239,10 @@ export function startLogo({ brand, hero = null }) {
 
   const ask = () => { if (!tick) tick = requestAnimationFrame(draw); };
   measure();
+  // The hero is centred on the screen, so its logo slot moves as the rest of the hero arrives, fonts swap or a line wraps.
+  // Observers run before the browser paints, so the logo is never seen anywhere but in its slot.
+  const settle = 'ResizeObserver' in window ? new ResizeObserver(measure) : null;
+  if (hero && settle) [hero.parentNode, hero.closest('section')].forEach(node => settle.observe(node));
   window.addEventListener('scroll', ask, { passive: true });
   window.addEventListener('resize', measure);
   window.addEventListener('load', measure);
@@ -246,15 +250,17 @@ export function startLogo({ brand, hero = null }) {
   document.addEventListener('animationstart', cornering);
   document.addEventListener('animationend', cornered);
   document.fonts?.ready.then(measure);
+  document.fonts?.addEventListener?.('loadingdone', measure);
   calm.addEventListener?.('change', measure);
   return () => {
-    cancelAnimationFrame(tick); cancelAnimationFrame(biting);
+    cancelAnimationFrame(tick); cancelAnimationFrame(biting); settle?.disconnect();
     window.removeEventListener('scroll', ask);
     window.removeEventListener('resize', measure);
     window.removeEventListener('load', measure);
     document.removeEventListener('DOMContentLoaded', measure);
     document.removeEventListener('animationstart', cornering);
     document.removeEventListener('animationend', cornered);
+    document.fonts?.removeEventListener?.('loadingdone', measure);
     calm.removeEventListener?.('change', measure);
   };
 }
