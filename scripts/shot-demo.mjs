@@ -9,7 +9,7 @@ for (const [name, width, height] of [['desk', 1360, 1000], ['tablet', 900, 1000]
   const page = await browser.newPage({ viewport: { width, height } });
   page.on('pageerror', e => errors.push(e.message));
   await page.route('**/*', r => { const u = new URL(r.request().url()); return u.hostname === '127.0.0.1' && !u.pathname.startsWith('/api/') || /fonts\.g/.test(u.hostname) ? r.continue() : r.abort(); });
-  await page.goto(`${base}agents`); await page.waitForTimeout(1200);
+  await page.goto(`${base}agents`); await page.addStyleTag({ content: '.site-nav,.site-chat{display:none!important}' }); await page.waitForTimeout(1200);
   const top = () => page.evaluate(() => window.scrollTo(0, document.querySelector('.agents-demo').getBoundingClientRect().top + scrollY - 90));
   await top(); await page.waitForTimeout(5200); await page.locator('.agents-demo').screenshot({ path: `${out}/${name}-barber.png` });
   await page.locator('[data-pick="5"]').click(); await page.locator('.ab-own [name=name]').fill('Rosa’s Bakery'); await page.locator('.ab-own [name=trade]').fill('Bakery'); await page.locator('.ab-own [name=trade]').blur(); await page.waitForTimeout(700);
