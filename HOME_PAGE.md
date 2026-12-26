@@ -35,6 +35,17 @@ nav to open across the footer, where the bracket and the footer's corner get bit
 of hero text. In the hero the drawing sits in `.logo-fly`, which scrolls with the page, and moves into the nav once it is small: a logo
 pinned to the screen lands on the text whenever the script runs late.
 
+**The hero sky.** `home/sky-entry.js`, one WebGL canvas drawn from `sky-clouds.webp`. It opens above the clouds with the sun behind them, and
+scrolling sinks the page through them to a small town on the ground; the sun stays put and the cloud layers pass it, so the light changes
+with height. Colours for each height are in `STOPS`: cool greys on top, brand yellow at the horizon, silver-white cloud edges with gold
+behind. The lit edges are worked out from the image on load, so a new cloud image needs no extra file. The room to scroll is `.js .hero` in
+`home/index.html` (80vh; less makes the trip faster). With reduced motion, or without WebGL or a
+graphics chip, the hero is one still screen. The scroll comes
+from `feat/sunrise-descent`, whose red repaint of the site was not taken.
+
+**The headshots** in the team section (`home/assets/headshot-*.webp`) are AI-made from Jensy's and Jonathan's own posts (GPT Image 2,
+2026-12-26), with the backdrop matched to `#FFD21F`. Full-size files: `/Volumes/Angel/bitesites-headshots-2026-12`.
+
 **The footer.** `.foot-scene` in `src/site/foot.css`. Pages with `close={false}` (audit form, legal, join, 404) keep the short plain footer.
 `<script data-inline>` and `<style data-inline>` in `home/index.html` are filled in by `scripts/place-home.mjs`.
 

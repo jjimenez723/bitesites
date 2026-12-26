@@ -35,8 +35,7 @@ test('agent tools match the tools each server grants, and every one is recorded'
   const byteTools = [...WEB_TOOL_NAMES.filter(name => name !== 'record_interest_signal'), ...PAGE_TOOL_NAMES];
   assert.deepEqual(byteToolConfigs().map(entry => entry.tool_config.name), byteTools);
   assert.deepEqual(Object.keys(WEB_AGENT_IDS.bitTools), [...BIT_TOOL_NAMES]);
-  // The live Byte gets her page tools when setup-web-agents.mjs next runs for real; until then the preview has them.
-  for (const name of WEB_TOOL_NAMES) assert.ok(WEB_AGENT_IDS.byteTools[name], `${name} is not recorded for the live agent`);
+  assert.deepEqual(Object.keys(WEB_AGENT_IDS.byteTools), byteTools);
   if (WEB_AGENT_IDS.bytePreviewTools) assert.deepEqual(Object.keys(WEB_AGENT_IDS.bytePreviewTools), byteTools);
   for (const entry of [...bitToolConfigs(), ...byteToolConfigs()]) {
     assert.equal(entry.tool_config.type, 'client');
