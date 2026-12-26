@@ -68,11 +68,10 @@ try {
   await interactive.locator('.project-next').click();
   await interactive.getByRole('radio', { name: /Just me/ }).waitFor();
   await interactive.goto(base + '/pricing');
-  await interactive.getByRole('button', { name: /Create free account/ }).click();
-  await interactive.getByRole('dialog').waitFor();
-  await interactive.getByRole('button', { name: 'Close account dialog' }).click();
+  await interactive.getByRole('button', { name: 'Get my exact quote for Growth Site' }).click();
+  assert.equal(await interactive.getByLabel('Package').inputValue(), 'Growth Site');
   assert.deepEqual(errors, [], 'Built client mounts and runs without uncaught errors');
-  console.log(`PASS: Home, pricing, ${revenueServices.length} service pages, FAQ and utility URLs have correct metadata; marketing content and ${faqItems.length} FAQ answers work without JavaScript; structured data, asset paths, robots and sitemap verified; built form and pricing dialog work.`);
+  console.log(`PASS: Home, pricing, ${revenueServices.length} service pages, FAQ and utility URLs have correct metadata; marketing content and ${faqItems.length} FAQ answers work without JavaScript; structured data, asset paths, robots and sitemap verified; built form and pricing quote form work.`);
 } finally {
   await browser.close();
 }

@@ -218,12 +218,12 @@ try {
       await fits();
     }
     await page.goto(base + '/pricing');
-    await page.getByRole('heading', { name: 'Invest where your business is losing opportunities.' }).waitFor();
+    await page.getByRole('heading', { name: 'Clear prices. No account needed.' }).waitFor();
     await fits();
   }
-  await page.getByRole('button', { name: /Create free account/ }).click();
-  await page.getByRole('dialog').waitFor();
-  await page.getByRole('button', { name: 'Close account dialog' }).click();
+  await page.getByRole('tab', { name: 'AI Receptionist' }).click();
+  await page.getByRole('button', { name: 'Get my exact quote for AI Receptionist' }).click();
+  assert.equal(await page.getByLabel('Package').inputValue(), 'AI Receptionist');
   await page.goto(base + '/#start');
   assert.equal(await page.locator('.project-service').count(), 4);
   assert.deepEqual(errors, [], 'No uncaught browser errors');

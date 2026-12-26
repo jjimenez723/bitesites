@@ -11,10 +11,13 @@
 // Keep every claim true to what the service pages and the portfolio already say.
 // No rankings, response times, prices or results are promised here; where a
 // number belongs, it comes from a client-approved case study, not from this file.
+import { priceOf } from '../../functions/service-pricing.js';
 import { notAffiliated } from './business.js';
 
 const nationwide = ['Do you only work in New Jersey?', 'No. BiteSites is based in New Jersey, most of our current clients are in New Jersey and New York, and we take projects nationwide.'];
-const cost = subject => [`How much does ${subject} cost?`, 'It depends on scope, integrations, and how much needs to be set up. Current packages are shown on our pricing page with a free account, and custom work is confirmed in a proposal after the free audit. Requesting the audit is not a purchase.'];
+// Starting prices come from the published list, so an answer never goes stale.
+const amount = name => priceOf(name).replace(/^From /, '');
+const cost = (subject, starting = '') => [`How much does ${subject} cost?`, `${starting ? `${starting} ` : ''}The exact price depends on scope, integrations, and how much needs to be set up. All starting prices are on our pricing page, no account needed, and custom work is confirmed in a proposal. Requesting a quote or the free audit is not a purchase.`];
 
 export const localPages = [
   {
@@ -31,7 +34,7 @@ export const localPages = [
       ['How a project runs', 'We start with a free audit of how calls reach you today and what happens when nobody answers. You approve the answers, the limits, and the handoffs before launch. Tool access, availability, and call handling are tested during setup.']
     ],
     faqs: [
-      cost('an AI receptionist for a New Jersey business'),
+      cost('an AI receptionist for a New Jersey business', `An AI receptionist starts at ${amount('AI Receptionist')}.`),
       ['Will callers know they are talking to AI?', 'Yes. Every BiteSites agent identifies itself as AI and hands the caller to a person when the request needs one.'],
       ['Can it book into the calendar we already use?', 'Yes. We connect the agent to your business calendar and CRM. The specific tools and access are confirmed during project planning.'],
       nationwide
@@ -114,7 +117,7 @@ export const localPages = [
       ['Will we own the finished website?', 'BiteSites’ approach is that the business owns the finished work it pays for and can keep using it if the relationship ends. Exact deliverables, license terms, hosting, and third-party costs are confirmed in your proposal.'],
       ['Can the site take bookings and quote requests?', 'Yes. We build lead forms, booking flows, CRM connections, analytics, and conversion tracking into the site. The features are defined during scoping.'],
       ['Do you help with Google Business Profile?', 'Yes. Google Business Profile and reputation workflows can be scoped alongside the site.'],
-      cost('a website for a New Jersey small business')
+      cost('a website for a New Jersey small business', `Websites start at ${amount('Starter Site')} for one page and ${amount('Growth Site')} for up to 7 pages.`)
     ]
   },
   {
@@ -153,7 +156,7 @@ export const localPages = [
     faqs: [
       ['Can you measure revenue from leads?', 'We can track inquiries, lead sources, appointments, and CRM stages when the relevant systems are connected. Revenue attribution requires reliable sales or payment data and recorded customer outcomes.'],
       ['Do you track phone calls as well as forms?', 'Yes. Form, call, and booking conversions can be measured, depending on the systems you use.'],
-      cost('lead and revenue tracking'),
+      cost('lead and revenue tracking', `Lead tracking is part of our Local Growth plan, which starts at ${amount('Local Growth')}.`),
       nationwide
     ]
   },

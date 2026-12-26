@@ -699,11 +699,13 @@ there is no browser token or downloadable service-account key. Setup is:
 Search Console returns its top rows rather than guaranteeing an exhaustive export; the UI
 treats these as content opportunities, not a financial ledger.
 
-## Protected pricing and Resend email
+## Public pricing and Resend email
 
-Pricing values now live in the `getServicePricing` callable instead of the public Vite
-bundle. Firebase verifies the caller's ID token; any signed-in BiteSites account can see
-prices, while admin data still requires the separate `admin` role.
+Prices are public on `/pricing` with no account. The one list is `functions/service-pricing.js`;
+the page, FAQ answers and rep course import it. Byte and Bit quote only what is published in
+Firestore at `pricingBook/default`: after a price change goes live, run
+`node scripts/publish-pricing-book.mjs --publish` (without the flag it only prints). The old
+`getServicePricing` callable is gone from the code; delete the deployed copy at the next release.
 
 Account creation, confirmation links, admin sign-up notices, password resets, admin
 dashboard sends and client invoices are delivered by [Resend](https://resend.com) through

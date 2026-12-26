@@ -1,3 +1,4 @@
+import { priceOf } from '../../functions/service-pricing.js';
 export const positioning = {
   eyebrow: 'Revenue systems for local businesses',
   headline: 'Stop losing leads. Turn more inquiries into customers.',
@@ -18,7 +19,9 @@ export const revenueSteps = [
 // Each service page (src/pages/ServicePage.jsx) reads: `heading` is the search phrase and `hook` the headline, both in
 // the <h1>; `show` introduces the proof under it (src/site/proof/Proof.jsx); `problem` is a headline, then the detail.
 // The limits of each service live in its `faqs`, which are also its FAQ structured data.
-const cost = subject => [`How much does ${subject} cost?`, 'It depends on scope, integrations, and how much needs to be set up. Current packages are on our pricing page with a free account, and custom work is confirmed in a proposal after the free audit or call. Neither one is a purchase.'];
+// Starting prices come from the published list, so an answer never goes stale.
+const amount = name => priceOf(name).replace(/^From /, '');
+const cost = (subject, starting = '') => [`How much does ${subject} cost?`, `${starting ? `${starting} ` : ''}The exact price depends on scope, integrations, and how much needs to be set up. All starting prices are on our pricing page, no account needed, and custom work is confirmed in a proposal. Requesting a quote or the free audit is not a purchase.`];
 
 export const revenueServices = [
   {
@@ -53,7 +56,7 @@ export const revenueServices = [
       ['Will I own my finished website?', 'BiteSites’ approach is that the business owns the finished work it pays for and can keep using it if the relationship ends. Exact deliverables, license terms, hosting arrangements, and third-party costs are confirmed in your proposal.'],
       ['How long will it take?', 'Timing depends on the scope, how ready your content is, integrations, and reviews. We confirm a delivery plan after we’ve seen what you need.'],
       ['Can you promise a first-place ranking?', 'No. Rankings and inclusion in AI answers are not guaranteed. We agree on the content, the technical work, and how we’ll measure it, aimed at your actual service area.'],
-      cost('a website')
+      cost('a website', `Websites start at ${amount('Starter Site')} for one page and ${amount('Growth Site')} for up to 7 pages.`)
     ]
   },
   {
@@ -71,7 +74,7 @@ export const revenueServices = [
       ['What happens when it can’t answer a question?', 'It says so and routes the request to your team. When an answer is outside the business information you approved, or an action needs a person, the handoff follows the rules we agree on during setup.'],
       ['Can it book into the calendar we already use?', 'Yes. We connect the agent to your business calendar and CRM. The specific tools and access are confirmed during project planning.'],
       ['How do you test it before it goes live?', 'You approve the answers, the limits, and the handoffs. Then we test tool access, escalation, availability, and call handling with your team before it takes a real call.'],
-      cost('an AI receptionist')
+      cost('an AI receptionist', `An AI receptionist starts at ${amount('AI Receptionist')}.`)
     ]
   },
   {
@@ -88,7 +91,7 @@ export const revenueServices = [
       ['Which CRMs do you work with?', 'We work with the tools your team already uses where they can be connected, and confirm access and scope during planning.'],
       ['What happens when someone replies or opts out?', 'The automatic part stops. A reply goes to a person on your team, and an opt-out ends the sequence.'],
       ['Are we allowed to message these people?', 'Outreach requires the appropriate permission or legal basis. Consent, opt-outs, channel rules, timing, and industry requirements are reviewed before any workflow goes live.'],
-      cost('follow-up automation')
+      cost('follow-up automation', `Lead Flow Automation starts at ${amount('Lead Flow Automation')}.`)
     ]
   },
   {
@@ -105,7 +108,7 @@ export const revenueServices = [
       ['Can you show which leads turned into revenue?', 'Yes, when your sales or payment data can be connected and your team records outcomes. Without it, we report the last stage we can verify instead of calling every inquiry revenue.'],
       ['What do you need from us?', 'Access to the systems involved, and a team that records what happened to each lead. We agree on what can be measured before we promise a dashboard.'],
       ['Does it work with the ads we already run?', 'A quote request can be linked to its marketing source and followed through to a booking and a recorded sale. How much detail you get depends on the ad platform, your data, and visitors’ privacy choices.'],
-      cost('lead tracking')
+      cost('lead tracking', `Lead tracking is part of our Local Growth plan, which starts at ${amount('Local Growth')}.`)
     ]
   },
   {

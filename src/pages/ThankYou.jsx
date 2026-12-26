@@ -26,6 +26,12 @@ const confirmations = {
     message: 'We’ll review what you sent either way. Book a free call and we’ll walk you through what we found.',
     calendar: true
   },
+  quote: {
+    eyebrow: 'Quote request received',
+    title: 'We’ve got it. Your quote is next.',
+    message: 'We’ll email you a price for your business. Want to talk it through first? Pick a time below.',
+    calendar: true
+  },
   default: {
     eyebrow: 'Thank you',
     title: 'We’re glad you reached out.',
