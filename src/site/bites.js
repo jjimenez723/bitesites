@@ -60,7 +60,8 @@ export function startBites(root) {
   root.addEventListener('animationend', chomped);
   const find = () => root.querySelectorAll('.bitten:not([data-eaten])').forEach(card => watcher.observe(card));
   find();
-  const added = new MutationObserver(find);
+  // Only new elements matter: the home page's rotating word changes text every few seconds.
+  const added = new MutationObserver(changes => { if (changes.some(change => [...change.addedNodes].some(node => node.nodeType === 1))) find(); });
   added.observe(root, { childList: true, subtree: true });
   return () => { watcher.disconnect(); added.disconnect(); root.removeEventListener('animationend', chomped); };
 }
