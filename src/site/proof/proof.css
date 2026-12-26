@@ -1,0 +1,103 @@
+/* Service pages: the head, the proof pieces (Proof.jsx) and the call invitation. Tokens come from .site. */
+.sv-head{padding-bottom:clamp(28px,3.4vw,48px)}
+.site .sv-head h1{margin-top:26px;max-width:17ch;font-size:clamp(40px,6.2vw,92px)}
+.sv-head h1 .sv-kw{display:block;max-width:none;margin-bottom:14px;font:italic 400 clamp(21px,2.1vw,29px)/1.2 var(--serif);letter-spacing:-.005em}
+.sv-intro{display:grid;grid-template-columns:1.2fr auto;gap:20px 60px;align-items:end;margin-top:22px}
+.sv-intro .site-actions{margin:0}
+.sv-proof{padding-bottom:clamp(56px,8vw,112px)}
+.px-fine{margin-top:18px!important;font-size:15px;color:var(--mute)}
+.picks{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}
+.picks button{min-height:46px;padding:0 20px;border:2px solid var(--ink);border-radius:999px;background:transparent;color:var(--ink);font:600 16px/1 'Bricolage Grotesque',system-ui,sans-serif;cursor:pointer;transition:background .25s,color .25s,transform .3s var(--ease)}
+.picks button:hover{transform:translateY(-2px) rotate(-1.5deg)}
+.picks button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+@media (max-width:940px){.sv-proof .agents-demo .ab{min-height:1240px}}
+
+/* client films */
+.cf{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(24px,3.4vw,52px);align-items:end}
+.cf .film{padding-bottom:0}
+.site .cf .film .btn{bottom:18px}
+.cf-about>p:first-child{font-weight:600;font-size:15px}
+.site .cf-about h3{margin:4px 0 10px;font-size:clamp(26px,2.6vw,38px);line-height:1.02;letter-spacing:-.03em}
+.cf-about p{color:var(--mute)}
+.cf-about div{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:18px}
+.site .sr{display:grid;grid-template-columns:repeat(3,1fr);gap:28px clamp(24px,4vw,60px);margin:0}
+.sr>div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:12px;padding-top:20px;border-top:2px solid var(--paper)}
+.sr dt{font-size:17px;color:#c9c4b8;max-width:24ch}
+.sr dd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;font-variant-numeric:tabular-nums}
+.sr s{font-size:clamp(20px,2vw,28px);color:#c9c4b8;text-decoration-thickness:2px}
+.sr strong{font-size:clamp(38px,4.6vw,66px);font-weight:800;line-height:1;letter-spacing:-.04em;color:var(--yel)}
+.sr-note{margin-top:36px!important}
+
+/* missed-call calculator */
+.mc{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,80px);align-items:stretch}
+.mc-in{display:grid;align-content:space-between;gap:34px}
+.mc label{display:grid;gap:16px;font-size:18px;font-weight:600}
+.mc label span{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.mc label b{font-size:clamp(26px,2.6vw,36px);font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.mc input{appearance:none;-webkit-appearance:none;width:100%;height:32px;margin:0;background:linear-gradient(var(--ink),var(--ink)) 0 50%/var(--at) 6px no-repeat,linear-gradient(rgba(19,19,19,.2),rgba(19,19,19,.2)) 0 50%/100% 6px no-repeat;cursor:pointer}
+.mc input::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border:2px solid var(--ink);border-radius:50%;background:var(--yel)}
+.mc input::-moz-range-thumb{width:28px;height:28px;border:2px solid var(--ink);border-radius:50%;background:var(--yel)}
+.mc-out{padding:clamp(28px,4vw,52px);border-radius:28px;background:var(--yel)}
+.mc-out p{max-width:30ch;font-size:clamp(19px,1.7vw,23px);font-weight:600;line-height:1.3}
+.mc-out output{display:block;margin:4px 0 10px;font-size:clamp(56px,7.4vw,112px);font-weight:800;line-height:.95;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.mc-out small{display:block;max-width:46ch;margin-top:28px;font-size:15px}
+
+/* one estimate, day by day */
+.site .fu{list-style:none;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.fu li{display:flex;flex-direction:column;gap:26px;justify-content:space-between;min-height:290px;padding:22px 20px 24px;border-radius:22px;background:var(--paper2)}
+.fu b{font:italic 400 34px/1 var(--serif)}
+.site .fu h3{font-size:clamp(20px,1.6vw,24px)}
+.fu p{margin-top:8px!important;font-size:16px;line-height:1.4;color:var(--mute)}
+.fu .auto{background:var(--ink);color:var(--paper)}.fu .auto p{color:#d5d0c4}
+.fu .win{background:var(--yel)}.fu .win p{color:var(--ink)}
+.fu .fu-new{animation:fuIn .6s calc(var(--n)*.12s) var(--ease) backwards}
+@keyframes fuIn{from{opacity:0;transform:translateX(26px)}}
+
+/* dashboards */
+.db>div{position:relative;border:2px solid var(--ink);border-radius:clamp(14px,1.8vw,24px);overflow:hidden;background:var(--paper2);box-shadow:8px 8px 0 var(--yel),8px 8px 0 2px var(--ink)}
+.db img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:0 0;animation:dbIn .5s var(--ease)}
+@keyframes dbIn{from{opacity:0}}
+.db span{position:absolute;right:16px;bottom:16px;padding:9px 15px;border:2px solid var(--ink);border-radius:999px;background:var(--yel);font-weight:600;font-size:15px;line-height:1}
+.db figcaption{margin-top:30px;max-width:34ch;font-size:clamp(21px,2vw,28px);font-weight:600;line-height:1.2;letter-spacing:-.02em}
+
+/* the sample plan */
+.pl{padding:clamp(20px,5vw,72px) clamp(14px,5vw,72px);border-radius:28px;background:var(--yel)}
+.pl-sheet{max-width:920px;margin-inline:auto;padding:clamp(22px,4vw,54px);border:2px solid var(--ink);border-radius:6px;background:#fff;box-shadow:8px 8px 0 var(--ink)}
+.pl-sheet header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;padding-bottom:18px;border-bottom:2px solid var(--ink)}
+.site .pl-sheet h3{font-size:clamp(30px,3.4vw,46px);letter-spacing:-.03em}
+.pl-sheet header p{color:var(--mute)}
+.pl-sheet header b{margin-left:14px;padding:5px 12px;border:2px solid var(--ink);border-radius:999px;color:var(--ink);font-size:14px}
+.pl table{width:100%;border-collapse:collapse}
+.pl thead th{padding:12px 16px 6px 0;font-size:15px;font-weight:400;color:var(--mute);text-align:left}
+.pl tbody :is(td,th){padding:17px 16px 17px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-weight:600}
+.pl tbody th{width:56%;font-size:20px;font-weight:800;line-height:1.2;letter-spacing:-.02em}
+.pl tbody th span{display:block;margin-top:5px;font-size:16px;font-weight:400;line-height:1.4;letter-spacing:0;color:var(--mute)}
+.pl tbody td:first-child{width:19%}
+.pl tbody tr:first-child td:first-child{background:linear-gradient(var(--yel),var(--yel)) 0 24px/5.2em 1em no-repeat}
+.pl .no td{color:var(--mute)}
+.pl dl{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:28px}
+.pl dt{font-weight:800;font-size:18px;letter-spacing:-.02em}
+.pl dd{margin-top:4px;font-size:16px;line-height:1.4;color:var(--mute)}
+
+/* the 20-minute call */
+.cl{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,6vw,96px);align-items:center}
+.site .cl ol{list-style:none;padding:0;margin:26px 0 0}
+.cl li{padding:15px 0;border-top:1px solid rgba(19,19,19,.3);font-size:clamp(18px,1.6vw,21px);font-weight:600;line-height:1.3}
+.cl li:last-child{border-bottom:1px solid rgba(19,19,19,.3)}
+.site-section.sv-call{background:var(--yel);border-block:2px solid var(--ink)}
+.sv-call .btn:not(.ghost){background:var(--ink);color:var(--paper)}
+.site .sv-call .btn:hover:not(:disabled){box-shadow:5px 5px 0 rgba(19,19,19,.35)}
+.cl-who{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cl-who img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border:2px solid var(--ink);border-radius:22px}
+.cl-who figcaption{margin-top:10px;font-weight:800;font-size:19px;letter-spacing:-.02em;line-height:1.2}
+.cl-who small{display:block;font-size:15px;font-weight:400;letter-spacing:0}
+
+@media (max-width:1000px){.site .fu{grid-template-columns:1fr;gap:10px}.fu li{min-height:0;display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:baseline}.fu b{font-size:25px}.cf{grid-template-columns:1fr}.sv-intro{grid-template-columns:1fr}}
+@media (max-width:860px){.mc,.cl,.pl dl{grid-template-columns:1fr}.site .sr{grid-template-columns:1fr}}
+@media (max-width:620px){
+ .db img{aspect-ratio:4/5;object-position:36% 0}
+ .pl thead{display:none}.pl tbody tr{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:4px 12px;padding:16px 0;border-bottom:1px solid var(--line)}
+ .pl tbody :is(td,th){padding:0;border:0;width:auto!important;font-size:15px}.pl tbody th{grid-area:2/1/3/3;font-size:20px}
+ .pl tbody tr:first-child td:first-child{background-position:0 5px}.pl-sheet header b{margin-left:10px}
+ .picks{flex-wrap:nowrap;overflow-x:auto;margin-inline:-24px;padding:4px 24px;scrollbar-width:none}.picks button{flex:none}
+}

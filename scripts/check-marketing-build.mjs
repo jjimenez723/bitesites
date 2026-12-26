@@ -38,6 +38,8 @@ for (const route of routes) {
     assert.equal(schema['@graph'].find(item => item['@type'] === 'FAQPage')?.mainEntity.length, local.faqs.length, `${route}: FAQ structured data does not match the page`);
     assert.ok(schema['@graph'].some(item => item['@type'] === 'Service'), `${route}: Service structured data is missing`);
   }
+  const service = revenueServices.find(item => `/services/${item.slug}` === route);
+  if (service) assert.equal(schema['@graph'].find(item => item['@type'] === 'FAQPage')?.mainEntity.length, service.faqs.length, `${route}: FAQ structured data does not match the page`);
   if (route === '/faq') {
     assert.equal(schema['@graph'].find(item => item['@type'] === 'FAQPage')?.mainEntity.length, faqItems.length);
   }

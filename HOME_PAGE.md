@@ -13,6 +13,10 @@ site and its `/start` address are retired.
 | Pages | `src/pages/` (`Audit.jsx` is the free audit form at `/audit`; `Agents.jsx` is Byte and Bit at `/agents`) |
 | Byte and Bit demo (home page and `/agents`) | `src/site/demo/` (`scenes.js` is every word of the examples), `home/demo-entry.js`, `home/agents-live.jsx` |
 | Case studies `/work/<client>` | `src/content/work.js`, `src/pages/CaseStudy.jsx`, `src/site/Film.jsx` |
+| Next-step story (home page and `/services/lead-recovery`) | `src/site/story/`, `home/story-entry.js` |
+| Service pages `/services/<slug>` | words in `src/content/revenue.js`, layout in `src/pages/ServicePage.jsx`, the thing each page shows in `src/site/proof/` |
+| Client film picker | `src/content/projects.js` (the home page lists the same clients by hand) |
+| After the audit form, Bit or Byte `/thank-you` | `src/pages/ThankYou.jsx`: shows the booking calendar (`Book.jsx`) |
 | Social links | `src/content/social.js` and `social-icons.js`, and by hand in `home/index.html` (the build fails if they differ; write `<svg data-icon="key"></svg>` for the mark) |
 | Routes and old-link redirects | `src/main.jsx`; unknown addresses are a 404 (`firebase.json`, `src/pages/NotFound.jsx`) |
 | Admin console | unchanged; its old stylesheets are loaded by `src/admin/legacy-styles.js` |
@@ -63,6 +67,11 @@ starts the call at once, and the business picked in the demo is passed to Byte a
 **Films.** `home/assets/film-<client>.mp4` are 1280x800 copies of the 4K masters in
 `/Volumes/Angel/20-clients/bitesites/motion-2026-12/out` (film engine, music and captures sit beside them). Dashboards in the films
 use made-up data and say so.
+
+**Proof on the service pages.** Every service page shows something before it explains: client films, the Byte and Bit demo, the
+next-step story and a missed-call calculator, one estimate day by day, dashboards, or a sample plan. Example customers are made up
+and say so. `home/assets/dash-*.webp` are the film captures of client dashboards, which hold sample data (555 numbers, example.com);
+never replace them with a capture of real leads. "Six places a customer gets bitten" is on `/services` only.
 
 **Videos.** Cloudflare in front of bitesites.org answers range requests with the whole file, and Safari needs
 ranges to play video, so on bitesites.org the home page loads its clips from `bitesites-org.web.app`.
