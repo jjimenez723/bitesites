@@ -90,9 +90,13 @@ check('session doc is live with the tool grant list',
   s1Doc.get('status') === 'live' && (s1Doc.get('tools') || []).includes('book_meeting'));
 check('the browser token is not the doc id', s1.sessionToken.length === 64 && s1.sessionToken !== s1.sessionId);
 
-for (let index = 0; index < 4; index += 1) await mint();
+const before = (await db.collection('webVoiceSessions').get()).size;
+const role = await mint({ mode: 'front_desk' });
+check('a role-play gets a link and nothing it could act with', role.code === 200 && Object.keys(role.body).join() === 'signedUrl'
+  && (await db.collection('webVoiceSessions').get()).size === before);
+for (let index = 0; index < 8; index += 1) await mint();
 const sixth = await mint();
-check('hourly per-IP quota holds at five', sixth.code === 429 && sixth.body?.error === 'rate-limited');
+check('hourly per-IP quota holds at ten, role-plays included', sixth.code === 429 && sixth.body?.error === 'rate-limited');
 const otherIp = await mint({}, { ip: '198.51.100.7' });
 check('a different IP is unaffected by the quota', otherIp.code === 200);
 

@@ -1,8 +1,14 @@
 // The example calls and chats in the Byte and Bit demo. Made-up customers, labelled as examples on the page.
 // `call` is also the script for the recordings: change a line here and re-run scripts/record-demo-calls.py.
+//
+// `reason`, `byte`, `you` and `say` are the roles: why you would call, who Byte plays, who you play, and lines to try.
+// `trade` and `id` go to the live agent, whose facts for each desk are in functions/front-desk.js. Keep the two in step.
 export const SCENES = [
   {
     id: 'barber', label: 'Barbershop', when: 'Friday, 8:42 PM', why: 'You’re closed',
+    reason: 'Book a haircut', byte: ['The receptionist', 'at a barbershop'], you: ['A customer', 'who wants a haircut'],
+    say: ['Any chance I can get a fade tomorrow?', 'How much is a cut and beard?', 'Do you take walk-ins?'],
+    business: 'the barbershop', trade: 'barbershop', hello: 'What can I do for you?',
     call: [
       ['byte', 'Thanks for calling the shop! This is Byte, the AI receptionist. We’re closed right now, but I can still get you in. What do you need?'],
       ['caller', 'Hey, any chance I can get a fade tomorrow morning?'],
@@ -22,6 +28,9 @@ export const SCENES = [
   },
   {
     id: 'dental', label: 'Dental office', when: 'Tuesday, 6:55 PM', why: 'The front desk went home',
+    reason: 'Get a tooth looked at', byte: ['The front desk', 'at a dental office'], you: ['A patient', 'with a sore tooth'],
+    say: ['I chipped a tooth. How soon can you see me?', 'Do you take new patients?', 'Does it cost a lot?'],
+    business: 'the dental office', trade: 'dental office', hello: 'How can I help?',
     call: [
       ['byte', 'Thanks for calling the dental office. This is Byte, the AI receptionist. How can I help?'],
       ['caller', 'Hi, I chipped a tooth at dinner, and it kind of hurts.'],
@@ -41,6 +50,9 @@ export const SCENES = [
   },
   {
     id: 'restaurant', label: 'Restaurant', when: 'Friday, 7:20 PM', why: 'Middle of the rush',
+    reason: 'Reserve a table', byte: ['The host', 'at a restaurant'], you: ['A guest', 'planning dinner'],
+    say: ['Do you have a table for six tonight?', 'Is there anything gluten-free?', 'Can you do lunch for an office of 20?'],
+    business: 'the restaurant', trade: 'restaurant', hello: 'What can I do for you?',
     call: [
       ['byte', 'Thanks for calling the restaurant! This is Byte, the AI host. What can I do for you?'],
       ['caller', 'Do you have a table for six tonight? One of us can’t have gluten.'],
@@ -60,6 +72,9 @@ export const SCENES = [
   },
   {
     id: 'contractor', label: 'Contractor', when: 'Monday, 11:05 AM', why: 'You’re up on a roof',
+    reason: 'Get a repair quote', byte: ['The receptionist', 'at a contractor'], you: ['A homeowner', 'with a leaky roof'],
+    say: ['My roof is leaking. Can someone come out?', 'Do you do free estimates?', 'How soon could you start?'],
+    business: 'the roofing company', trade: 'roofing and repair contractor', hello: 'The crew’s out on a job, so I’m picking up. What’s going on?',
     call: [
       ['byte', 'Thanks for calling! This is Byte, the AI receptionist. The crew’s on a job, so I’m picking up. What’s going on?'],
       ['caller', 'My roof is leaking into the bedroom.'],
@@ -79,6 +94,9 @@ export const SCENES = [
   },
   {
     id: 'law', label: 'Law firm', when: 'Sunday, 9:30 PM', why: 'Nobody’s in the office',
+    reason: 'Ask for a consultation', byte: ['The intake desk', 'at a law firm'], you: ['A new client', 'who needs a lawyer'],
+    say: ['I got rear-ended. Can I talk to someone?', 'Do I need a lawyer for a ticket?', 'What does a consultation cost?'],
+    business: 'the law office', trade: 'law firm', hello: 'I can’t give legal advice, but I can get you to an attorney. What happened?',
     call: [
       ['byte', 'Thanks for calling the law office. This is Byte, the AI receptionist. I can’t give legal advice, but I can get you to an attorney. What happened?'],
       ['caller', 'I got rear-ended on Friday, and the insurance company keeps calling me.'],
@@ -95,5 +113,11 @@ export const SCENES = [
     ],
     chatLead: ['Consultation request', 'Traffic ticket', 'Prefers {pick}'],
     ask: 'I run a law firm. How would you help me?'
+  },
+  {
+    // The visitor's own. They type the name, so there is no recording and no example chat to play.
+    id: 'own', label: 'Your business', reason: 'Type its name', byte: ['Your receptionist', 'at your business'], you: ['Your customer', 'calling you'],
+    say: ['Are you open tomorrow?', 'How much do you charge?', 'Can I book something this week?'],
+    business: '', trade: '', hello: 'How can I help?', ask: 'How would you help my business?'
   }
 ];

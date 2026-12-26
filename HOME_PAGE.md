@@ -62,7 +62,7 @@ Firebase console's release history.
 **Byte and Bit.** The demo plays recorded example calls and scripted example chats, labelled as examples with made-up customers.
 To change a call, edit `scenes.js` and run `scripts/record-demo-calls.py` (ElevenLabs credits, Byte's live voice). The live agents
 are the same components on every page; the home page fetches them only when someone reaches for them. Pressing "Talk to Byte live"
-starts the call at once, and the business picked in the demo is passed to Byte as background.
+starts the call at once: Byte plays that business's receptionist first, then talks as herself (see BYTE_WEB_TOUR.md).
 
 **Films.** `home/assets/film-<client>.mp4` are 1280x800 copies of the 4K masters in
 `/Volumes/Angel/20-clients/bitesites/motion-2026-12/out` (film engine, music and captures sit beside them). Dashboards in the films
@@ -72,10 +72,6 @@ use made-up data and say so.
 next-step story and a missed-call calculator, one estimate day by day, dashboards, or a sample plan. Example customers are made up
 and say so. `home/assets/dash-*.webp` are the film captures of client dashboards, which hold sample data (555 numbers, example.com);
 never replace them with a capture of real leads. "Six places a customer gets bitten" is on `/services` only.
-
-**Merging `feat/byte-tour`.** The Byte and Bit demo now also runs on `/services/ai-receptionists` (`AgentDemo` in
-`src/site/proof/Proof.jsx`), wired like `Agents.jsx`. A change to `startDemo`'s options has to reach both. The merge is already worked out
-and built on the branch `integration/byte-plus-service-proof` (2026-12-26): merge that instead of resolving it again, then delete this note.
 
 **Videos.** Cloudflare in front of bitesites.org answers range requests with the whole file, and Safari needs
 ranges to play video, so on bitesites.org the home page loads its clips from `bitesites-org.web.app`.

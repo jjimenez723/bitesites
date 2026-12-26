@@ -10,7 +10,8 @@
 .picks button{min-height:46px;padding:0 20px;border:2px solid var(--ink);border-radius:999px;background:transparent;color:var(--ink);font:600 16px/1 'Bricolage Grotesque',system-ui,sans-serif;cursor:pointer;transition:background .25s,color .25s,transform .3s var(--ease)}
 .picks button:hover{transform:translateY(-2px) rotate(-1.5deg)}
 .picks button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-@media (max-width:940px){.sv-proof .agents-demo .ab{min-height:1240px}}
+.sv-proof .agents-demo .ab{min-height:960px}
+@media (max-width:940px){.sv-proof .agents-demo .ab{min-height:1560px}}
 
 /* client films */
 .cf{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(24px,3.4vw,52px);align-items:end}
