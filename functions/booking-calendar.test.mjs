@@ -696,3 +696,52 @@ test('cancelling records the notice given against the policy that was booked', a
   await cancelAppointment(unsetDb, { appointmentId: 'appt-1', actor: 'ai', now });
   assert.equal(unsetDb.read().cancellationNotice.withinPolicy, null);
 });
+
+// ------------------------------------------------------- dates said out loud
+
+const SAT_DEC_26 = Date.parse('2026-12-26T14:20:00-05:00');
+const spokenWindow = (phrase, nowMs = SAT_DEC_26) => {
+  const window = resolveRequestedWindow(phrase, { nowMs, settings: settings() });
+  const day = ms => { const { year, month, day: date } = zonedParts(ms, ZONE); return `${year}-${month}-${date}`; };
+  return { ...window, from: day(window.fromMs), last: day(window.toMs - 1) };
+};
+
+test('a named date or month is searched, not swapped for the soonest opening', () => {
+  for (const [phrase, from, last] of [
+    ['January 6', '2027-1-6', '2027-1-6'], ['jan 6th', '2027-1-6', '2027-1-6'], ['the 6th of January', '2027-1-6', '2027-1-6'],
+    ['1/6', '2027-1-6', '2027-1-6'], ['2027-01-06', '2027-1-6', '2027-1-6'], ['the 6th', '2027-1-6', '2027-1-6'],
+    ['Tuesday, January 5', '2027-1-5', '2027-1-5'], ['the week of January 4', '2027-1-4', '2027-1-10'],
+    ['sometime in February', '2027-2-1', '2027-2-28'], ['February', '2027-2-1', '2027-2-28'], ['next month', '2027-1-1', '2027-1-31'],
+    ['in two weeks', '2027-1-7', '2027-1-13'], ['a couple weeks', '2027-1-7', '2027-1-13'],
+    ['later in December', '2026-12-26', '2026-12-31'], ['next week', '2026-12-28', '2027-1-3']
+  ]) {
+    const window = spokenWindow(phrase);
+    assert.equal(window.from, from, `${phrase} starts`);
+    assert.equal(window.last, last, `${phrase} ends`);
+  }
+  assert.equal(spokenWindow('after January 5').from, '2027-1-5');
+  assert.equal(spokenWindow('after new year’s').from, '2027-1-1');
+});
+
+test('a date keeps its clock time, and ordinary words are not dates', () => {
+  const target = zonedParts(spokenWindow('January 6 at 2pm').targetMs, ZONE);
+  assert.deepEqual([target.month, target.day, target.hour], [1, 6, 14]);
+  assert.equal(spokenWindow('I may be free, whenever').from, '2026-12-26');
+  assert.equal(spokenWindow('one of the first ones').from, '2026-12-26');
+  assert.equal(zonedParts(spokenWindow('tuesday at 2pm').targetMs, ZONE).hour, 14);
+});
+
+test('mornings over several days means every morning', () => {
+  const window = spokenWindow('next week in the afternoon');
+  assert.deepEqual(window.hours, [12, 17]);
+  assert.equal(window.last, '2027-1-3');
+});
+
+test('a date past the booking horizon is reported as not open yet, with the last open day', async () => {
+  const db = { collection: () => { throw new Error('no search is needed past the horizon'); } };
+  const { nothingOpenNote } = await import('./booking-calendar.js');
+  const note = nothingOpenNote({ beyondHorizon: true, horizonEndMs: SAT_DEC_26 + 14 * 86400000, settings: { timezone: ZONE } });
+  assert.match(note, /Saturday, January 9/);
+  assert.match(nothingOpenNote({}), /Nothing is open in that window/);
+  assert.ok(db);
+});

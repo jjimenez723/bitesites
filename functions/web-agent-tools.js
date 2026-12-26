@@ -28,7 +28,7 @@ import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 
 import { clean } from './prospect-normalization.js';
 import {
-  commitBooking, createGoogleCalendarClient, findAvailability, holdSlot,
+  commitBooking, createGoogleCalendarClient, findAvailability, nothingOpenNote, holdSlot,
   loadCalendarSettings, syncAppointmentToGoogle
 } from './booking-calendar.js';
 import { OFFER_TRACKS } from './offer-tracks.js';
@@ -272,7 +272,7 @@ export async function checkAvailability(db, { args, google }) {
   });
   const requested = availability.requestedTime;
   if (!availability.slots.length) {
-    return { ok: true, found: false, note: 'Nothing is open in that window. Ask what else would work rather than offering a time you do not have.' };
+    return { ok: true, found: false, note: nothingOpenNote(availability) };
   }
   return {
     ok: true, found: true,
@@ -351,7 +351,7 @@ export async function bookMeeting(db, { sessionRef, session, args, google, agent
     return { ...result, note: guidance[result.error] || 'The booking did not go through. Do not say it did.' };
   }
 
-  await syncAppointmentToGoogle(db, result.appointmentId, { client: google, settings })
+  const synced = await syncAppointmentToGoogle(db, result.appointmentId, { client: google, settings })
     .catch(error => console.warn(`${agent.logTag} calendar sync deferred`, error?.message));
 
   const appointment = {
@@ -378,6 +378,7 @@ export async function bookMeeting(db, { sessionRef, session, args, google, agent
     appointmentId: result.appointmentId,
     confirmationRef: result.confirmationRef,
     spoken: result.spoken,
+    meetUrl: synced?.meetUrl || '',
     leadId,
     note: 'Booked. Say the day and time back in plain speech, read the confirmation reference, and tell them a confirmation email is on its way to their inbox.'
   };

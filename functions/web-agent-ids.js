@@ -23,9 +23,15 @@ export const WEB_AGENT_IDS = Object.freeze({
     "book_meeting": "tool_1501m7xr6scqesd9s7k0w7r4b90b",
     "save_contact_details": "tool_0201m7xr6ssjfegaqbrx3e9zvt4f",
     "request_human_followup": "tool_3001m7xr6t56ez8940hhnb6zekak",
-    "record_interest_signal": "tool_8701m7xr6tadeqaa04zkfq82h6pj",
     "request_rating": "tool_7701m7xr6tn7fs7vjd1gdk8pb1kj",
-    "end_call": "tool_2301m7xr6tt9ebhsv4y2esqdmxvc"
+    "end_call": "tool_2301m7xr6tt9ebhsv4y2esqdmxvc",
+    "show_page": "tool_3501mat1qp2ce2dst4p7jgfydj82",
+    "point_at": "tool_0501mat1qp5jfp5adrqcj3gyz73f",
+    "show_work": "tool_9001mat1qp91eyctttdh6ck3cyh8",
+    "plan_tour": "tool_3501mat1qpbmffgvc9bp4pkzj21v",
+    "read_screen": "tool_8601mat1qpykfx5vfsw0tsf41t6s",
+    "fill_booking_form": "tool_3901mat1qq3pe689yv9600xb0z3q",
+    "hide_page": "tool_4101mat1qq9rf0z90snpm6jgf660"
   },
   "bytePhoneSecretId": "Z9EDwSLdXRnfKSBVelmo",
   "bytePhoneTools": {
@@ -40,5 +46,42 @@ export const WEB_AGENT_IDS = Object.freeze({
     "mark_do_not_call": "tool_4801m9ed0zccfwxbj09hsgtxfkhh",
     "report_unwanted_call": "tool_9701marhap1mem887060k92vh3pe"
   },
-  "bytePhone": "agent_9601m9ed0zpbf5p8de59rqm192bz"
+  "bytePhone": "agent_9601m9ed0zpbf5p8de59rqm192bz",
+  "bytePreviewTools": {
+    "lookup_knowledge": "tool_2701maspetraeyt843t1zf111dx2",
+    "lookup_approved_pricing": "tool_4101maspev2yf36bftch2mqpdg4r",
+    "check_availability": "tool_6501maspev9seatstdz51awe3rjj",
+    "hold_slot": "tool_8801maspevjafxmsqab772kakckj",
+    "book_meeting": "tool_7401maspevnrfpp9pesf4ahzd5f4",
+    "save_contact_details": "tool_8701maspew2qezys8rex3vftb5a0",
+    "request_human_followup": "tool_9701maspew77efmvq06ee6etjyyy",
+    "request_rating": "tool_0201maspex16fsmrajy47hnzp646",
+    "end_call": "tool_9001maspex4qfyvbg6byqprms270",
+    "show_page": "tool_5901maspex96f6wtf2df7jfd8xte",
+    "point_at": "tool_8601maspexcveha997n3wdfh7b0y",
+    "show_work": "tool_2601maspexgdfqf9c4q4e92ewtqp",
+    "plan_tour": "tool_7701maspexm7fyevnb0nt77jp0d6",
+    "read_screen": "tool_0701maspexqsf70918dsr3aq3rxk",
+    "fill_booking_form": "tool_3101maspextfe6pr5e3xpyhn5qzt",
+    "hide_page": "tool_5601maspexxgfxrsyjgwkr3pdnbh"
+  },
+  "bytePreview": "agent_9201maspey14ektbbs38thdq770j",
+  "deskPreviewTools": {
+    "take_down": "tool_5201masvedryeqxt0nff6g7ysj3p",
+    "finish_call": "tool_9401masvedwgf3rs8argz7tm0cg7"
+  },
+  "deskPreview": "agent_5301masvee06f6xbk0751kf7e5v5",
+  "deskChatPreviewTools": {
+    "take_down": "tool_0701masvef74fy9axxmv6s6nwv15"
+  },
+  "deskChatPreview": "agent_9901masvefa1e19v1vkvvypxa5t2",
+  "deskTools": {
+    "take_down": "tool_9501mat1k1zwfdesxs9hxer818fk",
+    "finish_call": "tool_2301mat1k2bafg7tz1b2f2fp93zh"
+  },
+  "desk": "agent_8401mat1k2v0e8daxtwrk9pkmjgg",
+  "deskChatTools": {
+    "take_down": "tool_7901mat1k4pbfv4sy7eh2gsfg6me"
+  },
+  "deskChat": "agent_2901mat1k4zse9qtbedzqn64cb76"
 });

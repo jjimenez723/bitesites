@@ -1,5 +1,5 @@
 // The Byte and Bit demo on the home page (src/site/demo), and the live agents behind it.
-import { startDemo } from '../src/site/demo/demo.js';
+import { deskChatWith, startDemo } from '../src/site/demo/demo.js';
 import { trackInteraction } from '../src/lib/analytics';
 
 // Cloudflare in front of bitesites.org ignores range requests, which Safari needs for sound and video (see HOME_PAGE.md).
@@ -19,8 +19,10 @@ const open = act => load().then(act).catch(() => { location.href = '/agents'; })
 
 startDemo(document.getElementById('agentDemo'), {
   assets: `${media}/home-assets/calls/`,
-  onTalk: ({ scene, from }) => { const origin = centre(from); open(({ openByte }) => openByte({ scene, origin })); },
-  onChat: ({ scene, from, text }) => { const origin = centre(from); open(({ openBit }) => openBit({ scene, origin, text })); },
-  onWarm: who => { load().then(({ warmByte }) => { if (who === 'byte') warmByte(); }).catch(() => {}); },
+  onCall: ({ desk, from }) => { const origin = centre(from); open(({ openByte }) => openByte({ desk, origin })); },
+  onTalk: ({ from }) => { const origin = centre(from); open(({ openByte }) => openByte({ origin })); },
+  onChat: ({ from, text }) => { const origin = centre(from); open(({ openBit }) => openBit({ origin, text })); },
+  onDeskChat: deskChatWith(load),
+  onWarm: who => { load().then(({ warmByte }) => { if (who !== 'bit') warmByte(); }).catch(() => {}); },
   onUse: trackInteraction
 });
