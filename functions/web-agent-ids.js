@@ -37,7 +37,8 @@ export const WEB_AGENT_IDS = Object.freeze({
     "save_contact_details": "tool_4701m9ed0xg2e2pa62vqf02acw21",
     "request_human_followup": "tool_5301m9ed0y0tfkg8zx1tfhp4etnq",
     "record_interest_signal": "tool_5901m9ed0z1gf2frq7fdf2yd1gc2",
-    "mark_do_not_call": "tool_4801m9ed0zccfwxbj09hsgtxfkhh"
+    "mark_do_not_call": "tool_4801m9ed0zccfwxbj09hsgtxfkhh",
+    "report_unwanted_call": "tool_9701marhap1mem887060k92vh3pe"
   },
   "bytePhone": "agent_9601m9ed0zpbf5p8de59rqm192bz"
 });
