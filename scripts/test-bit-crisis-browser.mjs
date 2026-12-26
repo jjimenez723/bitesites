@@ -19,8 +19,8 @@ try{
   if(u.hostname!=='127.0.0.1'||u.pathname.startsWith('/api/'))return route.abort();
   return route.continue();
  });
- await page.goto(base,{waitUntil:'domcontentloaded'});
- const preview=page.locator('.bitchat-preview').first();
+ await page.goto(`${base}agents`,{waitUntil:'domcontentloaded'});
+ const preview=page.locator('.ab-ask button').first();
  await preview.scrollIntoViewIfNeeded();
  await preview.click();
  const box=page.locator('.bit-composer textarea');

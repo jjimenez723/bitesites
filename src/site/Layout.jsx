@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { startAnalytics, trackEvent } from '../lib/analytics';
 import { BitChat } from '../components/BitChat';
 import { socialProfiles } from '../content/social';
+import { socialIcons } from '../content/social-icons';
 import Logo from './Logo';
 import { startBites } from './bites';
 import { startLogo } from './logo-morph';
@@ -19,15 +20,16 @@ const links = [['Services', '/services'], ['Pricing', '/pricing'], ['Byte & Bit'
 function Chat() {
   const [open, setOpen] = useState(false);
   const origin = useRef(null);
+  const navigate = useNavigate();
   return <>
-    {open && <BitChat origin={origin.current} initialAnswer={null} onClose={() => setOpen(false)} />}
+    {open && <BitChat origin={origin.current} initialAnswer={null} onNavigate={navigate} onClose={() => setOpen(false)} />}
     {!open && <button className="site-chat btn sm" type="button" onClick={event => { const box = event.currentTarget.getBoundingClientRect(); origin.current = { x: box.left + box.width / 2, y: box.top + box.height / 2 }; trackEvent('chat_open', { label: 'Bit launcher' }); setOpen(true); }}>Chat with Bit</button>}
   </>;
 }
 
 function FootLinks({ social, legal, email = false }) {
   return <>
-    <nav className={social} aria-label="BiteSites on social media">{socialProfiles.map(({ key, label, url }) => <a className="tl" key={key} href={url} target="_blank" rel="me noopener">{label}</a>)}</nav>
+    <nav className={social} aria-label="BiteSites on social media">{socialProfiles.map(({ key, label, url }) => <a className="soc" key={key} href={url} target="_blank" rel="me noopener"><svg className="soc-i" viewBox="0 0 24 24" aria-hidden="true"><path d={socialIcons[key]} /></svg>{label}</a>)}</nav>
     <div className={legal}>
       <span><span className="foot-line">© 2026 BiteSites · <Link to="/new-york-new-jersey">Based in New Jersey</Link>, serving businesses nationwide</span><a href="tel:+12018093049">(201) 809-3049</a>{email && <a href="mailto:jensy@bitesites.org">jensy@bitesites.org</a>}</span>
       <span><a href="/#work">Work</a><a href="/#team">Team</a><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></span>

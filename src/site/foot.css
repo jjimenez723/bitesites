@@ -20,9 +20,15 @@ mask-image:radial-gradient(circle var(--r) at calc(100% - 58px*var(--k)) calc(va
 .foot-body .tl,.site .foot-body .tl{background-image:linear-gradient(#131313,#131313)}
 .foot-body .tl:hover,.site .foot-body .tl:hover{color:#FFD21F}
 .foot-body .foot-note{margin-top:12px;font-size:14px}
-.foot-body .foot-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;margin-top:clamp(14px,2.4vh,26px);font-size:15px}
+.foot-body .foot-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;margin-top:clamp(14px,2.4vh,26px);font-size:15px}
 .foot-body .foot-legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin-top:clamp(12px,2vh,22px);padding-top:14px;border-top:2px solid #131313;font-size:14px;text-align:left}
 .foot-legal>span{display:flex;flex-wrap:wrap;gap:4px 16px}
 /* keep the links clear of the chat button on the inner pages */
 .site .foot-legal{padding-right:136px}
 @media (max-width:700px){.foot-panel{--k:1.9}.site .foot-panel{padding-bottom:70px}.site .foot-legal{padding-right:0}.foot-body .foot-legal{justify-content:center;text-align:center}.foot-legal>span{justify-content:center}}
+/* social links, with each network's mark: here and beside the team on the home page */
+.soc{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 14px 0 6px;border-radius:999px;font-weight:600;text-decoration:none;transition:background .25s}
+.soc-i{flex:none;width:20px;height:20px;fill:currentColor;transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.soc:hover{background:#FFD21F;color:#131313}
+.foot-body .soc:hover{background:#131313;color:#FFD21F}
+.soc:hover .soc-i{transform:scale(1.18) rotate(-8deg)}
