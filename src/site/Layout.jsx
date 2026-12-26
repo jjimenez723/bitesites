@@ -4,6 +4,7 @@ import { startAnalytics, trackEvent } from '../lib/analytics';
 import { BitChat } from '../components/BitChat';
 import { socialProfiles } from '../content/social';
 import Logo from './Logo';
+import { startBites } from './bites';
 import './site.css';
 import '../bit.css';
 import '../agent-duo.css';
@@ -24,14 +25,16 @@ function Chat() {
 
 export default function Layout({ children, close = true, chat = true }) {
   const { pathname } = useLocation();
+  const main = useRef(null);
   useEffect(() => startAnalytics(), []);
+  useEffect(() => startBites(main.current), []);
   return <div className="site">
     <header className="site-nav">
       <nav aria-label="Main">{links.map(([label, to]) => <Link key={to} to={to} aria-current={pathname === to ? 'page' : undefined}>{label}</Link>)}</nav>
       <a className="site-brand" href="/" aria-label="BiteSites home"><Logo /></a>
       <Link className="btn sm site-cta" to="/audit"><span>{AUDIT_LABEL}</span></Link>
     </header>
-    <main className="site-main">{children}</main>
+    <main className="site-main" ref={main}>{children}</main>
     <footer className="site-close">
       <div className="wrap">
         {close && <>
