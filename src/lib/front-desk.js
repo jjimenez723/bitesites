@@ -37,7 +37,7 @@ const variables = desk => ({
 const noteFrom = args => {
   const field = (value, size) => String(value || '').replace(/\s+/g, ' ').trim().slice(0, size);
   const who = field(args.who, 40);
-  return { kind: field(args.kind, 30) || 'New message', what: [who, field(args.what, 70)].filter(Boolean).join(', '), when: field(args.when, 50) || 'Wants a call back', who, language: field(args.language, 2).toLowerCase() || 'en' };
+  return { kind: field(args.kind, 30) || 'New message', what: [who, field(args.what, 70)].filter(Boolean).join(', '), when: field(args.when, 50) || (/question|message/i.test(args.kind) ? 'Needs a reply' : 'Time to be confirmed'), who, language: field(args.language, 2).toLowerCase() || 'en' };
 };
 
 /** A phone ringing somewhere else: the North American ringback tone, quietly. */
@@ -70,6 +70,7 @@ export function callFrontDesk(desk, on) {
   let mode = 'listening';
   let leaving = false;
   let saidBye = false;
+  let lastToSpeak = '';
   const timers = [];
   const coach = deliveryCoach();
   readyTyping();
@@ -83,7 +84,7 @@ export function callFrontDesk(desk, on) {
     stopTyping();
     conversation?.endSession().catch(() => {});
     on.state('ended');
-    on.ended({ spoke, note });
+    on.ended({ spoke: spoke || Boolean(note), note });
   };
   const tell = text => { if (!over) conversation?.sendContextualUpdate(text); };
 
@@ -93,13 +94,14 @@ export function callFrontDesk(desk, on) {
       note = noteFrom(args || {});
       on.note(note);
       timers.push(setTimeout(done, 700));
-      return JSON.stringify({ ok: true, note: 'Written down, and they can see it. Confirm it in one short sentence.' });
+      return JSON.stringify({ ok: true, note: 'Written down. Stay in role and confirm it to them in one short sentence.' });
     },
     finish_call: () => {
       leaving = true;
       saidBye = mode === 'speaking';
-      timers.push(setTimeout(() => { if (mode !== 'speaking') end(); else timers.push(setTimeout(end, 9000)); }, 5000));
-      return JSON.stringify({ ok: true, note: 'If they have not heard a goodbye yet, say one short one now. Then stop.' });
+      timers.push(setTimeout(() => { if (mode !== 'speaking') end(); else timers.push(setTimeout(end, 9000)); }, lastToSpeak === 'user' ? 5000 : 2500));
+      // One goodbye. If she has already answered them, that was it.
+      return JSON.stringify({ ok: true, note: lastToSpeak === 'user' ? 'They have not heard a goodbye yet. Say one short one now, then stop.' : 'You have said goodbye. Say nothing more.' });
     }
   };
 
@@ -118,6 +120,7 @@ export function callFrontDesk(desk, on) {
         onMessage: ({ role, message }) => {
           const text = role === 'user' ? String(message || '').trim() : spokenText(message);
           if (!text) return;
+          lastToSpeak = role;
           if (role === 'user') spoke = true;
           else if (!leaving) { const advice = coach(String(message || '')); if (advice) tell(advice); }
           on.line({ role: role === 'user' ? 'visitor' : 'byte', text });
@@ -153,6 +156,7 @@ export function callFrontDesk(desk, on) {
     say(text) {
       if (over || !conversation) return false;
       spoke = true;
+      lastToSpeak = 'user';
       conversation.sendUserMessage(text);
       on.line({ role: 'visitor', text });
       return true;
@@ -172,7 +176,7 @@ export function chatFrontDesk(desk, { onReply, onNote, onFailed }) {
       ...entry,
       textOnly: true,
       dynamicVariables: variables(desk),
-      clientTools: { take_down: args => { onNote(noteFrom(args || {})); return JSON.stringify({ ok: true, note: 'Written down. Confirm it in one short sentence.' }); } },
+      clientTools: { take_down: args => { onNote(noteFrom(args || {})); return JSON.stringify({ ok: true, note: 'Written down. Stay in role and confirm it to them in one short sentence.' }); } },
       onMessage: ({ role, message }) => {
         const text = spokenText(message);
         if (closed || role === 'user' || !text || text === last) return;

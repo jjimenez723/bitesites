@@ -59,5 +59,14 @@ export const WEB_AGENT_IDS = Object.freeze({
     "fill_booking_form": "tool_3101maspextfe6pr5e3xpyhn5qzt",
     "hide_page": "tool_5601maspexxgfxrsyjgwkr3pdnbh"
   },
-  "bytePreview": "agent_9201maspey14ektbbs38thdq770j"
+  "bytePreview": "agent_9201maspey14ektbbs38thdq770j",
+  "deskPreviewTools": {
+    "take_down": "tool_5201masvedryeqxt0nff6g7ysj3p",
+    "finish_call": "tool_9401masvedwgf3rs8argz7tm0cg7"
+  },
+  "deskPreview": "agent_5301masvee06f6xbk0751kf7e5v5",
+  "deskChatPreviewTools": {
+    "take_down": "tool_0701masvef74fy9axxmv6s6nwv15"
+  },
+  "deskChatPreview": "agent_9901masvefa1e19v1vkvvypxa5t2"
 });

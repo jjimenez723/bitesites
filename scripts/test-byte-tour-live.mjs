@@ -143,7 +143,7 @@ await page.screenshot({ path: `${out}/00-hello.png` });
 for (const [index, text] of plan.say.entries()) {
   if (!await page.locator('.voice-agent-shell:is(.is-listening,.is-speaking,.is-thinking)').count()) break;
   const from = (await log()).length;
-  await page.evaluate(message => { window.byteLog.push({ at: performance.now(), visitor: message }); window.byteSocket.send(JSON.stringify({ type: 'user_message', text: message })); }, text);
+  await page.evaluate(message => { window.byteLog.push({ at: performance.now(), visitor: message }); window.byteSocket.dispatchEvent(new MessageEvent('message', { data: JSON.stringify({ type: 'user_transcript', user_transcription_event: { user_transcript: message, event_id: 900 + window.byteLog.length } }) })); window.byteSocket.send(JSON.stringify({ type: 'user_message', text: message })); }, text);
   await settled(from);
   // Out of the role: the next line is for Byte herself.
   if (plan.desk !== undefined && !await page.locator('.after-desk').count() && await page.evaluate(() => window.byteLog.some(event => event.tool === 'finish_call'))) {
