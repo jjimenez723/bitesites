@@ -18,6 +18,7 @@ import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { JWT } from 'google-auth-library';
 
 import { clean } from './prospect-normalization.js';
+import { parseSpokenDates } from './spoken-dates.js';
 import { ACCOUNTS, LEGACY_ACCOUNT_ID, readAccountId, requireAccountId } from './accounts.js';
 
 const DAY_MS = 86400000;
@@ -479,8 +480,14 @@ export function resolveRequestedWindow(text, { nowMs = Date.now(), settings } = 
   const weekdays = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
   const namedDay = weekdays.findIndex(day => phrase.includes(day));
 
-  if (phrase.includes('tomorrow')) {
-    const today = zonedParts(nowMs, config.timezone);
+  const today = zonedParts(nowMs, config.timezone);
+  const spoken = parseSpokenDates(phrase, today);
+
+  if (spoken) {
+    const midnight = date => zonedWallClockToUtc({ ...date, hour: 0, minute: 0 }, config.timezone);
+    fromMs = midnight(spoken.from);
+    toMs = spoken.to ? midnight(spoken.to) : Math.max(horizonEnd, fromMs);
+  } else if (phrase.includes('tomorrow')) {
     const target = nextCivilDate(today);
     fromMs = zonedWallClockToUtc({ ...target, hour: 0, minute: 0 }, config.timezone);
     toMs = fromMs + DAY_MS;
@@ -493,7 +500,10 @@ export function resolveRequestedWindow(text, { nowMs = Date.now(), settings } = 
     fromMs = zonedWallClockToUtc({ ...cursor, hour: 0, minute: 0 }, config.timezone);
     toMs = fromMs + DAY_MS;
   } else if (phrase.includes('next week')) {
-    fromMs = nowMs + 7 * DAY_MS;
+    // The coming Monday, whatever today is. Seven days on from a Saturday is the week after next.
+    let monday = nextCivilDate(today);
+    while (civilWeekday(monday) !== 1) monday = nextCivilDate(monday);
+    fromMs = zonedWallClockToUtc({ ...monday, hour: 0, minute: 0 }, config.timezone);
     toMs = Math.min(fromMs + 7 * DAY_MS, horizonEnd);
   } else if (phrase.includes('this week')) {
     toMs = Math.min(nowMs + 7 * DAY_MS, horizonEnd);
@@ -501,7 +511,10 @@ export function resolveRequestedWindow(text, { nowMs = Date.now(), settings } = 
 
   // A part-of-day qualifier narrows within whatever day range we landed on.
   const dayStartParts = zonedParts(fromMs, config.timezone);
+  let hours = null;
   const clampToHours = (openHour, closeHour) => {
+    // Over several days it means every morning, not only the first one.
+    if (toMs - fromMs > 25 * 60 * MINUTE_MS) { hours = [openHour, closeHour]; return; }
     const open = zonedWallClockToUtc({ ...dayStartParts, hour: openHour, minute: 0 }, config.timezone);
     const close = zonedWallClockToUtc({ ...dayStartParts, hour: closeHour, minute: 0 }, config.timezone);
     fromMs = Math.max(fromMs, open);
@@ -510,7 +523,7 @@ export function resolveRequestedWindow(text, { nowMs = Date.now(), settings } = 
 
   // A specific spoken time beats a part-of-day word: the day range stays whole
   // so the closest alternatives can come from either side of the request.
-  const clockTime = parseSpokenClockTime(phrase);
+  const clockTime = parseSpokenClockTime(spoken ? spoken.rest : phrase);
   let targetMs = 0;
   if (clockTime) {
     targetMs = zonedWallClockToUtc({ ...dayStartParts, ...clockTime }, config.timezone);
@@ -521,7 +534,8 @@ export function resolveRequestedWindow(text, { nowMs = Date.now(), settings } = 
   return {
     fromMs: Math.max(fromMs, nowMs),
     toMs: Math.max(toMs, fromMs + MINUTE_MS),
-    ...(targetMs ? { targetMs } : {})
+    ...(targetMs ? { targetMs } : {}),
+    ...(hours ? { hours } : {})
   };
 }
 
@@ -713,7 +727,12 @@ export async function findAvailability(db, {
     ? { fromMs, toMs }
     : resolveRequestedWindow(requestedWindow, { nowMs, settings });
 
-  const searchEnd = Math.min(resolved.toMs, nowMs + settings.horizonDays * DAY_MS);
+  const horizonEndMs = nowMs + settings.horizonDays * DAY_MS;
+  // They named a date we are not booking yet. That is not "nothing is free".
+  if (resolved.fromMs >= horizonEndMs) {
+    return { settings, window: { fromMs: resolved.fromMs, toMs: resolved.toMs }, slots: [], horizonEndMs, beyondHorizon: true };
+  }
+  const searchEnd = Math.min(resolved.toMs, horizonEndMs);
   const appointments = await loadBlockingAppointments(db, {
     windowStartMs: resolved.fromMs, windowEndMs: searchEnd, nowMs, accountId: account, hostId: settings.hostId
   });
@@ -740,8 +759,12 @@ export async function findAvailability(db, {
   const maxResults = int(limit, 1, ceiling, 3);
   let slots = computeAvailableSlots({
     settings, busy, fromMs: resolved.fromMs, toMs: searchEnd, nowMs,
-    limit: targetMs ? ceiling : maxResults
+    limit: targetMs || resolved.hours ? ceiling : maxResults
   });
+  if (resolved.hours) {
+    const [open, close] = resolved.hours;
+    slots = slots.filter(slot => { const { hour } = zonedParts(slot.startMs, settings.timezone); return hour >= open && hour < close; }).slice(0, targetMs ? ceiling : maxResults);
+  }
   let requestedTime = null;
   if (targetMs) {
     slots = [...slots]
@@ -759,8 +782,16 @@ export async function findAvailability(db, {
     settings,
     window: { fromMs: resolved.fromMs, toMs: searchEnd },
     slots,
+    horizonEndMs,
     ...(requestedTime ? { requestedTime } : {})
   };
+}
+
+/** What an agent is told when a search comes back empty. */
+export function nothingOpenNote({ beyondHorizon, horizonEndMs, settings }) {
+  if (!beyondHorizon) return 'Nothing is open in that window. Ask what else would work rather than offering a time you do not have.';
+  const last = new Intl.DateTimeFormat('en-US', { timeZone: settings.timezone, weekday: 'long', month: 'long', day: 'numeric' }).format(new Date(horizonEndMs));
+  return `That date is past what the calendar has open. It is open through ${last}, so say that plainly. Do not say it is full. Offer an earlier time (call again with no window), or take their contact details so the team can set the later date with them.`;
 }
 
 /**

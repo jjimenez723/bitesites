@@ -6,7 +6,7 @@
 // is not on this list. Adding a page here is a code change, reviewed like one.
 
 export const SITE_PAGES = Object.freeze({
-  home: { path: '/', about: 'what BiteSites does, the six stages where customers get lost, client work with short films, the team, who it is built for' },
+  home: { path: '/', about: 'what BiteSites does, the six stages where customers get lost, client work with short films, the team (Jensy Jimenez, CEO and founder; Jonathan Arroyo, co-founder and AI architect), who it is built for' },
   services: { path: '/services', about: 'all services side by side' },
   lead_recovery: { path: '/services/lead-recovery', about: 'missed calls, slow replies and old estimates' },
   websites_seo: { path: '/services/websites-local-seo', about: 'custom websites and local search' },
@@ -25,28 +25,46 @@ export const SITE_PAGES = Object.freeze({
 });
 export const SITE_PAGE_KEYS = Object.freeze(Object.keys(SITE_PAGES));
 
-/** Client work on the home page. `find` is the card's heading there. */
+/** Client work on the home page. `find` is the card's heading there, `kind` what the client is. */
 export const SITE_WORK = Object.freeze({
-  clifton_ave_animal_hospital: { find: 'Clifton Ave Animal Hospital' },
-  tasteful_sweets: { find: 'Tasteful Sweets' },
-  the_grooming_cove: { find: 'The Grooming Cove' },
-  stone_bellisimo: { find: 'Stone Bellisimo' },
-  oasis_pure_water: { find: 'Oasis Pure Water' },
-  the_chapped_cheese: { find: 'The Chapped Cheese' },
-  field_day: { find: 'Field Day' },
-  dgny_contractors: { find: 'DGNY' },
-  dusaccom: { find: 'DUSACCOM' }
+  clifton_ave_animal_hospital: { find: 'Clifton Ave Animal Hospital', kind: 'veterinary hospital' },
+  tasteful_sweets: { find: 'Tasteful Sweets', kind: 'home bakery, cinnamon rolls' },
+  the_grooming_cove: { find: 'The Grooming Cove', kind: 'three barbershops' },
+  stone_bellisimo: { find: 'Stone Bellisimo', kind: 'stone countertop shop' },
+  oasis_pure_water: { find: 'Oasis Pure Water', kind: 'purified water store' },
+  the_chapped_cheese: { find: 'The Chapped Cheese', kind: 'halal sandwich shop, launching soon' },
+  field_day: { find: 'Field Day', kind: 'build-a-bowl restaurant' },
+  dgny_contractors: { find: 'DGNY', kind: 'renovation contractor in New York City' },
+  dusaccom: { find: 'DUSACCOM', kind: 'chamber of commerce' }
 });
 export const SITE_WORK_KEYS = Object.freeze(Object.keys(SITE_WORK));
 
-/** Short routes through the site, by what is bothering the visitor. */
+/**
+ * What people call a part of a page, when the page itself words it differently.
+ * [what they say, the heading there]. Checked before the page is searched.
+ */
+export const SITE_SECTIONS = Object.freeze({
+  home: [
+    [/\b(client|clients|portfolio|examples?|films?|past work|your work|our work|built)\b/i, 'Sites that give visitors a concrete next step'],
+    [/\b(stages?|six places|road|journey)\b/i, 'Six places a customer gets bitten'],
+    [/\b(team|founders?|people|who runs)\b/i, 'The people who build it'],
+    [/\b(industr\w*|who it is (built )?for|kinds? of business\w*)\b/i, 'Built for high-value leads']
+  ],
+  case_study: [[/\b(numbers?|results?|before|after|changed)\b/i, 'What changed in 17 days']]
+});
+
+/**
+ * Short routes through the site, by what is bothering the visitor. Each stop
+ * lands on a heading that is really on that page:
+ * scripts/test-byte-navigation-browser.mjs opens every one of them.
+ */
 export const SITE_TOURS = Object.freeze({
-  missed_calls: [['ai_receptionists', 'what it answers'], ['lead_recovery', 'missed calls'], ['agents', 'how it works for a business like theirs']],
-  not_enough_customers: [['websites_seo', 'getting found'], ['ai_search', 'being named by AI'], ['case_study', 'the before and after numbers']],
-  old_or_no_website: [['websites_seo', 'what is included'], ['home', 'client work'], ['case_study', 'what changed for one shop']],
-  slow_follow_up: [['follow_up', 'how reminders run'], ['lead_recovery', 'old estimates'], ['tracking', 'seeing what closes']],
-  wasted_ad_spend: [['tracking', 'which spend works'], ['lead_recovery', 'catching what the ads bring in']],
-  curious_about_ai: [['ai_consulting', 'where to start'], ['ai_receptionists', 'the most common first step']],
-  just_looking: [['home', 'the six stages'], ['home', 'client work'], ['services', 'everything side by side']]
+  missed_calls: [['ai_receptionists', 'Your team cannot always answer'], ['lead_recovery', 'when the phone rings'], ['agents', 'What can a voice AI receptionist do?']],
+  not_enough_customers: [['websites_seo', 'What this looks like in practice'], ['ai_search', 'being named by AI'], ['case_study', 'What changed in 17 days']],
+  old_or_no_website: [['websites_seo', 'What we scope together'], ['home', 'client work'], ['case_study', 'How we bit back']],
+  slow_follow_up: [['follow_up', 'What this looks like in practice'], ['lead_recovery', 'open estimates'], ['tracking', 'What this looks like in practice']],
+  wasted_ad_spend: [['tracking', 'Traffic alone does not tell you whether a website is helping'], ['lead_recovery', 'What this looks like in practice']],
+  curious_about_ai: [['ai_consulting', 'What this looks like in practice'], ['ai_receptionists', 'What this looks like in practice']],
+  just_looking: [['home', 'the six stages'], ['home', 'client work'], ['services', 'Six places a customer gets bitten']]
 });
 export const SITE_TOUR_KEYS = Object.freeze(Object.keys(SITE_TOURS));

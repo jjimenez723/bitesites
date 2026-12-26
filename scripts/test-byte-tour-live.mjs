@@ -37,6 +37,12 @@ const SCENARIOS = {
   barber: { desk: 0, start: '/agents', say: ['Hey, any chance I can get a fade tomorrow or Tuesday?', 'Earlier one works.', 'It’s Marcus.', 'Nope, that’s it, thanks!', 'That was pretty cool. How much is it?'] },
   law: { desk: 4, start: '/agents', say: ['Somebody rear-ended me Friday. Do I have a case?', 'Okay, yeah, let’s do the consultation. I’m Luis Ortega.', 'Will it cost me anything?', 'No, thank you.'] },
   bakery: { desk: 5, name: 'Rosa’s Bakery', trade: 'bakery', start: '/agents', say: ['Hola, ¿hacen pasteles de cumpleaños?', '¿Cuánto cuesta uno para veinte personas?', 'Para el sábado. Me llamo Elena.', 'No, eso es todo, gracias.', 'Me gustó. ¿Me puedes mostrar algo parecido?'] },
+  wander: { start: '/', say: [
+    'Can you show me some sites you guys have built?',
+    'Nice. Who is actually behind the company?',
+    'And would I own the website, or do you?',
+    'What did you do for that countertop place? I want to see real numbers.',
+    'Go back to the client sites for a second.'] },
   chat: { start: '/', say: [
     'I have a bakery and I am kind of drowning in messages.',
     'Mostly Instagram, some calls.',

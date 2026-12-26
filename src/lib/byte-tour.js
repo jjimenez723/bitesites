@@ -7,7 +7,7 @@
 // this file finds them in the page itself and hands back the real text, so a
 // tour costs no more than the talking does.
 
-import { SITE_PAGES, SITE_TOURS, SITE_WORK } from '../../functions/byte-site-map.js';
+import { SITE_PAGES, SITE_SECTIONS, SITE_TOURS, SITE_WORK } from '../../functions/byte-site-map.js';
 
 const LOAD_MS = 9000;
 const FRAME_STYLE = `
@@ -135,7 +135,8 @@ export function findOnPage(page, query) {
     if (!text) continue;
     const have = new Set(words(text).map(stem));
     const hits = wanted.filter(word => have.has(word)).length / wanted.length;
-    if (hits < 0.5) continue;
+    // Half a match is a coincidence: "client work" is not "do you work nationwide".
+    if (hits <= 0.5) continue;
     const heading = /^(H[1-4]|SUMMARY|DT|LEGEND)$/.test(element.tagName);
     const score = hits * 10 + (heading ? 2.5 : 0) - Math.min(3, text.length / 160);
     if (!best || score > best.score) best = { element, score };
@@ -197,7 +198,8 @@ export const PAGE_TOOLS = {
     if (!entry) return { ok: false, error: 'unknown_page', note: 'That page is not on the list. Pick one that is.' };
     if (!await open(entry.path)) return { ok: false, error: 'page_did_not_open', note: 'The page did not open. Carry on by voice.' };
     const view = doc();
-    const found = section ? findOnPage(view, section) : null;
+    const known = section && SITE_SECTIONS[page]?.find(([said]) => said.test(section))?.[1];
+    const found = (known && findOnPage(view, known)) || (section ? findOnPage(view, section) : null);
     if (found) await point(found); else win().scrollTo(0, 0);
     const heading = view.querySelector('h1');
     return {
@@ -205,6 +207,7 @@ export const PAGE_TOOLS = {
       ...(section ? { section_found: Boolean(found) } : {}),
       on_screen: found ? passage(found) : clip([heading, heading.parentElement?.querySelector('.lead,.sub,p')].map(part => part?.textContent).join('. '), 500),
       headings: outline(view),
+      ...(section && !found ? { note: 'Those words are not on this page, so you are at the top of it. To land on a part, call point_at with one of these headings.' } : {}),
       ...(page === 'pricing' ? { note: 'The numbers show after a free sign-in, which the visitor does themselves.' } : {})
     };
   },
