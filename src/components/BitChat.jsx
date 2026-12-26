@@ -22,10 +22,8 @@
 // `initialAnswer` — so the page's open/close wiring did not have to move.
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 
 import { BitMascot } from './BitMascot';
-import { bitChips } from './BitChatPreview';
 import ConversationRating from './ConversationRating';
 import { finishChat, logChatMessage, startChat } from '../lib/conversations';
 import { sessionId as analyticsSessionId, trackEvent } from '../lib/analytics';
@@ -37,6 +35,9 @@ const MAX_MESSAGE_CHARS = 2000;
 
 // Kept from the scripted era on purpose: they were always the best part, and
 // now they play over genuine latency instead of a setTimeout.
+const FIRST_CHIPS = ['What does it cost?', 'Would you work for my business?', 'Book me a call'];
+const pause = ms => new Promise(resolve => { window.setTimeout(resolve, ms); });
+
 const thinkingLines = [
   'Discombobulating the possibilities…',
   'Perplexing responsibly…',
@@ -68,10 +69,10 @@ const BOOKING_CARD = {
 /** Server chips arrive as { label, send }; the seeded ones are plain strings. */
 const asChip = chip => (typeof chip === 'string' ? { label: chip, send: chip } : chip);
 
-export function BitChat({ onClose, origin, initialAnswer }) {
-  const navigate = useNavigate();
+/** `scene` is the business picked in the demo; `onNavigate` takes a site path (a router push, or a page load). */
+export function BitChat({ onClose, onNavigate, origin, initialAnswer, scene = null }) {
   const [entries, setEntries] = useState([]);
-  const [chips, setChips] = useState(() => bitChips.map(asChip));
+  const [chips, setChips] = useState(() => (scene ? [scene.ask, FIRST_CHIPS[0], FIRST_CHIPS[2]] : FIRST_CHIPS).map(asChip));
   const [draft, setDraft] = useState('');
   const [isThinking, setIsThinking] = useState(false);
   const [thinkingLine, setThinkingLine] = useState(0);
@@ -259,7 +260,9 @@ export function BitChat({ onClose, origin, initialAnswer }) {
       return;
     }
 
-    for (const text of (reply.messages || [])) {
+    for (const [index, text] of (reply.messages || []).entries()) {
+      // Several messages land one after another, the way a person sends them.
+      if (index) { await pause(Math.min(1100, 380 + text.length * 7)); if (closedRef.current) return; }
       push({ role: 'bit', text });
       record('bit', text);
     }
@@ -293,7 +296,7 @@ export function BitChat({ onClose, origin, initialAnswer }) {
   const followLink = href => {
     const [path, hash] = String(href).split('#');
     onClose();
-    navigate(path || '/');
+    onNavigate(path || '/');
     if (hash) window.setTimeout(() => document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' }), 140);
   };
 
@@ -311,7 +314,7 @@ export function BitChat({ onClose, origin, initialAnswer }) {
 
   return <aside
     ref={windowRef}
-    className="bit-window"
+    className={`bit-window${entries.some(entry => entry.role === 'visitor') ? ' is-talking' : ''}`}
     onAnimationEnd={finishReveal}
     style={{ '--bit-x': `${origin?.x ?? window.innerWidth - 58}px`, '--bit-y': `${origin?.y ?? window.innerHeight - 52}px` }}
     aria-labelledby="receptionist-title"
@@ -321,16 +324,14 @@ export function BitChat({ onClose, origin, initialAnswer }) {
     <div className="bit-noise" aria-hidden="true" />
     <header className="bit-topbar">
       <a className="bit-wordmark" href="#top" onClick={onClose} aria-label="BiteSites — back to site"><img src={logoWordmark} alt="BiteSites" width="500" height="500" /></a>
-      <div className="bit-agent"><span className="chat-presence" /> Bit is here</div>
       <button type="button" className="bit-close" onClick={onClose} aria-label="Close Bit">Close <span>×</span></button>
     </header>
 
     <div className="bit-stage" ref={bodyRef}>
       <div className="bit-intro">
         <div className="chat-avatar bit-avatar" aria-hidden="true"><BitMascot /></div>
-        <p className="bit-kicker">Your BiteSites guide</p>
-        <h2 id="receptionist-title">How can I help today?</h2>
-        <p>Ask Bit anything — what we build, what it costs, or whether an agent like him would actually help your business.</p>
+        <h2 id="receptionist-title">Ask me <em>something hard.</em></h2>
+        <p>I’m the chat agent BiteSites built for itself. Yours would know your business the way I know this one.</p>
       </div>
 
       <div className="bit-conversation">

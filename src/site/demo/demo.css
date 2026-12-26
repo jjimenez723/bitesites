@@ -1,0 +1,115 @@
+/* The Byte and Bit demo (demo.js). Inlined in the home page and imported by /agents. */
+.ab{--abi:#131313;--abp:#F6F3EC;--aby:#FFD21F;--abs:'Newsreader',Georgia,serif;--abe:cubic-bezier(.22,1,.36,1)}
+.ab *{box-sizing:border-box}
+.ab :is(p,header,article){margin:0}
+.ab button,.ab input{font:inherit;color:inherit}
+.ab-picks{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.ab-picks button{min-height:46px;padding:0 20px;border:2px solid var(--abi);border-radius:999px;background:transparent;color:var(--abi);font-weight:600;font-size:16px;cursor:pointer;transition:background .25s,color .25s,transform .3s var(--abe)}
+.ab-picks button:hover{transform:translateY(-2px) rotate(-1.5deg)}
+.ab-picks button[aria-pressed=true]{background:var(--abi);color:var(--abp)}
+.ab-grid{display:grid;grid-template-columns:1.12fr 1fr;gap:20px;align-items:stretch}
+.ab-card{position:relative;display:flex;flex-direction:column;min-width:0;padding:clamp(22px,2.4vw,34px);border-radius:30px}
+.ab-call{background:var(--abi);color:var(--abp)}
+.ab-chat{background:var(--abp);color:var(--abi)}
+.ab-card>header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.ab-card>header strong{font:italic 400 clamp(34px,3.4vw,46px)/1 var(--abs)}
+.ab-card>header span{font-size:16px;opacity:.74}
+.ab-stage{flex:1;display:flex;flex-direction:column;min-height:336px;padding:20px 0 14px}
+.ab-fine{margin-top:14px!important;font-size:13px;opacity:.66}
+
+/* Byte */
+.ab-call .ab-stage{align-items:center;justify-content:space-evenly;text-align:center}
+.ab-face{--open:0;position:relative;width:clamp(168px,14.5vw,204px);aspect-ratio:1;margin:10px 0;display:grid;place-items:center}
+.ab-face>i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--aby);opacity:0}
+.ab-face .byte-avatar{position:relative;width:88%;height:88%}
+.ab-call[data-state=ringing] .ab-face>i{animation:abRing 2.2s cubic-bezier(.2,.6,.4,1) infinite}
+.ab-call[data-state=ringing] .ab-face>i:nth-child(2){animation-delay:.28s}
+.ab-call[data-state=ringing] .ab-face>i:nth-child(3){animation-delay:.56s}
+.ab-call[data-state=ringing] .byte-avatar{animation:abShake 2.2s ease-in-out infinite}
+.ab-call[data-state=talking] .ab-face>i{opacity:calc(var(--open)*.55);transform:scale(calc(1 + var(--open)*.16));transition:transform .09s,opacity .09s}
+.ab-call[data-state=talking] .ab-face>i:nth-child(2){transform:scale(calc(1 + var(--open)*.34));opacity:calc(var(--open)*.35)}
+.ab-call[data-state=talking] .ab-face>i:nth-child(3){transform:scale(calc(1 + var(--open)*.54));opacity:calc(var(--open)*.2)}
+.ab-call[data-state=done] .byte-avatar{animation:abNod .7s var(--abe)}
+/* the mouth follows the recording instead of the looped talk cycle */
+.ab-face .byte-avatar.is-speaking .byte-mouth-open{animation:none;transform:scale(calc(.8 + var(--open)*.35),calc(.16 + var(--open)*1.35))}
+.ab-bars{display:flex;align-items:center;justify-content:center;gap:4px;width:min(330px,88%);height:46px}
+.ab-bars i{flex:1;height:100%;max-width:6px;border-radius:6px;background:var(--aby);transform:scaleY(.08);transition:transform .08s linear,background .3s}
+.ab-call[data-who=caller][data-state=talking] .ab-bars i{background:var(--abp)}
+/* the caption and the notification share one place, so the card never changes height */
+.ab-under{display:grid;width:100%;height:clamp(172px,15.5vw,202px)}
+.ab-under>*{grid-area:1/1}
+.ab-under .ab-land{align-self:center;width:min(440px,100%);min-height:0;margin-inline:auto}
+.ab-call[data-state=done] .ab-say{visibility:hidden}
+.ab-say{display:flex;flex-direction:column;gap:8px;padding-top:12px}
+.ab-say small{font-size:14px;font-weight:600;color:var(--aby)}
+.ab-call[data-who=caller][data-state=talking] .ab-say small{color:rgba(246,243,236,.72)}
+.ab-say p{font:italic 400 clamp(24px,2.4vw,34px)/1.18 var(--abs);text-wrap:balance}
+.ab-say p span{opacity:.24;transition:opacity .18s}
+.ab-say p span.on{opacity:1}
+.ab-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.ab-acts button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 14px;border-radius:999px;border:2px solid var(--aby);font-weight:700;font-size:16px;line-height:1.15;cursor:pointer;transition:transform .3s var(--abe),background .25s,color .25s}
+.ab-acts button:hover{transform:translateY(-3px)}
+.ab-acts svg{flex:none;width:20px;height:20px;fill:currentColor}
+.ab-acts em{font-style:normal;font-weight:500;opacity:.66;font-variant-numeric:tabular-nums}
+.ab .ab-play{background:var(--aby);color:var(--abi)}
+.ab .ab-live{background:transparent;color:var(--abp)}
+/* once they have heard it, the live call is the thing to press */
+.ab-call[data-state=done] .ab-play{background:transparent;color:var(--abp)}
+.ab-call[data-state=done] .ab-live{background:var(--aby);color:var(--abi);animation:abNudge 2.6s .9s var(--abe) infinite}
+.ab-call :focus-visible{outline-color:var(--aby)}
+
+/* what the owner sees */
+.ab-land{min-height:118px}
+.ab-land>p{font-size:14px;font-weight:600;margin-bottom:8px!important;opacity:.74}
+.ab-note{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:14px 16px;border-radius:22px;background:var(--abp);color:var(--abi);text-align:left;animation:abLand .75s var(--abe) both}
+.ab-chat .ab-note{background:#fff;box-shadow:0 10px 30px rgba(19,19,19,.12)}
+.ab-app{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--aby);font-weight:800;font-size:17px;letter-spacing:.02em}
+.ab-note small{display:flex;justify-content:space-between;font-size:13px;color:#5B574F}
+.ab-note small i{font-style:normal}
+.ab-note strong{display:block;font-size:17px;line-height:1.25;letter-spacing:-.01em}
+.ab-note span>span{font-size:15px;color:#3c3932}
+
+/* Bit */
+.ab-bit svg{display:block;width:100%;height:100%;overflow:visible}
+.ab-bit{position:absolute;top:clamp(16px,1.6vw,24px);right:clamp(18px,2vw,28px);width:84px;height:84px;padding:4px;border-radius:50%;background:#000}
+.ab-log{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:10px}
+.ab-msg{max-width:86%;padding:12px 17px;font-size:17px;line-height:1.4;animation:abPop .42s var(--abe) both}
+.ab-msg.visitor{align-self:flex-end;border-radius:20px 20px 5px 20px;background:var(--abi);color:var(--abp);transform-origin:100% 100%}
+.ab-msg.bit{align-self:flex-start;border-radius:20px 20px 20px 5px;background:#E4DFD2;transform-origin:0 100%}
+.ab-msg.typing{display:flex;gap:5px;padding:17px 18px}
+.ab-msg.typing i{width:8px;height:8px;border-radius:50%;background:#77726a;animation:abDot 1s infinite}
+.ab-msg.typing i:nth-child(2){animation-delay:.14s}.ab-msg.typing i:nth-child(3){animation-delay:.28s}
+.ab-chips{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;animation:abPop .42s var(--abe) both}
+.ab-chips button{min-height:46px;padding:0 20px;border:2px solid var(--abi);border-radius:999px;background:var(--aby);font-weight:700;cursor:pointer;animation:abInvite 1.5s .5s ease-in-out infinite;transition:transform .2s}
+.ab-chips button:nth-child(2){animation-delay:.68s}
+.ab-chips button:is(:hover,.press){transform:scale(.94);animation:none}
+.ab-ask{display:flex;gap:8px;margin-top:16px;padding:5px;border:2px solid var(--abi);border-radius:999px;background:#fff;transition:box-shadow .3s}
+.ab-ask:focus-within{box-shadow:0 0 0 4px rgba(255,210,31,.75)}
+.ab .ab-ask input{flex:1;min-width:0;height:44px;padding:0 6px 0 16px;border:0;background:none;outline:0;font-size:17px}
+.ab-ask input::placeholder{color:#6b665c}
+.ab .ab-ask button{flex:none;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:var(--aby);cursor:pointer;transition:transform .3s var(--abe)}
+.ab-ask button:hover{transform:translateY(-2px) rotate(-6deg)}
+.ab-ask svg{width:20px;height:20px}
+.ab-next{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 32px;margin-top:30px}
+.ab-next p{margin:0;max-width:38ch;font-size:clamp(20px,1.9vw,25px);font-weight:600;line-height:1.25;letter-spacing:-.015em}
+.ab-next div{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}
+.ab-next .btn{background:var(--abi,#131313);color:#F6F3EC}
+
+@keyframes abRing{0%{opacity:.8;transform:scale(.92)}70%,100%{opacity:0;transform:scale(1.55)}}
+@keyframes abShake{0%,42%,100%{transform:rotate(0)}5%,15%,25%,35%{transform:rotate(-6deg)}10%,20%,30%{transform:rotate(6deg)}}
+@keyframes abNod{0%,100%{transform:none}35%{transform:translateY(10px) scale(1.04,.96)}65%{transform:translateY(-5px)}}
+@keyframes abNudge{0%,18%,100%{transform:none}6%{transform:scale(1.05) rotate(-1.2deg)}12%{transform:scale(1.02) rotate(1deg)}}
+@keyframes abLand{0%{opacity:0;transform:translateY(-34px) scale(.92)}55%{opacity:1;transform:translateY(5px) scale(1.01)}100%{transform:none}}
+@keyframes abPop{from{opacity:0;transform:translateY(12px) scale(.86)}}
+@keyframes abDot{0%,70%,100%{opacity:.35;transform:none}35%{opacity:1;transform:translateY(-4px)}}
+@keyframes abInvite{0%,100%{transform:none}50%{transform:translateY(-4px)}}
+.ab.asleep :is(i,button,.byte-avatar,.byte-avatar *){animation-play-state:paused!important}
+@media (max-width:940px){.ab-grid{grid-template-columns:minmax(0,1fr)}.ab-chat .ab-stage{min-height:330px}}
+@media (max-width:560px){
+ .ab-picks{flex-wrap:nowrap;overflow-x:auto;margin-inline:-24px;padding:4px 24px;scrollbar-width:none}
+ .ab-picks::-webkit-scrollbar{display:none}.ab-picks button{flex:none}
+ .ab-card{border-radius:26px}.ab-stage{min-height:0}.ab-under{height:206px}
+ .ab-acts{grid-template-columns:1fr}.ab-bit{width:64px;height:64px;right:16px;top:14px}
+ .ab-chat>header{padding-right:56px}.ab-next .btn{width:100%;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){.ab *{animation:none!important;transition:none!important}}

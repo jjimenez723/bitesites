@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  endVoiceCall, isLiveState, loadVoiceAgent, observeVoiceState,
-  observeVoiceTranscript, startVoiceCall, voiceRatingRequested
+  endVoiceCall, isLiveState, observeVoiceState,
+  observeVoiceTranscript, sayToByte, startVoiceCall, voiceRatingRequested
 } from '../lib/byte-voice';
 import { finishCall, logCallState, logCallTranscript, startCall } from '../lib/conversations';
 import { trackEvent } from '../lib/analytics';
+import { BYTE_FACE } from '../lib/byte-face';
 import ConversationRating from './ConversationRating';
 
 function MicIcon({ muted = false }) {
@@ -21,10 +22,6 @@ function ExpandIcon({ collapse = false }) {
       ? <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
       : <path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" />}
   </svg>;
-}
-
-function SettingsIcon() {
-  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.25A3.25 3.25 0 1 0 12 8.75a3.25 3.25 0 0 0 0 6.5Z" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-2.91 2.91-.06-.06A1.65 1.65 0 0 0 15 19.4a1.65 1.65 0 0 0-1 .6 1.65 1.65 0 0 0-.38 1.06V21h-4.12v-.08A1.65 1.65 0 0 0 8.4 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06-2.91-2.91.06-.06A1.65 1.65 0 0 0 4 15a1.65 1.65 0 0 0-.6-1 1.65 1.65 0 0 0-1.06-.38H2.2V9.5h.08A1.65 1.65 0 0 0 4 8.4a1.65 1.65 0 0 0-.33-1.82l-.06-.06 2.91-2.91.06.06A1.65 1.65 0 0 0 8.4 4a1.65 1.65 0 0 0 1-.6 1.65 1.65 0 0 0 .38-1.06V2.2h4.12v.08A1.65 1.65 0 0 0 15 4a1.65 1.65 0 0 0 1.82-.33l.06-.06 2.91 2.91-.06.06A1.65 1.65 0 0 0 19.4 8.4c.16.4.36.73.6 1 .28.3.64.43 1.06.38h.08v4.12h-.08A1.65 1.65 0 0 0 19.4 15Z" /></svg>;
 }
 
 function RestartIcon() {
@@ -48,28 +45,8 @@ export function ByteAvatar({
     role={decorative ? undefined : 'img'}
     aria-hidden={decorative ? 'true' : undefined}
     aria-label={decorative ? undefined : label}
-  >
-    <svg viewBox="0 0 64 64">
-      <g className="byte-waves">
-        <path d="M53 26a12 12 0 0 1 0 12" />
-        <path d="M57.5 22a17.5 17.5 0 0 1 0 20" />
-      </g>
-      <path className="byte-band" d="M14 34a18 18 0 0 1 36 0" />
-      <rect className="byte-cup" x="7" y="30" width="10" height="16" rx="5" />
-      <rect className="byte-cup" x="47" y="30" width="10" height="16" rx="5" />
-      <path className="byte-boom" d="M12 45c0 6.5 4.6 10 9.5 10.4" />
-      <circle className="byte-mic" cx="23" cy="55" r="3.1" />
-      <rect className="byte-face" x="15" y="18" width="34" height="33" rx="14" />
-      <g className="byte-eyes"><ellipse cx="26" cy="33" rx="3" ry="3.7" /><ellipse cx="38" cy="33" rx="3" ry="3.7" /></g>
-      <g className="byte-blush"><ellipse cx="20.5" cy="39.5" rx="3.2" ry="2" /><ellipse cx="43.5" cy="39.5" rx="3.2" ry="2" /></g>
-      <path className="byte-smile" d="M28.4 40.4c1.7 2.3 5.5 2.3 7.2 0" />
-      <g className="byte-mouth-open">
-        <ellipse cx="32" cy="42" rx="5" ry="4.2" />
-        <path d="M28.7 43.6c2.2 1.8 4.4 1.8 6.6 0" />
-      </g>
-      <circle className="byte-spark" cx="49.5" cy="16.5" r="2.2" />
-    </svg>
-  </span>;
+    dangerouslySetInnerHTML={{ __html: BYTE_FACE }}
+  />;
 }
 
 function formatTime(totalSeconds) {
@@ -80,7 +57,7 @@ function formatTime(totalSeconds) {
 
 // The realtime engine holds the microphone for the duration of a call, so the
 // waveform is driven by the reported call state rather than a second capture.
-function VoiceWaveform({ intensity = 0, compact = false }) {
+function VoiceWaveform({ intensity = 0 }) {
   const canvasRef = useRef(null);
   const intensityRef = useRef(intensity);
   intensityRef.current = intensity;
@@ -109,11 +86,11 @@ function VoiceWaveform({ intensity = 0, compact = false }) {
       context.clearRect(0, 0, width, height);
 
       level += (intensityRef.current - level) * .07;
-      context.strokeStyle = `rgba(255,255,255,${(.24 + level * .52).toFixed(3)})`;
-      context.lineWidth = compact ? 1 : 1.25;
+      context.strokeStyle = `rgba(255,210,31,${(.38 + level * .62).toFixed(3)})`;
+      context.lineWidth = 5;
       context.lineCap = 'round';
 
-      const bars = compact ? 34 : 52;
+      const bars = 38;
       const gap = width / bars;
       phase += .035;
       for (let index = 0; index < bars; index += 1) {
@@ -142,48 +119,37 @@ function VoiceWaveform({ intensity = 0, compact = false }) {
       observer.disconnect();
       window.cancelAnimationFrame(frame);
     };
-  }, [compact]);
+  }, []);
 
   return <canvas className="voice-waveform" ref={canvasRef} aria-hidden="true" />;
 }
 
-export function VoiceReceptionistPreview({ onOpen }) {
-  // Warm the voice agent up on intent so the call starts as soon as it opens.
-  const warm = () => { loadVoiceAgent().catch(() => { /* surfaced when opened */ }); };
-
-  return <button className="voice-preview" type="button" onClick={onOpen} onPointerEnter={warm} onFocus={warm} aria-label="Start a live voice conversation with Byte">
-    <span className="voice-preview-live"><i /> Live voice demo</span>
-    <span className="voice-preview-center">
-      <span className="voice-preview-greeting">Hi, I’m Byte. Want to talk?</span>
-      <span className="voice-preview-portrait"><span className="voice-preview-ring" /><ByteAvatar /></span>
-      <VoiceWaveform compact />
-      <span className="voice-preview-action">
-        <span className="voice-preview-mic"><MicIcon /></span>
-        <span><strong>Talk to Byte</strong><small>Start a live conversation</small></span>
-        <span className="voice-preview-arrow" aria-hidden="true">→</span>
-      </span>
-      <span className="voice-preview-prompt">Tap to start · your browser will ask for microphone access</span>
-    </span>
-  </button>;
-}
-
 const STATUS_TEXT = {
   loading: 'Waking Byte…',
-  idle: 'Click to speak',
-  connecting: 'Connecting…',
-  listening: 'Listening…',
+  idle: 'Tap to call',
+  connecting: 'Say yes to the mic, and Byte says hi',
+  listening: 'Your turn, just talk',
   thinking: 'Byte is checking that…',
-  speaking: 'Byte is speaking…',
-  ended: 'Call ended — click to talk again',
+  speaking: 'Byte is talking',
+  ended: 'Call ended',
   unavailable: 'Voice agent unavailable',
 };
 
-export function VoiceAIReceptionist({ open, onClose, onComplete }) {
+// Tapped instead of spoken, for anyone who freezes when a mic goes live. Byte still answers out loud.
+const PROMPTS = ['What happens if you don’t know the answer?', 'Can you book me a call?'];
+
+/**
+ * `autoStart` calls Byte as soon as the panel opens, because the visitor has already pressed "Talk to Byte".
+ * `scene` is the business they picked in the demo (src/site/demo/scenes.js); `origin` is where the panel opens from.
+ * `onBook` is the after-call button; `onComplete` runs when the rating is finished or skipped.
+ */
+export function VoiceAIReceptionist({ open, onClose, onComplete, onBook, autoStart = false, scene = null, origin = null }) {
   const [callState, setCallState] = useState('loading');
   const [starting, setStarting] = useState(false);
   const [elapsed, setElapsed] = useState(0);
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [lines, setLines] = useState([]);
+  const [asked, setAsked] = useState([]);
   const [error, setError] = useState('');
   const [completedCallId, setCompletedCallId] = useState('');
   const shellRef = useRef(null);
@@ -286,6 +252,8 @@ export function VoiceAIReceptionist({ open, onClose, onComplete }) {
     setError('');
     setStarting(true);
     setElapsed(0);
+    setLines([]);
+    setAsked([]);
     sawConnectingRef.current = false;
     try {
       trackEvent('call_state', { step: 'start_requested' });
@@ -293,8 +261,12 @@ export function VoiceAIReceptionist({ open, onClose, onComplete }) {
       // server, which links the session's lead back to this transcript.
       callStartRef.current = Date.now();
       callConnectedRef.current = false;
-      callIdRef.current = await startCall();
-      await startVoiceCall({ callId: callIdRef.current });
+      // Logging must not hold up the call: an ad blocker can leave this write waiting forever.
+      callIdRef.current = await Promise.race([startCall(), new Promise(resolve => { window.setTimeout(resolve, 2500, ''); })]);
+      await startVoiceCall({
+        callId: callIdRef.current,
+        context: scene ? `Before this call the visitor picked "${scene.label}" from the example businesses on the page, so they may run one. They have not said so.` : ''
+      });
     } catch (startError) {
       trackEvent('call_state', { step: 'start_failed', outcome: 'failed', reason: 'voice_agent_did_not_start' });
       setStarting(false);
@@ -346,8 +318,24 @@ export function VoiceAIReceptionist({ open, onClose, onComplete }) {
 
   useEffect(() => {
     if (!open) return undefined;
-    return observeVoiceTranscript(line => logCallTranscript(callIdRef.current, line));
+    return observeVoiceTranscript(line => {
+      logCallTranscript(callIdRef.current, line);
+      setLines(current => [...current, line].slice(-2));
+    });
   }, [open]);
+
+  const startRef = useRef(startSession);
+  startRef.current = startSession;
+  useEffect(() => {
+    if (!open || !autoStart) return undefined;
+    // On a timer so a remount in development cannot place two calls.
+    const timer = window.setTimeout(() => startRef.current(), 320);
+    return () => window.clearTimeout(timer);
+  }, [open, autoStart]);
+
+  const ask = text => {
+    if (sayToByte(text)) setAsked(current => [...current, text]);
+  };
 
   // The engine drops back to idle when it cannot connect — a denied microphone
   // being by far the most common reason — so report that back in our own UI.
@@ -400,51 +388,50 @@ export function VoiceAIReceptionist({ open, onClose, onComplete }) {
   if (!open) return null;
   const statusText = error ? 'Call not connected' : STATUS_TEXT[starting && callState === 'idle' ? 'connecting' : callState] ?? STATUS_TEXT.idle;
   const intensity = callState === 'speaking' ? 1 : callState === 'thinking' ? .3 : callState === 'listening' ? .45 : callState === 'connecting' || starting ? .2 : 0;
-  const actionText = live ? 'End conversation' : starting ? 'Connecting…' : 'Start talking to Byte';
+  const actionText = live && callState !== 'connecting' ? 'End call' : starting || live ? 'Calling Byte…' : callState === 'ended' ? 'Call again' : 'Call Byte';
+  const prompts = (scene ? [scene.ask, ...PROMPTS] : ['How would you help my business?', ...PROMPTS]).filter(text => !asked.includes(text));
   const showFeedback = Boolean(completedCallId) && !live && !starting;
 
-  return <aside className="voice-agent-shell" ref={shellRef} role="dialog" aria-modal="true" aria-labelledby="voice-agent-title" tabIndex="-1">
-    <h2 id="voice-agent-title" className="sr-only">Talk with Byte, BiteSites' Voice AI sales agent</h2>
-    <div className="voice-agent-grain" aria-hidden="true" />
+  return <aside
+    className={`voice-agent-shell is-${callState}`}
+    ref={shellRef}
+    style={origin ? { '--from-x': `${origin.x}px`, '--from-y': `${origin.y}px` } : undefined}
+    role="dialog" aria-modal="true" aria-labelledby="voice-agent-title" tabIndex="-1"
+  >
+    <h2 id="voice-agent-title" className="sr-only">Talk with Byte, BiteSites’ AI voice receptionist</h2>
     <div className="voice-agent-tools">
       <button type="button" onClick={toggleFullscreen} aria-label={isFullscreen ? 'Exit full screen' : 'Enter full screen'} title={isFullscreen ? 'Exit full screen' : 'Full screen'}><ExpandIcon collapse={isFullscreen} /></button>
-      <button type="button" className={settingsOpen ? 'active' : ''} onClick={() => setSettingsOpen(value => !value)} aria-expanded={settingsOpen} aria-controls="voice-agent-settings" aria-label="Voice settings" title="Voice settings"><SettingsIcon /></button>
-      <button type="button" onClick={() => { stopSession(); clearFeedbackScreen(); }} aria-label="Restart conversation" title="Restart conversation"><RestartIcon /></button>
+      <button type="button" onClick={() => { stopSession(); setLines([]); }} aria-label="Restart conversation" title="Restart conversation"><RestartIcon /></button>
     </div>
     <button className="voice-agent-close" type="button" onClick={requestClose} aria-label="Close voice agent"><CloseIcon /></button>
 
-    {settingsOpen && <div className="voice-agent-settings" id="voice-agent-settings">
-      <p>Conversation settings</p>
-      <dl><div><dt>Agent</dt><dd>Byte</dd></div><div><dt>Specialty</dt><dd>Voice AI solutions</dd></div><div><dt>Connection</dt><dd>{callState === 'unavailable' ? 'Offline' : callState === 'loading' ? 'Connecting' : 'Live'}</dd></div></dl>
-    </div>}
-
     {showFeedback ? <div className="voice-agent-center voice-agent-feedback is-ended">
-      <p className="voice-agent-kicker"><i /> Byte · Voice AI receptionist</p>
-      <span className="voice-agent-portrait">
-        <span className="voice-agent-halo" />
-        <ByteAvatar state="idle" decorative={false} />
-      </span>
-      <h3 className="voice-agent-feedback-title">Thanks for talking with Byte</h3>
-      <p className="voice-agent-feedback-sub">Before you go — how was the conversation?</p>
+      <span className="voice-agent-portrait"><ByteAvatar state="idle" decorative={false} /></span>
+      <h3 className="voice-agent-feedback-title">Now picture <em>your</em> customers getting that.</h3>
+      <p className="voice-agent-feedback-sub">On your number, with your hours, your services and your rules.</p>
+      {onBook && <button className="voice-agent-book" type="button" onClick={() => { feedbackDoneRef.current = true; clearFeedbackScreen(); onBook(); }}>Get Byte for my business <span aria-hidden="true">→</span></button>}
       <ConversationRating agent="byte" sourceType="call" sourceId={completedCallId} variant="panel" onDone={finishFeedback} />
-      <button className="voice-agent-feedback-skip" type="button" onClick={finishFeedback}>Skip for now</button>
+      <button className="voice-agent-feedback-skip" type="button" onClick={finishFeedback}>Skip</button>
     </div> : <div className={`voice-agent-center is-${callState}`}>
-      <p className="voice-agent-kicker"><i /> Byte · Voice AI receptionist</p>
       <span className="voice-agent-portrait">
-        <span className="voice-agent-halo" />
+        <span className="voice-agent-halo" /><span className="voice-agent-halo" /><span className="voice-agent-halo" />
         <ByteAvatar state={callState === 'speaking' ? 'speaking' : connected ? 'listening' : 'idle'} decorative={false} />
       </span>
-      <p className="voice-agent-turn" aria-hidden="true">{callState === 'speaking' ? 'Byte is talking' : callState === 'thinking' ? 'Byte is checking that' : connected ? 'Byte is listening' : 'Byte is ready'}</p>
-      <time className="voice-agent-time" dateTime={`PT${elapsed}S`}>{formatTime(elapsed)}</time>
       <VoiceWaveform intensity={intensity} />
-      <p className="voice-agent-status" aria-live="polite">{statusText}</p>
-      <button className="voice-agent-call" type="button" onClick={startSession} aria-label={live ? 'End the call with Byte' : 'Start talking to Byte'} aria-pressed={live} disabled={starting}>
+      <p className="voice-agent-status" aria-live="polite">{statusText}{connected && <time dateTime={`PT${elapsed}S`}>{formatTime(elapsed)}</time>}</p>
+      <div className="voice-agent-captions" aria-live="polite">
+        {lines.map((line, index) => <p key={`${line.role}-${line.text}`} className={`${line.role}${index === lines.length - 1 ? ' latest' : ''}`}>{line.text}</p>)}
+        {!lines.length && !error && <p className="latest">{connected ? 'Say hi, or tap a question.' : 'One moment.'}</p>}
+        {error && <p className="voice-agent-error">{error}</p>}
+      </div>
+      <div className="voice-agent-prompts" aria-label="Ask without talking">
+        {connected && prompts.slice(0, 3).map(text => <button type="button" key={text} onClick={() => ask(text)}>{text}</button>)}
+      </div>
+      <button className="voice-agent-call" type="button" onClick={startSession} aria-label={live ? 'End the call with Byte' : 'Call Byte'} aria-pressed={live} disabled={starting}>
         <span className="voice-agent-mic"><MicIcon muted={Boolean(error)} /></span>
         <strong>{actionText}</strong>
       </button>
-      {error && <p className="voice-agent-error">{error}</p>}
+      {callState === 'ended' && onBook && <button className="voice-agent-book quiet" type="button" onClick={onBook}>Get Byte for my business <span aria-hidden="true">→</span></button>}
     </div>}
-
-    <div className="voice-agent-signoff"><span><i /> Byte by BiteSites</span><small>Your browser will ask before the microphone turns on.</small></div>
   </aside>;
 }

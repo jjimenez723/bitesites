@@ -1,10 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { startAnalytics, trackEvent } from '../lib/analytics';
 import { BitChat } from '../components/BitChat';
 import { socialProfiles } from '../content/social';
-import mark from './mark.webp';
+import { socialIcons } from '../content/social-icons';
+import Logo from './Logo';
+import { startBites } from './bites';
+import { startLogo } from './logo-morph';
 import './site.css';
+import './foot.css';
 import '../bit.css';
 import '../agent-duo.css';
 import '../conversation-rating.css';
@@ -16,37 +20,48 @@ const links = [['Services', '/services'], ['Pricing', '/pricing'], ['Byte & Bit'
 function Chat() {
   const [open, setOpen] = useState(false);
   const origin = useRef(null);
+  const navigate = useNavigate();
   return <>
-    {open && <BitChat origin={origin.current} initialAnswer={null} onClose={() => setOpen(false)} />}
+    {open && <BitChat origin={origin.current} initialAnswer={null} onNavigate={navigate} onClose={() => setOpen(false)} />}
     {!open && <button className="site-chat btn sm" type="button" onClick={event => { const box = event.currentTarget.getBoundingClientRect(); origin.current = { x: box.left + box.width / 2, y: box.top + box.height / 2 }; trackEvent('chat_open', { label: 'Bit launcher' }); setOpen(true); }}>Chat with Bit</button>}
+  </>;
+}
+
+function FootLinks({ social, legal, email = false }) {
+  return <>
+    <nav className={social} aria-label="BiteSites on social media">{socialProfiles.map(({ key, label, url }) => <a className="soc" key={key} href={url} target="_blank" rel="me noopener"><svg className="soc-i" viewBox="0 0 24 24" aria-hidden="true"><path d={socialIcons[key]} /></svg>{label}</a>)}</nav>
+    <div className={legal}>
+      <span><span className="foot-line">© 2026 BiteSites · <Link to="/new-york-new-jersey">Based in New Jersey</Link>, serving businesses nationwide</span><a href="tel:+12018093049">(201) 809-3049</a>{email && <a href="mailto:jensy@bitesites.org">jensy@bitesites.org</a>}</span>
+      <span><a href="/#work">Work</a><a href="/#team">Team</a><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></span>
+    </div>
   </>;
 }
 
 export default function Layout({ children, close = true, chat = true }) {
   const { pathname } = useLocation();
+  const main = useRef(null);
+  const brand = useRef(null);
   useEffect(() => startAnalytics(), []);
+  useEffect(() => startBites(main.current), []);
+  useEffect(() => startLogo({ brand: brand.current }), []);
   return <div className="site">
     <header className="site-nav">
-      <a className="site-brand" href="/"><img src={mark} alt="" width="42" height="42" /><span>BiteSites</span></a>
       <nav aria-label="Main">{links.map(([label, to]) => <Link key={to} to={to} aria-current={pathname === to ? 'page' : undefined}>{label}</Link>)}</nav>
-      <Link className="btn sm" to="/audit">{AUDIT_LABEL}</Link>
+      <a className="site-brand" ref={brand} href="/" aria-label="BiteSites home"><Logo /></a>
+      <Link className="btn sm site-cta" to="/audit"><span>{AUDIT_LABEL}</span></Link>
     </header>
-    <main className="site-main">{children}</main>
-    <footer className="site-close">
-      <div className="wrap">
-        {close && <>
+    <main className="site-main" ref={main}>{children}</main>
+    {close ? <footer className="foot-scene">
+      <div className="foot-panel">
+        <div className="foot-mark" aria-hidden="true" />
+        <div className="foot-body">
           <p className="cap">Is something biting at your business?</p>
           <h2>Now it’s time to <i>bite back.</i></h2>
           <Link className="btn" to="/audit">{AUDIT_LABEL} <span aria-hidden="true">→</span></Link>
-          <p style={{ marginTop: 18 }}><a className="tl" href="mailto:jensy@bitesites.org">jensy@bitesites.org</a></p>
-        </>}
-        <nav className="site-social" aria-label="BiteSites on social media">{socialProfiles.map(({ key, label, url }) => <a className="tl" key={key} href={url} target="_blank" rel="me noopener">{label}</a>)}</nav>
-        <div className="site-foot">
-          <span><span className="foot-line">© 2026 BiteSites · <Link to="/new-york-new-jersey">Based in New Jersey</Link>, serving businesses nationwide</span><a href="tel:+12018093049">(201) 809-3049</a></span>
-          <span><a href="/#work">Work</a><a href="/#team">Team</a><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></span>
+          <FootLinks social="foot-links" legal="foot-legal" email />
         </div>
       </div>
-    </footer>
+    </footer> : <footer className="site-close"><div className="wrap"><FootLinks social="site-social" legal="site-foot" /></div></footer>}
     {chat && <Chat />}
   </div>;
 }

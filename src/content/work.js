@@ -12,18 +12,19 @@ const method = 'We ask four AI tools (ChatGPT, Gemini, Google AI Overviews and G
 const studies = [
   {
     slug: 'stone-bellisimo', published: '2026-12-23', updated: '2026-12-23',
-    client: { name: 'Stone Bellisimo LLC', short: 'Stone Bellisimo', url: 'https://stonebellisimollc.com/', type: 'HomeAndConstructionBusiness', place: 'Union City, New Jersey', trade: 'Stone countertop fabricator', poster: 'stonebellisimo' },
+    client: { name: 'Stone Bellisimo LLC', short: 'Stone Bellisimo', url: 'https://stonebellisimollc.com/', type: 'HomeAndConstructionBusiness', place: 'Union City, New Jersey', trade: 'Stone countertop fabricator' },
+    film: { name: 'stone', label: 'A short film of the Stone Bellisimo website: materials, the estimate form and the dashboard' }, // home/assets/film-stone.mp4
     label: 'Stone Bellisimo case study',
     title: 'Case Study: Stone Bellisimo, Union City NJ Countertops | BiteSites',
     description: 'How a Union City, NJ countertop shop went from 54 to 64 mentions across 78 matched AI answers in 17 days, and what BiteSites changed on its website.',
     h1: 'Gemini couldn’t read the site. Now it recommends the shop.',
     answer: 'Stone Bellisimo is a stone countertop fabricator in Union City, New Jersey. In 17 days of website work with BiteSites, it went from being named in 54 of 78 matched AI answers to 64 of 78.',
-    dates: ['Dec 4, 2026', 'Dec 21, 2026'],
+    dates: ['Dec 4, 2026', 'Dec 21, 2026'], days: 17,
     results: [
       ['Named by AI', '54 of 78', '64 of 78'],
       ['Named first', '40 of 78', '48 of 78'],
       ['Named by Gemini', '4 of 15', '10 of 15'],
-      ['Main content on a phone', '7.2 s', '1.1 s'],
+      ['Wait for the main content on a phone', '7.2 s', '1.1 s'],
       ['Pages Google can index', '17', '35']
     ],
     biting: ['The site was telling Gemini to stay out.', 'ChatGPT already knew the shop. Gemini barely did, because a setting in the site’s crawler rules blocked Google’s AI from reading it. The site was also slow on phones and had no page of its own for quartz, granite, vanities or fireplaces.'],

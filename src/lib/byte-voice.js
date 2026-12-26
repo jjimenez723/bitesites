@@ -102,6 +102,11 @@ async function postJsonWithRetry(url, body, attempts = 3) {
   return last;
 }
 
+/** Say something to Byte by tapping instead of talking. She answers out loud. Returns false when no call is live. */
+export function sayToByte(text) {
+  return activeCall?.say(text) ?? false;
+}
+
 /** Ends whichever call is active. Safe to call at any time, from any path. */
 export function endVoiceCall() {
   const call = activeCall;
@@ -110,7 +115,7 @@ export function endVoiceCall() {
   call.stop('ended', 'client_ended');
 }
 
-export async function startVoiceCall({ callId = '' } = {}) {
+export async function startVoiceCall({ callId = '', context = '' } = {}) {
   if (activeCall) endVoiceCall();
   ratingRequested = false;
   if (!navigator?.mediaDevices?.getUserMedia) throw new Error('This browser cannot access a microphone.');
@@ -147,6 +152,12 @@ export async function startVoiceCall({ callId = '' } = {}) {
   };
 
   const call = {
+    say(text) {
+      if (stopped || !conversation) return false;
+      conversation.sendUserMessage(text);
+      emitTranscript({ role: 'visitor', text });
+      return true;
+    },
     stop(finalState = 'ended', reason = 'client_ended') {
       if (stopped) return;
       stopped = true;
@@ -246,6 +257,8 @@ export async function startVoiceCall({ callId = '' } = {}) {
       throw new Error('The call was stopped.');
     }
     if (state === 'connecting') setState('listening');
+    // What the visitor was looking at, as background. It carries no instructions and no authority.
+    if (context) conversation.sendContextualUpdate(context);
 
     sessionTimer = setTimeout(
       () => call.stop('ended', 'time_limit'),

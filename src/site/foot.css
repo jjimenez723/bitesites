@@ -1,0 +1,34 @@
+/* The big footer: held on screen while the logo leaves the nav and opens across it (logo-morph.js), then bitten.
+   Shared by every page; scripts/place-home.mjs copies it into the home page. */
+@property --cut{syntax:'<number>';inherits:false;initial-value:1}
+.foot-scene{position:relative;text-align:center}
+.foot-panel{--k:3;--cut:1;--r:calc(26px*var(--k)*var(--cut));position:sticky;top:0;display:flex;flex-direction:column;box-sizing:border-box;padding:calc(var(--nav-h,70px) + 18px) 0 22px;background:#FFD21F;color:#131313;
+-webkit-mask-image:radial-gradient(circle var(--r) at calc(100% - 58px*var(--k)) calc(var(--nav-h,70px) - 4px*var(--k)),#0000 99%,#000 100%),radial-gradient(circle var(--r) at calc(100% - 26px*var(--k)) calc(var(--nav-h,70px) + 22px*var(--k)),#0000 99%,#000 100%),radial-gradient(circle var(--r) at calc(100% + 4px*var(--k)) calc(var(--nav-h,70px) + 56px*var(--k)),#0000 99%,#000 100%),radial-gradient(circle calc(var(--r)*.85) at 100% calc(var(--nav-h,70px) + 14px*var(--k)),#0000 99%,#000 100%);
+mask-image:radial-gradient(circle var(--r) at calc(100% - 58px*var(--k)) calc(var(--nav-h,70px) - 4px*var(--k)),#0000 99%,#000 100%),radial-gradient(circle var(--r) at calc(100% - 26px*var(--k)) calc(var(--nav-h,70px) + 22px*var(--k)),#0000 99%,#000 100%),radial-gradient(circle var(--r) at calc(100% + 4px*var(--k)) calc(var(--nav-h,70px) + 56px*var(--k)),#0000 99%,#000 100%),radial-gradient(circle calc(var(--r)*.85) at 100% calc(var(--nav-h,70px) + 14px*var(--k)),#0000 99%,#000 100%);
+-webkit-mask-composite:source-in;mask-composite:intersect}
+.logo-live .foot-panel{min-height:100vh;min-height:100svh}
+/* room for the logo; it is drawn by the nav logo. Without JavaScript there is no gap. */
+.foot-mark{display:none;flex:1 1 auto;min-height:clamp(150px,26vh,420px);margin:0 clamp(14px,2.2vw,40px)}
+.logo-live .foot-mark{display:block}
+.will-bite .foot-panel{--cut:0;transition:--cut .25s}
+.will-bite .foot-panel.is-bitten{animation:foot-bite .3s .5s both}
+@keyframes foot-bite{from{--cut:0}62%{--cut:1.14}to{--cut:1}}
+.foot-body{position:relative;width:min(1240px,100% - 48px);margin:clamp(14px,2.4vh,30px) auto 0}
+.foot-body .cap{color:#131313}
+.foot-body h2{margin:8px auto clamp(14px,2.2vh,24px);max-width:none;font-size:clamp(30px,4.4vw,64px)}
+.foot-body .btn,.site .foot-body .btn{background:#131313;color:#FFD21F;border-color:#131313}
+.foot-body .tl,.site .foot-body .tl{background-image:linear-gradient(#131313,#131313)}
+.foot-body .tl:hover,.site .foot-body .tl:hover{color:#FFD21F}
+.foot-body .foot-note{margin-top:12px;font-size:14px}
+.foot-body .foot-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;margin-top:clamp(14px,2.4vh,26px);font-size:15px}
+.foot-body .foot-legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin-top:clamp(12px,2vh,22px);padding-top:14px;border-top:2px solid #131313;font-size:14px;text-align:left}
+.foot-legal>span{display:flex;flex-wrap:wrap;gap:4px 16px}
+/* keep the links clear of the chat button on the inner pages */
+.site .foot-legal{padding-right:136px}
+@media (max-width:700px){.foot-panel{--k:1.9}.site .foot-panel{padding-bottom:70px}.site .foot-legal{padding-right:0}.foot-body .foot-legal{justify-content:center;text-align:center}.foot-legal>span{justify-content:center}}
+/* social links, with each network's mark: here and beside the team on the home page */
+.soc{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 14px 0 6px;border-radius:999px;font-weight:600;text-decoration:none;transition:background .25s}
+.soc-i{flex:none;width:20px;height:20px;fill:currentColor;transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.soc:hover{background:#FFD21F;color:#131313}
+.foot-body .soc:hover{background:#131313;color:#FFD21F}
+.soc:hover .soc-i{transform:scale(1.18) rotate(-8deg)}

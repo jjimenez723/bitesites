@@ -53,18 +53,18 @@ a{color:inherit}
 .tl{text-decoration:none;background:linear-gradient(var(--hl),var(--hl)) 0 100%/100% 2px no-repeat;transition:background-size .3s var(--ease);padding-bottom:1px;font-weight:600}
 .tl:hover{background-size:100% 100%}
 /* nav */
-.nav{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:14px 24px;background:rgba(246,243,236,.94)}
-.nav .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;letter-spacing:-.02em}
-.nav .brand img{width:42px;height:42px;mix-blend-mode:multiply}
-.nav nav{display:flex;gap:28px;font-size:14px;font-weight:600}
+.nav{position:fixed;inset:0 0 auto 0;z-index:50;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;padding:11px 24px;background:rgba(246,243,236,.94)}
+.nav .brand{grid-column:2;display:block;width:162px;height:48px;color:var(--ink)}
+/* the big hero logo is this same drawing, let out of its box: see "logo morph" */
+.nav .brand svg{display:block;width:162px;height:48px;overflow:visible;fill:currentColor;pointer-events:none}
+.nav nav{grid-column:1;display:flex;gap:28px;font-size:14px;font-weight:600}
+.nav>.btn{grid-column:3;justify-self:end;white-space:nowrap}
+@media (max-width:1100px){.nav nav{gap:18px}}
 .nav nav a{text-decoration:none}.nav nav a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
 /* hero */
-.hero{padding:112px 0 64px;text-align:center;min-height:100svh;display:flex;flex-direction:column;justify-content:center}
-.stage{position:relative;width:min(300px,62vw);height:min(240px,50vw);margin:0 auto 6px}
-.stage svg{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s}
-.stage svg.on{opacity:1}
-.stage svg .l{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.stage svg .b{fill:var(--yel);stroke:none}
+.hero{padding:100px 0 64px;text-align:center;min-height:100svh;display:flex;flex-direction:column;justify-content:center}
+/* room for the big logo; it is drawn by the nav logo above */
+.hero-mark{width:min(340px,64vw);aspect-ratio:455/341;margin:0 auto 16px}
 .swap{font-size:15px;color:var(--mute)}
 .swap b{display:block;font:italic 400 clamp(34px,5vw,56px)/1.1 var(--serif);color:var(--ink);margin-top:4px;min-height:1.15em;transition:opacity .35s,transform .35s var(--ease)}
 .swap b.out{opacity:0;transform:translateY(10px)}
@@ -104,28 +104,30 @@ h2 i{font:italic 400 1em/1 var(--serif)}
 /* work */
 .work{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(28px,4vw,56px) clamp(20px,3vw,44px)}
 .proj:nth-child(even){margin-top:64px}
-.proj a.shot{display:block;border:2px solid var(--ink);border-radius:18px;overflow:hidden;background:var(--paper2);transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
-.proj a.shot video{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;display:block;background:var(--paper2)}
-.proj:hover a.shot{transform:rotate(-1.4deg) translate(-4px,-4px);box-shadow:10px 10px 0 var(--acc2),10px 10px 0 2px var(--ink)}
-.proj:nth-child(even):hover a.shot{transform:rotate(1.4deg) translate(-4px,-4px)}
+.proj .shot{position:relative;border:2px solid var(--ink);border-radius:18px;overflow:hidden;background:var(--paper2);transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
+.proj .shot a{display:block}
+.proj .shot video{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;display:block;background:var(--paper2)}
+.proj:hover .shot{transform:rotate(-1.4deg) translate(-4px,-4px);box-shadow:10px 10px 0 var(--acc2),10px 10px 0 2px var(--ink)}
+.proj:nth-child(even):hover .shot{transform:rotate(1.4deg) translate(-4px,-4px)}
 .proj .cap{margin:16px 0 4px}
 .proj h3{font-size:clamp(26px,3vw,38px);font-weight:800;letter-spacing:-.03em;line-height:1.05}
 .proj p{color:var(--mute);margin:8px 0 10px;max-width:44ch}
+.proj .go{display:flex;flex-wrap:wrap;gap:8px 22px}
+.proj .snd{right:12px;bottom:12px;min-height:44px;padding:0 18px;font-size:15px}
+.work.three{grid-template-columns:repeat(3,1fr);margin-top:clamp(48px,6vw,88px)}
+.work.three .proj:nth-child(even){margin-top:0}
+.work.three h3{font-size:clamp(22px,2vw,28px)}
 .also{margin-top:56px;border-top:2px solid var(--ink);padding-top:18px;display:flex;flex-wrap:wrap;gap:8px 28px;align-items:baseline}
 .also b{font:italic 400 24px var(--serif)}
 /* who */
 .who{display:grid;grid-template-columns:repeat(3,1fr);gap:36px 28px;list-style:none}
 .who h3{font:italic 400 clamp(24px,2.4vw,32px)/1.1 var(--serif);margin-bottom:6px}.who p{color:var(--mute);font-size:16px}
-/* agents */
+/* agents: the demo itself is in demo.css */
 .agents{background:var(--yel);color:var(--on);border-block:2px solid var(--ink)}
+.agents .lead{color:var(--on)}
 .agents .tl{background-image:linear-gradient(var(--on),var(--on))}.agents .tl:hover{color:var(--yel)}
-.agents .wrap{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(24px,5vw,80px);align-items:center}
-.bubbles{display:grid;gap:14px}
-.bub{background:var(--paper);border:2px solid var(--ink);border-radius:26px 26px 26px 4px;padding:18px 22px;max-width:320px;font-weight:600}
-.bub:nth-child(2){justify-self:end;border-radius:26px 26px 4px 26px;transform:rotate(1.5deg)}
-.bub:nth-child(1){transform:rotate(-1.5deg)}
-.bub span{display:block;font:italic 400 30px var(--serif)}
-.bub small{font-weight:400;color:var(--mute)}
+#agentDemo{min-height:780px}
+@media (max-width:940px){#agentDemo{min-height:1240px}}
 /* team */
 .team{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(28px,4vw,64px);max-width:1100px}
 .reels{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -146,17 +148,20 @@ summary::after{content:"+";position:absolute;right:4px;top:50%;translate:0 -50%;
 details[open] summary::after{rotate:45deg}
 details p{padding:0 0 24px;max-width:70ch;color:var(--mute)}
 /* close */
-.close{text-align:center;padding:clamp(104px,13vw,180px) 0 150px}
-.close h2{margin:0 auto 34px;max-width:14ch;font-size:clamp(40px,8vw,120px)}
-.social{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin-top:40px;font-size:15px}
-.social+.foot{margin-top:28px}
-.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:70px;padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--mute);text-align:left}
 .tag{position:fixed;left:14px;bottom:14px;z-index:40;font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:6px 10px;border-radius:999px}
 @property --bite{syntax:'<length>';inherits:false;initial-value:26px}
-.bitten{--bite:26px;transition:--bite .45s cubic-bezier(.34,1.56,.64,1),transform .35s cubic-bezier(.22,1,.36,1);
--webkit-mask-image:radial-gradient(circle var(--bite) at calc(100% - 58px) -4px,#0000 98%,#000 100%),radial-gradient(circle var(--bite) at calc(100% - 26px) 22px,#0000 98%,#000 100%),radial-gradient(circle var(--bite) at calc(100% + 4px) 56px,#0000 98%,#000 100%),radial-gradient(circle calc(var(--bite)*.85) at 100% 14px,#0000 98%,#000 100%);
-mask-image:radial-gradient(circle var(--bite) at calc(100% - 58px) -4px,#0000 98%,#000 100%),radial-gradient(circle var(--bite) at calc(100% - 26px) 22px,#0000 98%,#000 100%),radial-gradient(circle var(--bite) at calc(100% + 4px) 56px,#0000 98%,#000 100%),radial-gradient(circle calc(var(--bite)*.85) at 100% 14px,#0000 98%,#000 100%);
+/* --eat is how much of the bite has been taken, 0 to 1. It is always 1 without JavaScript or with reduced motion. */
+@property --eat{syntax:'<number>';inherits:false;initial-value:1}
+.bitten{--bite:26px;--eat:1;transition:--bite .45s cubic-bezier(.34,1.56,.64,1),transform .35s cubic-bezier(.22,1,.36,1);
+-webkit-mask-image:radial-gradient(circle calc(var(--bite)*var(--eat)) at calc(100% - 58px) -4px,#0000 98%,#000 100%),radial-gradient(circle calc(var(--bite)*var(--eat)) at calc(100% - 26px) 22px,#0000 98%,#000 100%),radial-gradient(circle calc(var(--bite)*var(--eat)) at calc(100% + 4px) 56px,#0000 98%,#000 100%),radial-gradient(circle calc(var(--bite)*.85*var(--eat)) at 100% 14px,#0000 98%,#000 100%);
+mask-image:radial-gradient(circle calc(var(--bite)*var(--eat)) at calc(100% - 58px) -4px,#0000 98%,#000 100%),radial-gradient(circle calc(var(--bite)*var(--eat)) at calc(100% - 26px) 22px,#0000 98%,#000 100%),radial-gradient(circle calc(var(--bite)*var(--eat)) at calc(100% + 4px) 56px,#0000 98%,#000 100%),radial-gradient(circle calc(var(--bite)*.85*var(--eat)) at 100% 14px,#0000 98%,#000 100%);
 -webkit-mask-composite:source-in;mask-composite:intersect}
+/* Eaten on arrival: whole until it scrolls into view, then one chomp with a small jolt. bites.js drops the crumbs when it ends. */
+.will-bite .bitten:not([data-eaten]){--eat:0}
+.will-bite .bitten[data-eaten]{animation:bite .26s calc(var(--wait,0s) + .35s) both,jolt .42s calc(var(--wait,0s) + .35s)}
+@keyframes bite{from{--eat:0}60%{--eat:1.18}to{--eat:1}}
+@keyframes jolt{0%,100%{translate:0 0;rotate:0deg}35%{translate:-4px 4px;rotate:-.7deg}}
+.crumb{position:absolute;z-index:40;pointer-events:none}
 a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform:rotate(-1deg) translateY(-4px)}
 .bites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .bite-card{display:flex;flex-direction:column;gap:12px;justify-content:space-between;min-height:250px;padding:30px 28px;border-radius:26px;background:#FFD21F;color:#131313;text-decoration:none}
@@ -174,8 +179,8 @@ a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform
 @media (max-width:900px){
  .nav nav{display:none}
  .step{grid-template-columns:50px 1fr;}.step .pr,.step p,.step a{grid-column:2}
- .rec,.agents .wrap{grid-template-columns:1fr}
- .svc,.work{grid-template-columns:1fr}
+ .rec{grid-template-columns:1fr}
+ .svc,.work,.work.three{grid-template-columns:1fr}
  .proj:nth-child(even){margin-top:0}
  .who{grid-template-columns:1fr 1fr}.team{grid-template-columns:1fr}.reels{gap:10px}.appr{grid-template-columns:1fr 1fr}
  .tag{display:none}
@@ -192,16 +197,20 @@ a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform
 /* follow-along button */
 .fab{position:fixed;right:20px;bottom:var(--fab-b,20px);z-index:60;box-shadow:0 10px 28px rgba(19,19,19,.22);transition:opacity .25s,transform .35s var(--ease),visibility .25s,bottom .25s}
 .fab.away{opacity:0;visibility:hidden;transform:translateY(14px)}
-@media (max-width:700px){.fab{left:12px;right:12px;bottom:var(--fab-b,12px);justify-content:center}.nav>.btn{visibility:hidden}.tag{bottom:calc(var(--fab-b,12px) + 68px)}}
+@media (max-width:700px){.fab{left:12px;right:12px;bottom:var(--fab-b,12px);justify-content:center}.nav>.btn{display:none}.tag{bottom:calc(var(--fab-b,12px) + 68px)}}
 </style>
+<style data-inline="src/site/foot.css"></style>
+<style data-inline="src/site/demo/demo.css"></style>
+<style data-inline="home/byte-face.css"></style>
 <script id="site-structured-data" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["Organization","ProfessionalService"],"@id":"https://bitesites.org/#organization","name":"BiteSites","url":"https://bitesites.org/","logo":"https://bitesites.org/apple-touch-icon.png","image":"https://bitesites.org/og-cover-v3.jpg","description":"Based in New Jersey, BiteSites helps local businesses nationwide find where they lose customers, then builds the websites, visibility, response, follow-up, and tracking systems to close those gaps.","disambiguatingDescription":"BiteSites (bitesites.org) is a New Jersey company and is not affiliated with bitesites.com or bite-sites.com.","legalName":"BiteSites LLC","telephone":"+12018093049","email":"jensy@bitesites.org","areaServed":[{"@type":"State","name":"New Jersey"},{"@type":"State","name":"New York"},{"@type":"Country","name":"United States"}],"address":{"@type":"PostalAddress","addressLocality":"Wood-Ridge","addressRegion":"NJ","addressCountry":"US"},"knowsAbout":["AI consulting","Voice AI receptionists","AI chat agents","Missed-call and lead recovery","Local SEO","Website development","Follow-up automation","CRM integration","Lead tracking and revenue attribution","Generative engine optimization"],"sameAs":["https://www.instagram.com/bitesitesorg/","https://www.facebook.com/bitesitesorg","https://www.linkedin.com/company/bitesites-org/","https://www.tiktok.com/@bitesitesorg","https://x.com/bitesitesorg"]},{"@type":"WebSite","@id":"https://bitesites.org/#website","name":"BiteSites","url":"https://bitesites.org/","description":"Based in New Jersey, BiteSites helps local businesses nationwide find where they lose customers, then builds the websites, visibility, response, follow-up, and tracking systems to close those gaps.","publisher":{"@id":"https://bitesites.org/#organization"}},{"@type":"Service","@id":"https://bitesites.org/services/lead-recovery#service","name":"Lead recovery","serviceType":"Missed-call and lead recovery for local businesses","description":"Connect missed calls, website inquiries, and open estimates to a clear response and follow-up process.","provider":{"@id":"https://bitesites.org/#organization"},"url":"https://bitesites.org/services/lead-recovery","areaServed":"US"},{"@type":"Service","@id":"https://bitesites.org/services/websites-local-seo#service","name":"Websites & local visibility","serviceType":"Websites and local SEO built around your next customer","description":"Make your services easier to discover, your work easier to trust, and your business easier to contact.","provider":{"@id":"https://bitesites.org/#organization"},"url":"https://bitesites.org/services/websites-local-seo","areaServed":"US"},{"@type":"Service","@id":"https://bitesites.org/services/ai-receptionists#service","name":"AI receptionists","serviceType":"Custom voice AI receptionists and AI phone agents","description":"Answer inbound calls and website chats, qualify inquiries, connect calendars, and hand off to your team.","provider":{"@id":"https://bitesites.org/#organization"},"url":"https://bitesites.org/services/ai-receptionists","areaServed":"US"},{"@type":"Service","@id":"https://bitesites.org/services/follow-up-automation#service","name":"Follow-up & automation","serviceType":"Follow-up automation and CRM workflows for local businesses","description":"Keep estimates, appointments, and customer conversations moving without relying on someone to remember every task.","provider":{"@id":"https://bitesites.org/#organization"},"url":"https://bitesites.org/services/follow-up-automation","areaServed":"US"},{"@type":"Service","@id":"https://bitesites.org/services/revenue-tracking#service","name":"Tracking & attribution","serviceType":"Lead tracking and revenue attribution for local businesses","description":"Connect your marketing activity to inquiries, appointments, customer outcomes, and revenue where the data is available.","provider":{"@id":"https://bitesites.org/#organization"},"url":"https://bitesites.org/services/revenue-tracking","areaServed":"US"},{"@type":"Service","@id":"https://bitesites.org/services/ai-consulting#service","name":"AI consulting","serviceType":"AI consulting for local and small businesses","description":"Get a clear plan for where AI fits your business, what it should do, and what it will take to run, before you buy a tool.","provider":{"@id":"https://bitesites.org/#organization"},"url":"https://bitesites.org/services/ai-consulting","areaServed":"US"}]}</script>
+<script>/* bitten cards start whole and get eaten on scroll: see bite.css */if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('will-bite')</script>
 </head>
 <body>
 <!--email_off-->
 <a class="skip" href="#system">Skip to content</a>
 <header class="nav">
-  <a class="brand" href="#top" aria-label="BiteSites, back to top"><img src="/home-assets/bitesites-logo-mark.webp" alt="" width="42" height="42"><span>BiteSites</span></a>
   <nav aria-label="Main"><a href="/services">Services</a><a href="/pricing">Pricing</a><a href="#work">Work</a><a href="#team">Team</a><a href="/faq">FAQ</a></nav>
+  <a class="brand" id="brand" href="#top" aria-label="BiteSites, back to top"><svg viewBox="0 0 162 48" aria-hidden="true" focusable="false"><g transform="translate(-1.753 -57.098) scale(0.33101)"><path transform="translate(5.5 172.5) scale(.77)" d="M0 91.95L44.56 63.91A24.369 24.369 0 0 0 81.74 41.15A24.369 24.369 0 0 0 115.97 18.97L146.11 0V20.78L60.63 92.64L146.11 166.88V188.33Z"/><path transform="translate(382 172.5) scale(.77)" d="M0 188.33V167.55L85.48 95.69L0 21.45V0L146.11 96.38Z"/><g><path transform="translate(97.49 36.55) scale(.604)" d="M59.13 315H91.29A6.2 6.2 0 0 1 97.49 321.2V334.8A6.2 6.2 0 0 1 95.85 339A6.2 6.2 0 0 1 97.49 343.2V356.8A6.2 6.2 0 0 1 91.29 363H59.13ZM65.28 319.25V337H91.34V319.25ZM65.28 341V359H91.34V341ZM111.13 315H117.28V363H111.13ZM127.67 315H166.09V319.25H149.96V363H143.79V319.25H127.67ZM176.37 315H208.57V319.25H182.53V337H208.57V341H182.53V359H208.57V363H176.37ZM239.4 310.9H244.39V379.5H239.4ZM257.64 310.9H262.63V379.5H257.64ZM326 332.25V321.2A6.2 6.2 0 0 0 319.8 315H293.81A6.2 6.2 0 0 0 287.61 321.2V334.8A6.2 6.2 0 0 0 293.81 341H319.85V359H293.76V345.75H287.61V356.8A6.2 6.2 0 0 0 293.81 363H319.8A6.2 6.2 0 0 0 326 356.8V343.2A6.2 6.2 0 0 0 319.8 337H293.76V319.25H319.85V332.25ZM329.13 315H405.57V319.25H379.53V337H405.57V341H379.53V359H405.57V363H373.37V319.25H357.47V363H351.31V319.25H335.28V363H329.13ZM447 332.25V321.2A6.2 6.2 0 0 0 440.8 315H414.81A6.2 6.2 0 0 0 408.61 321.2V334.8A6.2 6.2 0 0 0 414.81 341H440.85V359H414.76V345.75H408.61V356.8A6.2 6.2 0 0 0 414.81 363H440.8A6.2 6.2 0 0 0 447 356.8V343.2A6.2 6.2 0 0 0 440.8 337H414.76V319.25H440.85V332.25Z"/></g></g></svg></a>
   <a class="btn sm" href="/audit">Get my free revenue audit</a>
 </header>
 
@@ -209,18 +218,9 @@ a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform
 <section class="hero">
   <div class="fx-still" aria-hidden="true"></div><canvas class="fx" id="fx" aria-hidden="true"></canvas>
   <div class="wrap">
-    <div class="stage" id="stage" aria-hidden="true">
-      <!-- websites -->
-      <svg class="on" viewBox="0 0 240 200"><path class="b" d="M38 48 Q120 14 214 44 Q232 120 196 172 Q110 196 44 160 Q22 110 38 48Z"/><path class="l" d="M30 40 Q32 36 38 36 L196 37 Q206 38 205 46 L204 150 Q203 160 194 160 L40 161 Q31 160 31 150Z"/><path class="l" d="M31 62 L205 61"/><circle class="l" cx="46" cy="49" r="3"/><circle class="l" cx="58" cy="49" r="3"/><circle class="l" cx="70" cy="49" r="3"/><path class="l" d="M52 88 L122 88M52 104 L108 104M52 120 L98 120"/><rect class="l" x="130" y="108" width="52" height="26" rx="13"/><path class="l" d="M184 150 L196 172 L200 160 L212 158Z"/></svg>
-      <!-- missed-call recovery -->
-      <svg viewBox="0 0 240 200"><path class="b" d="M60 30 Q150 6 204 50 Q226 120 180 172 Q100 198 52 150 Q34 90 60 30Z"/><path class="l" d="M92 30 Q104 24 112 34 L150 160 Q152 172 140 174 L104 176 Q92 176 90 164Z"/><path class="l" d="M104 140 L136 140"/><path class="l" d="M162 60 Q182 76 182 100M170 44 Q202 66 202 100"/><path class="l" d="M60 120 Q40 150 74 168 M66 160 L72 170 L82 164"/></svg>
-      <!-- AI receptionists -->
-      <svg viewBox="0 0 240 200"><path class="b" d="M44 40 Q130 8 206 44 Q232 110 190 168 Q110 196 48 156 Q22 96 44 40Z"/><path class="l" d="M42 50 Q42 40 54 40 L190 41 Q202 42 202 54 L201 118 Q200 128 190 128 L112 128 L82 156 L84 128 L54 128 Q42 128 42 118Z"/><path class="l" d="M72 86 L72 86M90 70 L90 102M108 60 L108 112M126 74 L126 98M144 66 L144 106M162 82 L162 90"/></svg>
-      <!-- follow-up -->
-      <svg viewBox="0 0 240 200"><path class="b" d="M50 36 Q140 10 206 52 Q228 116 186 170 Q106 196 52 154 Q24 94 50 36Z"/><path class="l" d="M40 64 Q40 56 48 56 L172 57 Q180 58 180 66 L179 134 Q178 142 170 142 L50 143 Q41 142 41 134Z"/><path class="l" d="M42 60 L110 106 L178 60"/><circle class="l" cx="176" cy="128" r="30" style="fill:var(--paper)"/><path class="l" d="M176 110 L176 128 L190 136"/></svg>
-      <!-- tracking -->
-      <svg viewBox="0 0 240 200"><path class="b" d="M40 50 Q130 12 210 52 Q234 122 192 170 Q108 198 46 158 Q18 100 40 50Z"/><path class="l" d="M44 36 L44 160 L204 160"/><path class="l" d="M66 140 L66 112M98 140 L98 92M130 140 L130 100M162 140 L162 62"/><path class="l" d="M60 96 Q96 70 126 80 Q150 56 186 40M170 40 L188 38 L186 56"/></svg>
-    </div>
+    <div class="hero-mark" id="heroMark" aria-hidden="true"></div>
+    <noscript><style>.hero-mark{display:none}</style></noscript>
+    <script data-inline="home/logo-entry.js"></script>
     <p class="swap" aria-live="off">BiteSites builds revenue systems for local businesses.<br>Right now: <b id="swapWord">Websites</b></p>
     <h1 class="rv">Stop losing <em>leads.</em> Turn more inquiries into customers.</h1>
     <p class="sub rv">BiteSites builds the digital systems local businesses use to get found, answer faster, follow up automatically, book more work, and track what actually drives revenue.</p>
@@ -283,13 +283,21 @@ a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform
 
 <section id="work" style="background:var(--paper2);border-block:1px solid var(--line)" aria-labelledby="work-h">
   <div class="wrap">
-    <div class="sh"><h2 id="work-h" class="rv">Sites that give visitors <i>a concrete next step.</i></h2><p class="lead rv">Recent work for local businesses. Open any of them.</p></div>
+    <div class="sh"><h2 id="work-h" class="rv">Sites that give visitors <i>a concrete next step.</i></h2><p class="lead rv">Recent work for local businesses, each with its own short film. Turn the sound on, or open the site.</p></div>
     <div class="work">
-      <article class="proj rv"><a class="shot" href="https://www.cliftonaveanimalhospital.com/" target="_blank" rel="noopener" aria-label="Visit Clifton Ave Animal Hospital"><video muted loop playsinline preload="none" poster="/home-assets/clifton-ave-poster.webp" data-src="/home-assets/clifton-ave.mp4" aria-label="Clifton Ave Animal Hospital, scrolling through the site" width="896" height="560"></video></a><div class="cap">Clifton, NJ · Live site</div><h3>Clifton Ave Animal Hospital</h3><p>A veterinary hospital for cats, dogs and small pets, with a request-a-visit path, tap-to-call and online booking.</p><a class="tl" href="https://www.cliftonaveanimalhospital.com/" target="_blank" rel="noopener">Visit the site</a></article>
-      <article class="proj rv"><a class="shot" href="https://tasteful-sweets.myshopify.com/" target="_blank" rel="noopener" aria-label="Visit Tasteful Sweets"><video muted loop playsinline preload="none" poster="/home-assets/tasteful-sweets-poster.webp" data-src="/home-assets/tasteful-sweets.mp4" aria-label="Tasteful Sweets, scrolling through the site" width="896" height="560"></video></a><div class="cap">Spring, TX · Live site</div><h3>Tasteful Sweets</h3><p>A home bakery for cinnamon rolls and cookies, with online box orders, a choice of pickup spots, and cart catering for events.</p><a class="tl" href="https://tasteful-sweets.myshopify.com/" target="_blank" rel="noopener">Visit the site</a></article>
-      <article class="proj rv"><a class="shot"><video muted loop playsinline preload="none" poster="/home-assets/chapped-cheese-poster.webp" data-src="/home-assets/chapped-cheese.mp4" aria-label="The Chapped Cheese, scrolling through the site" width="896" height="560"></video></a><div class="cap">Hackensack, NJ · Launching soon</div><h3>The Chapped Cheese</h3><p>A halal chapli sandwich shop on Main Street, with the menu, pickup and delivery ordering, and catering one tap away.</p></article>
+      <article class="proj rv"><div class="shot"><a href="https://www.cliftonaveanimalhospital.com/" target="_blank" rel="noopener" aria-label="Visit Clifton Ave Animal Hospital"><video muted loop playsinline preload="none" poster="/home-assets/film-caah-poster.webp" data-src="/home-assets/film-caah.mp4" aria-label="A short film of the Clifton Ave Animal Hospital website and its dashboard" width="1280" height="800"></video></a><button type="button" class="snd" aria-pressed="false" aria-label="Play the Clifton Ave Animal Hospital film with sound">Sound on</button></div><div class="cap">Clifton, NJ · Live site</div><h3>Clifton Ave Animal Hospital</h3><p>A veterinary hospital for cats, dogs and small pets, with a request-a-visit path, tap-to-call and online booking.</p><div class="go"><a class="tl" href="https://www.cliftonaveanimalhospital.com/" target="_blank" rel="noopener">Visit the site</a></div></article>
+      <article class="proj rv"><div class="shot"><a href="https://tasteful-sweets.myshopify.com/" target="_blank" rel="noopener" aria-label="Visit Tasteful Sweets"><video muted loop playsinline preload="none" poster="/home-assets/film-ts-poster.webp" data-src="/home-assets/film-ts.mp4" aria-label="A short film of the Tasteful Sweets store: picking four rolls, cart catering and recipe books" width="1280" height="800"></video></a><button type="button" class="snd" aria-pressed="false" aria-label="Play the Tasteful Sweets film with sound">Sound on</button></div><div class="cap">Spring, TX · Live site</div><h3>Tasteful Sweets</h3><p>A home bakery where you pick your four rolls and watch the box fill, plus cart catering and recipe books.</p><div class="go"><a class="tl" href="https://tasteful-sweets.myshopify.com/" target="_blank" rel="noopener">Visit the site</a></div></article>
+      <article class="proj rv"><div class="shot"><a href="https://thegroomingcove.com/" target="_blank" rel="noopener" aria-label="Visit The Grooming Cove"><video muted loop playsinline preload="none" poster="/home-assets/film-cove-poster.webp" data-src="/home-assets/film-cove.mp4" aria-label="A short film of The Grooming Cove website: booking a chair and the shop dashboard" width="1280" height="800"></video></a><button type="button" class="snd" aria-pressed="false" aria-label="Play the The Grooming Cove film with sound">Sound on</button></div><div class="cap">North Jersey, 3 shops · Live site</div><h3>The Grooming Cove</h3><p>One site for three barbershops. Pick the shop, the barber and the time, and the chair is yours.</p><div class="go"><a class="tl" href="https://thegroomingcove.com/" target="_blank" rel="noopener">Visit the site</a></div></article>
+      <article class="proj rv"><div class="shot"><a href="https://www.stonebellisimollc.com/" target="_blank" rel="noopener" aria-label="Visit Stone Bellisimo"><video muted loop playsinline preload="none" poster="/home-assets/film-stone-poster.webp" data-src="/home-assets/film-stone.mp4" aria-label="A short film of the Stone Bellisimo website: materials, the estimate form and the dashboard" width="1280" height="800"></video></a><button type="button" class="snd" aria-pressed="false" aria-label="Play the Stone Bellisimo film with sound">Sound on</button></div><div class="cap">Union City, NJ · Live site</div><h3>Stone Bellisimo</h3><p>A countertop shop with a page for every stone, a short estimate form and an AI chat agent named Bella.</p><div class="go"><a class="tl" href="https://www.stonebellisimollc.com/" target="_blank" rel="noopener">Visit the site</a><a class="tl" href="/work/stone-bellisimo">Read the case study</a></div></article>
+      <article class="proj rv"><div class="shot"><a href="https://oasispurifiedwater.com/" target="_blank" rel="noopener" aria-label="Visit Oasis Pure Water"><video muted loop playsinline preload="none" poster="/home-assets/film-oasis-poster.webp" data-src="/home-assets/film-oasis.mp4" aria-label="A short film of the Oasis Pure Water website: refills, delivery and the dashboard" width="1280" height="800"></video></a><button type="button" class="snd" aria-pressed="false" aria-label="Play the Oasis Pure Water film with sound">Sound on</button></div><div class="cap">Hasbrouck Heights, NJ · Live site</div><h3>Oasis Pure Water</h3><p>Purified water by the refill or by the bottle, with delivery you can set up from your phone.</p><div class="go"><a class="tl" href="https://oasispurifiedwater.com/" target="_blank" rel="noopener">Visit the site</a></div></article>
+      <article class="proj rv"><div class="shot"><video muted loop playsinline preload="none" poster="/home-assets/chapped-cheese-poster.webp" data-src="/home-assets/chapped-cheese.mp4" aria-label="The Chapped Cheese, scrolling through the site" width="1280" height="800"></video></div><div class="cap">Hackensack, NJ · Launching soon</div><h3>The Chapped Cheese</h3><p>A halal chapli sandwich shop on Main Street, with the menu, pickup and delivery ordering, and catering one tap away.</p><div class="go"></div></article>
     </div>
-    <div class="also rv"><b>Also built</b><a class="tl" href="https://stonebellisimollc.com" target="_blank" rel="noopener">Stone Bellisimo</a><a class="tl" href="/work/stone-bellisimo">Stone Bellisimo case study</a><a class="tl" href="https://thegroomingcove.com" target="_blank" rel="noopener">The Grooming Cove</a><a class="tl" href="https://nexusverium.tech" target="_blank" rel="noopener">Nexus Verium</a><a class="tl" href="https://jjimenez723.github.io/Bodega-Project-2/" target="_blank" rel="noopener">Rutgers Newark Bodega Project</a></div>
+    <div class="work three">
+      <article class="proj rv"><div class="shot"><a href="https://www.orderfieldday.com/" target="_blank" rel="noopener" aria-label="Visit Field Day"><video muted loop playsinline preload="none" poster="/home-assets/film-fd-poster.webp" data-src="/home-assets/film-fd.mp4" aria-label="A short film of the Field Day website: building a bowl and ordering pickup" width="1280" height="800"></video></a><button type="button" class="snd" aria-pressed="false" aria-label="Play the Field Day film with sound">Sound on</button></div><div class="cap">Fair Lawn, NJ · Live site</div><h3>Field Day</h3><p>Build a bowl and the price keeps up. The order goes straight to the counter.</p><div class="go"><a class="tl" href="https://www.orderfieldday.com/" target="_blank" rel="noopener">Visit the site</a></div></article>
+      <article class="proj rv"><div class="shot"><a href="https://dgny.work/" target="_blank" rel="noopener" aria-label="Visit DGNY Contractors"><video muted loop playsinline preload="none" poster="/home-assets/film-dgny-poster.webp" data-src="/home-assets/film-dgny.mp4" aria-label="A short film of the DGNY Contractors website and its dashboard" width="1280" height="800"></video></a><button type="button" class="snd" aria-pressed="false" aria-label="Play the DGNY Contractors film with sound">Sound on</button></div><div class="cap">New York, NY · Live site</div><h3>DGNY Contractors</h3><p>Renovations across NYC, with an estimate request that lands ready to quote.</p><div class="go"><a class="tl" href="https://dgny.work/" target="_blank" rel="noopener">Visit the site</a></div></article>
+      <article class="proj rv"><div class="shot"><a href="https://dusaccnj.org/" target="_blank" rel="noopener" aria-label="Visit DUSACCOM"><video muted loop playsinline preload="none" poster="/home-assets/film-dusa-poster.webp" data-src="/home-assets/film-dusa.mp4" aria-label="A short film of the DUSACCOM website" width="1280" height="800"></video></a><button type="button" class="snd" aria-pressed="false" aria-label="Play the DUSACCOM film with sound">Sound on</button></div><div class="cap">Englewood, NJ · Live site</div><h3>DUSACCOM</h3><p>A chamber of commerce with Dominican roots, in English and Spanish.</p><div class="go"><a class="tl" href="https://dusaccnj.org/" target="_blank" rel="noopener">Visit the site</a></div></article>
+    </div>
+    <div class="also rv"><b>Also built</b><a class="tl" href="https://nexusverium.tech" target="_blank" rel="noopener">Nexus Verium</a><a class="tl" href="https://jjimenez723.github.io/Bodega-Project-2/" target="_blank" rel="noopener">Rutgers Newark Bodega Project</a></div>
   </div>
 </section>
 
@@ -307,10 +315,11 @@ a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform
   </div>
 </section>
 
-<section class="agents" aria-labelledby="ag-h">
+<section class="agents" id="byte-and-bit" aria-labelledby="ag-h">
   <div class="wrap">
-    <div><p class="cap" style="color:inherit">Our own AI agents</p><h2 id="ag-h" class="rv" style="margin:10px 0 18px">Meet <i>Byte</i> and <i>Bit.</i></h2><p class="rv" style="max-width:50ch;font-size:19px">Byte is BiteSites’ voice agent and Bit is our chat agent. They demonstrate service questions, lead capture, and booking tools. A client build is scoped around that business’s systems and rules.</p><p style="margin-top:20px"><a class="tl" href="/agents">Try Byte and Bit on bitesites.org</a></p></div>
-    <div class="bubbles" aria-hidden="true"><div class="bub"><span>Byte</span>Voice. <small>Picks up the phone.</small></div><div class="bub"><span>Bit</span>Chat. <small>Answers on your site.</small></div></div>
+    <div class="sh"><div><p class="cap" style="color:inherit">Byte and Bit, our AI receptionists</p><h2 id="ag-h" class="rv" style="margin-top:12px">Hear it answer <i>your phone.</i></h2></div><p class="lead rv">Pick your kind of business. Byte takes the call, Bit takes the chat, and you see what lands on your phone.</p></div>
+    <div class="ab" id="agentDemo"></div>
+    <div class="ab-next"><p>Yours would know your services, your hours and your rules, and hand over to a person when it should.</p><div><a class="btn" href="/book">Get one for my business <span aria-hidden="true">→</span></a><a class="tl" href="/agents">How they work</a></div></div>
   </div>
 </section>
 
@@ -318,8 +327,8 @@ a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform
   <div class="wrap">
     <div class="sh"><h2 id="team-h" class="rv">The people <i>who build it.</i></h2></div>
     <div class="team">
-      <article class="m rv"><div class="reels"><figure class="reel"><div class="fr"><video muted loop playsinline preload="none" poster="/home-assets/jensy-2-poster.webp" data-src="/home-assets/jensy-2.mp4" width="432" height="768" aria-label="Jensy talking: Tool of the week"></video><button type="button" class="snd" aria-pressed="false" aria-label="Play Jensy's clip with sound">Sound on</button></div><figcaption><a class="tl" href="https://www.instagram.com/jensy_jimenez/reel/Dg5Rgb5B6QU/" target="_blank" rel="noopener">Tool of the week</a></figcaption></figure><figure class="reel"><div class="fr"><video muted loop playsinline preload="none" poster="/home-assets/jensy-1-poster.webp" data-src="/home-assets/jensy-1.mp4" width="432" height="768" aria-label="Jensy talking: Fix your blurry logo"></video><button type="button" class="snd" aria-pressed="false" aria-label="Play Jensy's clip with sound">Sound on</button></div><figcaption><a class="tl" href="https://www.instagram.com/jensy_jimenez/reel/Dg2tFqyBzP0/" target="_blank" rel="noopener">Fix your blurry logo</a></figcaption></figure></div><h3>Jensy Jimenez</h3><span class="cap">CEO &amp; Founder</span><p>The head, hands, and heart behind BiteSites, leading the vision while staying close to every part of the operation.</p><p style="margin-top:12px"><a class="tl" href="https://www.instagram.com/jensy_jimenez/" target="_blank" rel="noopener">@jensy_jimenez on Instagram</a></p></article>
-      <article class="m rv"><div class="reels"><figure class="reel"><div class="fr"><video muted loop playsinline preload="none" poster="/home-assets/jon-2-poster.webp" data-src="/home-assets/jon-2.mp4" width="432" height="768" aria-label="Jonathan talking: ChatGPT picked someone else"></video><button type="button" class="snd" aria-pressed="false" aria-label="Play Jonathan's clip with sound">Sound on</button></div><figcaption><a class="tl" href="https://www.instagram.com/byjonarroyo/reel/DgvdHnuOTtD/" target="_blank" rel="noopener">ChatGPT picked someone else</a></figcaption></figure><figure class="reel"><div class="fr"><video muted loop playsinline preload="none" poster="/home-assets/jon-1-poster.webp" data-src="/home-assets/jon-1.mp4" width="432" height="768" aria-label="Jonathan talking: Why your site looks cheap"></video><button type="button" class="snd" aria-pressed="false" aria-label="Play Jonathan's clip with sound">Sound on</button></div><figcaption><a class="tl" href="https://www.instagram.com/byjonarroyo/reel/Dg3Lh0dMVcx/" target="_blank" rel="noopener">Why your site looks cheap</a></figcaption></figure></div><h3>Jonathan Arroyo</h3><span class="cap">Co-Founder &amp; AI Architect</span><p>Designs and builds custom AI workflows for BiteSites and our partners. Hands-on across the business.</p><p style="margin-top:12px"><a class="tl" href="https://www.instagram.com/byjonarroyo/" target="_blank" rel="noopener">@byjonarroyo on Instagram</a></p></article>
+      <article class="m rv"><div class="reels"><figure class="reel"><div class="fr"><video muted loop playsinline preload="none" poster="/home-assets/jensy-2-poster.webp" data-src="/home-assets/jensy-2.mp4" width="432" height="768" aria-label="Jensy talking: Tool of the week"></video><button type="button" class="snd" aria-pressed="false" aria-label="Play Jensy's clip with sound">Sound on</button></div><figcaption><a class="tl" href="https://www.instagram.com/jensy_jimenez/reel/Dg5Rgb5B6QU/" target="_blank" rel="noopener">Tool of the week</a></figcaption></figure><figure class="reel"><div class="fr"><video muted loop playsinline preload="none" poster="/home-assets/jensy-1-poster.webp" data-src="/home-assets/jensy-1.mp4" width="432" height="768" aria-label="Jensy talking: Fix your blurry logo"></video><button type="button" class="snd" aria-pressed="false" aria-label="Play Jensy's clip with sound">Sound on</button></div><figcaption><a class="tl" href="https://www.instagram.com/jensy_jimenez/reel/Dg2tFqyBzP0/" target="_blank" rel="noopener">Fix your blurry logo</a></figcaption></figure></div><h3>Jensy Jimenez</h3><span class="cap">CEO &amp; Founder</span><p>The head, hands, and heart behind BiteSites, leading the vision while staying close to every part of the operation.</p><p style="margin-top:12px"><a class="soc" href="https://www.instagram.com/jensy_jimenez/" target="_blank" rel="noopener"><svg data-icon="instagram"></svg>@jensy_jimenez on Instagram</a></p></article>
+      <article class="m rv"><div class="reels"><figure class="reel"><div class="fr"><video muted loop playsinline preload="none" poster="/home-assets/jon-2-poster.webp" data-src="/home-assets/jon-2.mp4" width="432" height="768" aria-label="Jonathan talking: ChatGPT picked someone else"></video><button type="button" class="snd" aria-pressed="false" aria-label="Play Jonathan's clip with sound">Sound on</button></div><figcaption><a class="tl" href="https://www.instagram.com/byjonarroyo/reel/DgvdHnuOTtD/" target="_blank" rel="noopener">ChatGPT picked someone else</a></figcaption></figure><figure class="reel"><div class="fr"><video muted loop playsinline preload="none" poster="/home-assets/jon-1-poster.webp" data-src="/home-assets/jon-1.mp4" width="432" height="768" aria-label="Jonathan talking: Why your site looks cheap"></video><button type="button" class="snd" aria-pressed="false" aria-label="Play Jonathan's clip with sound">Sound on</button></div><figcaption><a class="tl" href="https://www.instagram.com/byjonarroyo/reel/Dg3Lh0dMVcx/" target="_blank" rel="noopener">Why your site looks cheap</a></figcaption></figure></div><h3>Jonathan Arroyo</h3><span class="cap">Co-Founder &amp; AI Architect</span><p>Designs and builds custom AI workflows for BiteSites and our partners. Hands-on across the business.</p><p style="margin-top:12px"><a class="soc" href="https://www.instagram.com/byjonarroyo/" target="_blank" rel="noopener"><svg data-icon="instagram"></svg>@byjonarroyo on Instagram</a></p></article>
     </div>
     <div class="appr">
       <div class="rv"><span class="cap">01</span><h3>Start with the problem</h3><p>Find the missed opportunity before choosing the tool.</p></div>
@@ -344,15 +353,17 @@ a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform
 </section>
 </main>
 
-<footer class="close" id="contact">
-  <div class="wrap">
-    <p class="cap rv">Find the gap</p>
-    <h2 class="rv" style="margin-top:14px">Where is your next customer <i>slipping away?</i></h2>
-    <p class="rv"><a class="btn" href="/audit">Get my free revenue audit <span aria-hidden="true">→</span></a></p>
-    <p class="rv" style="margin-top:18px"><a class="tl" href="mailto:jensy@bitesites.org">jensy@bitesites.org</a></p>
-    <p class="rv" style="margin-top:8px;font-size:14px;color:var(--mute)">The introductory review is free, with no purchase commitment.</p>
-    <nav class="social" aria-label="BiteSites on social media"><a class="tl" href="https://www.instagram.com/bitesitesorg/" target="_blank" rel="me noopener">Instagram</a><a class="tl" href="https://www.facebook.com/bitesitesorg" target="_blank" rel="me noopener">Facebook</a><a class="tl" href="https://www.linkedin.com/company/bitesites-org/" target="_blank" rel="me noopener">LinkedIn</a><a class="tl" href="https://www.tiktok.com/@bitesitesorg" target="_blank" rel="me noopener">TikTok</a><a class="tl" href="https://x.com/bitesitesorg" target="_blank" rel="me noopener">X</a></nav>
-    <div class="foot"><span>BiteSites · <a class="tl" href="/new-york-new-jersey">Based in New Jersey</a>, serving businesses nationwide · <a class="tl" href="tel:+12018093049">(201) 809-3049</a></span><span><a class="tl" href="/faq">FAQ</a> · <a class="tl" href="/pricing">Pricing</a> · <a class="tl" href="/book">Book a consultation</a> · <a class="tl" href="/privacy">Privacy</a> · <a class="tl" href="/terms">Terms</a></span></div>
+<footer class="close foot-scene" id="contact">
+  <div class="foot-panel">
+    <div class="foot-mark" aria-hidden="true"></div>
+    <div class="foot-body">
+      <p class="cap">Find the gap</p>
+      <h2>Where is your next customer <i>slipping away?</i></h2>
+      <a class="btn" href="/audit">Get my free revenue audit <span aria-hidden="true">→</span></a>
+      <p class="foot-note">The introductory review is free, with no purchase commitment.</p>
+      <nav class="foot-links" aria-label="BiteSites on social media"><a class="soc" href="https://www.instagram.com/bitesitesorg/" target="_blank" rel="me noopener"><svg data-icon="instagram"></svg>Instagram</a><a class="soc" href="https://www.facebook.com/bitesitesorg" target="_blank" rel="me noopener"><svg data-icon="facebook"></svg>Facebook</a><a class="soc" href="https://www.linkedin.com/company/bitesites-org/" target="_blank" rel="me noopener"><svg data-icon="linkedin"></svg>LinkedIn</a><a class="soc" href="https://www.tiktok.com/@bitesitesorg" target="_blank" rel="me noopener"><svg data-icon="tiktok"></svg>TikTok</a><a class="soc" href="https://x.com/bitesitesorg" target="_blank" rel="me noopener"><svg data-icon="x"></svg>X</a></nav>
+      <div class="foot-legal"><span><span>BiteSites · <a class="tl" href="/new-york-new-jersey">Based in New Jersey</a>, serving businesses nationwide</span><a class="tl" href="tel:+12018093049">(201) 809-3049</a><a class="tl" href="mailto:jensy@bitesites.org">jensy@bitesites.org</a></span><span><a class="tl" href="/faq">FAQ</a><a class="tl" href="/pricing">Pricing</a><a class="tl" href="/book">Book a consultation</a><a class="tl" href="/privacy">Privacy</a><a class="tl" href="/terms">Terms</a></span></div>
+    </div>
   </div>
 </footer>
 
@@ -377,7 +388,8 @@ a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform
     var media=/(^|\.)bitesites\.org$/.test(location.hostname)?'https://bitesites-org.web.app':'';
     function load(v){if(!v.getAttribute('src'))v.src=media+v.getAttribute('data-src')}
     function play(v){load(v);var pr=v.play();if(pr&&pr.catch)pr.catch(function(){})}
-    function quiet(v){v.muted=true;var b=v.parentNode.querySelector('.snd');if(b){b.textContent='Sound on';b.setAttribute('aria-pressed','false')}}
+    function box(v){return v.closest('.shot,.fr')}
+    function quiet(v){v.muted=true;var b=box(v).querySelector('.snd');if(b){b.textContent='Sound on';b.setAttribute('aria-pressed','false')}}
     var vio=null;
     if('IntersectionObserver' in window){
       vio=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting){if(!reduce)play(v)}else{v.pause();quiet(v)}})},{threshold:.25});
@@ -386,13 +398,13 @@ a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform
     [].forEach.call(document.querySelectorAll('.snd'),function(b){b.addEventListener('click',function(){
       var v=b.parentNode.querySelector('video');
       if(!v.muted){quiet(v);return}
-      vids.forEach(function(o){if(o!==v&&o.parentNode.querySelector('.snd'))quiet(o)});
+      vids.forEach(function(o){if(o!==v&&box(o).querySelector('.snd'))quiet(o)});
       load(v);v.muted=false;try{v.currentTime=0}catch(e){}play(v);b.textContent='Sound off';b.setAttribute('aria-pressed','true');
     })});
     /* hero swapper */
     var words=['Websites','Missed-call recovery','AI receptionists','Follow-up','Tracking'];
-    var svgs=[].slice.call(document.querySelectorAll('#stage svg')),wEl=document.getElementById('swapWord'),k=0;
-    function go(n){wEl.classList.add('out');setTimeout(function(){k=n;svgs.forEach(function(s,i){s.classList.toggle('on',i===k)});wEl.textContent=words[k];wEl.classList.remove('out')},300)}
+    var wEl=document.getElementById('swapWord'),k=0;
+    function go(n){wEl.classList.add('out');setTimeout(function(){k=n;wEl.textContent=words[k];wEl.classList.remove('out')},300)}
     if(!reduce)setInterval(function(){go((k+1)%words.length)},2800);
     /* recovery */
     var STEPS=[['Customer calls','A customer reaches out while your team is busy or away.'],['Answered or missed','Route the call, with a recovery path if no one is free.'],['Response','Acknowledge the inquiry and offer a next step.'],['Qualification','Collect the service, location, and timing.'],['Team alert','Send the details to the right person.'],['Follow-up','Set a reminder and keep replies with your team.'],['Booking','Connect the customer to an estimate or appointment.'],['Tracking','See the source and outcome where data connects.']];
@@ -470,14 +482,16 @@ a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform
 <a class="btn fab away" id="fab" href="/audit">Get my free revenue audit <span aria-hidden="true">→</span></a>
 <script>
 (function(){
-  var fab=document.getElementById('fab'), first=document.querySelector('.hero .btn'), last=document.querySelector('.close .btn'), tick=0;
+  var fab=document.getElementById('fab'), first=document.querySelector('.hero .btn'), last=document.querySelector('.close'), demo=document.getElementById('agentDemo'), tick=0;
   function seen(el){if(!el)return false;var r=el.getBoundingClientRect();return r.bottom>60&&r.top<window.innerHeight}
-  /* shows once the headline's own button has scrolled away; steps aside for the closing one */
-  function set(){tick=0;var past=!first||first.getBoundingClientRect().bottom<60;fab.classList.toggle('away',!past||seen(last))}
+  /* shows once the headline's own button has scrolled away; steps aside for the footer and the Byte and Bit demo, which have their own */
+  function set(){tick=0;var past=!first||first.getBoundingClientRect().bottom<60;fab.classList.toggle('away',!past||seen(last)||seen(demo))}
   function ask(){if(!tick)tick=requestAnimationFrame(set)}
   addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);set();
 })();
 </script>
+<script type="module" src="/home-assets/bites.js"></script>
+<script type="module" src="/home-assets/demo.js"></script>
 <script type="module" src="/home-assets/analytics.js"></script>
 <!--/email_off-->
 </body>
