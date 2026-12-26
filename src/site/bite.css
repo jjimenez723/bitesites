@@ -1,22 +1,17 @@
 /* The bite: three overlapping circles taken out of the top-right corner. Shared with home/index.html. */
 @property --bite{syntax:'<length>';inherits:false;initial-value:26px}
-/* --b1 to --b4 are the four bites, each 0 (not taken yet) to 1. They are always 1 without JavaScript or with reduced motion. */
-@property --b1{syntax:'<number>';inherits:false;initial-value:1}
-@property --b2{syntax:'<number>';inherits:false;initial-value:1}
-@property --b3{syntax:'<number>';inherits:false;initial-value:1}
-@property --b4{syntax:'<number>';inherits:false;initial-value:1}
-.bitten{--bite:26px;--b1:1;--b2:1;--b3:1;--b4:1;transition:--bite .45s cubic-bezier(.34,1.56,.64,1),transform .35s cubic-bezier(.22,1,.36,1);
--webkit-mask-image:radial-gradient(circle calc(var(--bite)*var(--b3)) at calc(100% - 58px) -4px,#0000 98%,#000 100%),radial-gradient(circle calc(var(--bite)*var(--b2)) at calc(100% - 26px) 22px,#0000 98%,#000 100%),radial-gradient(circle calc(var(--bite)*var(--b4)) at calc(100% + 4px) 56px,#0000 98%,#000 100%),radial-gradient(circle calc(var(--bite)*.85*var(--b1)) at 100% 14px,#0000 98%,#000 100%);
-mask-image:radial-gradient(circle calc(var(--bite)*var(--b3)) at calc(100% - 58px) -4px,#0000 98%,#000 100%),radial-gradient(circle calc(var(--bite)*var(--b2)) at calc(100% - 26px) 22px,#0000 98%,#000 100%),radial-gradient(circle calc(var(--bite)*var(--b4)) at calc(100% + 4px) 56px,#0000 98%,#000 100%),radial-gradient(circle calc(var(--bite)*.85*var(--b1)) at 100% 14px,#0000 98%,#000 100%);
+/* --eat is how much of the bite has been taken, 0 to 1. It is always 1 without JavaScript or with reduced motion. */
+@property --eat{syntax:'<number>';inherits:false;initial-value:1}
+.bitten{--bite:26px;--eat:1;transition:--bite .45s cubic-bezier(.34,1.56,.64,1),transform .35s cubic-bezier(.22,1,.36,1);
+-webkit-mask-image:radial-gradient(circle calc(var(--bite)*var(--eat)) at calc(100% - 58px) -4px,#0000 98%,#000 100%),radial-gradient(circle calc(var(--bite)*var(--eat)) at calc(100% - 26px) 22px,#0000 98%,#000 100%),radial-gradient(circle calc(var(--bite)*var(--eat)) at calc(100% + 4px) 56px,#0000 98%,#000 100%),radial-gradient(circle calc(var(--bite)*.85*var(--eat)) at 100% 14px,#0000 98%,#000 100%);
+mask-image:radial-gradient(circle calc(var(--bite)*var(--eat)) at calc(100% - 58px) -4px,#0000 98%,#000 100%),radial-gradient(circle calc(var(--bite)*var(--eat)) at calc(100% - 26px) 22px,#0000 98%,#000 100%),radial-gradient(circle calc(var(--bite)*var(--eat)) at calc(100% + 4px) 56px,#0000 98%,#000 100%),radial-gradient(circle calc(var(--bite)*.85*var(--eat)) at 100% 14px,#0000 98%,#000 100%);
 -webkit-mask-composite:source-in;mask-composite:intersect}
-/* Eaten on arrival: whole until it scrolls into view, then one bite at a time from the corner outwards, with a small jolt per bite. */
-.will-bite .bitten:not([data-eaten]){--b1:0;--b2:0;--b3:0;--b4:0}
-.will-bite .bitten[data-eaten]{--t:calc(var(--wait,0s) + .3s);animation:bite1 .22s var(--t) both,bite2 .22s calc(var(--t) + .36s) both,bite3 .22s calc(var(--t) + .72s) both,bite4 .22s calc(var(--t) + 1.08s) both,jolt .36s var(--t) 4}
-@keyframes bite1{from{--b1:0}65%{--b1:1.2}to{--b1:1}}
-@keyframes bite2{from{--b2:0}65%{--b2:1.2}to{--b2:1}}
-@keyframes bite3{from{--b3:0}65%{--b3:1.2}to{--b3:1}}
-@keyframes bite4{from{--b4:0}65%{--b4:1.2}to{--b4:1}}
-@keyframes jolt{0%,70%,100%{translate:0 0;rotate:0deg}30%{translate:-3px 3px;rotate:-.5deg}}
+/* Eaten on arrival: whole until it scrolls into view, then one chomp with a small jolt. bites.js drops the crumbs when it ends. */
+.will-bite .bitten:not([data-eaten]){--eat:0}
+.will-bite .bitten[data-eaten]{animation:bite .26s calc(var(--wait,0s) + .35s) both,jolt .42s calc(var(--wait,0s) + .35s)}
+@keyframes bite{from{--eat:0}60%{--eat:1.18}to{--eat:1}}
+@keyframes jolt{0%,100%{translate:0 0;rotate:0deg}35%{translate:-4px 4px;rotate:-.7deg}}
+.crumb{position:absolute;z-index:40;pointer-events:none}
 a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform:rotate(-1deg) translateY(-4px)}
 .bites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .bite-card{display:flex;flex-direction:column;gap:12px;justify-content:space-between;min-height:250px;padding:30px 28px;border-radius:26px;background:#FFD21F;color:#131313;text-decoration:none}

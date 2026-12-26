@@ -20,8 +20,9 @@ site and its `/start` address are retired.
 `app.html` and copies the home page to `index.html`. Edit the bite cards in two places:
 `src/site/BiteBack.jsx` and `home/index.html`.
 
-**The bites.** Every `.bitten` card starts whole and loses four bites one at a time when it scrolls into view (`bite.css`, started by
-`src/site/bites.js`, or by the inline script on the home page). Add the class and it works; the CSS is copied in `home/index.html`.
+**The bites.** Every `.bitten` card starts whole, loses its corner in one chomp when it scrolls into view, and drops crumbs that fade.
+`src/site/bites.js` runs it on every page (`home/bites-entry.js` loads it on the home page). The CSS is in `bite.css`, copied in
+`home/index.html`.
 
 **The logo.** The nav logo is one vector drawing, also in two places: `src/site/Logo.jsx` (every other page) and the header of
 `home/index.html`. On the home page a small script ("Logo morph") draws that same logo large in the hero and folds it into the nav

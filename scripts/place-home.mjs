@@ -17,7 +17,7 @@ cpSync('home/assets', 'dist/home-assets', { recursive: true });
 cpSync('home/index.html', 'dist/index.html');
 
 await build({
-  entryPoints: { analytics: 'home/analytics-entry.js' },
+  entryPoints: { analytics: 'home/analytics-entry.js', bites: 'home/bites-entry.js' },
   outdir: 'dist/home-assets',
   bundle: true,
   splitting: true,
