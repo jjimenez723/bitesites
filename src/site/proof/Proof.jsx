@@ -7,7 +7,7 @@ import { projects } from '../../content/projects';
 import { caseStudies } from '../../content/work';
 import { trackInteraction } from '../../lib/analytics';
 import Film from '../Film';
-import { startDemo } from '../demo/demo';
+import { deskChatWith, startDemo } from '../demo/demo';
 import { startStory, storyMarkup } from '../story/story';
 import '../demo/demo.css';
 import '../story/story.css';
@@ -72,8 +72,9 @@ function SiteResults() {
 }
 
 /* ---- AI receptionists: the same Byte and Bit demo as /agents ---- */
-const loadByte = () => import('../../components/VoiceAIReceptionist');
-const Byte = lazy(() => loadByte().then(module => ({ default: module.VoiceAIReceptionist })));
+const loadByte = () => import('../../components/ByteCall');
+const Byte = lazy(() => loadByte().then(module => ({ default: module.ByteCall })));
+const frontDesk = () => import('../../lib/front-desk');
 const centre = element => { const box = element.getBoundingClientRect(); return { x: box.left + box.width / 2, y: box.top + box.height / 2 }; };
 function AgentDemo() {
   const navigate = useNavigate();
@@ -81,15 +82,17 @@ function AgentDemo() {
   const [chat, setChat] = useState(null);
   const demo = useRef(null);
   useEffect(() => startDemo(demo.current, {
-    onTalk: ({ scene, from }) => setVoice({ scene, origin: centre(from) }),
-    onChat: ({ scene, from, text }) => setChat({ scene, origin: centre(from), answer: text ? { label: text } : null }),
-    onWarm: who => { if (who === 'byte') { loadByte(); import('../../lib/byte-voice').then(({ loadVoiceAgent }) => loadVoiceAgent()); } },
+    onCall: ({ desk, from }) => setVoice({ desk, origin: centre(from) }),
+    onTalk: ({ from }) => setVoice({ origin: centre(from) }),
+    onChat: ({ from, text }) => setChat({ origin: centre(from), answer: text ? { label: text } : null }),
+    onDeskChat: deskChatWith(frontDesk),
+    onWarm: who => { if (who !== 'bit') { loadByte(); frontDesk().then(({ warmFrontDesk }) => warmFrontDesk()); } },
     onUse: trackInteraction
   }), []);
   return <>
     <div className="agents-demo"><div className="ab" ref={demo} /></div>
-    {voice && <Suspense fallback={null}><Byte open autoStart scene={voice.scene} origin={voice.origin} onClose={() => setVoice(null)} onBook={() => navigate('/book')} onComplete={() => navigate('/thank-you?source=byte', { replace: true })} /></Suspense>}
-    {chat && <BitChat scene={chat.scene} origin={chat.origin} initialAnswer={chat.answer} onNavigate={navigate} onClose={() => setChat(null)} />}
+    {voice && <Suspense fallback={null}><Byte desk={voice.desk} origin={voice.origin} onClose={() => setVoice(null)} onBook={() => navigate('/book')} onComplete={() => navigate('/thank-you?source=byte', { replace: true })} /></Suspense>}
+    {chat && <BitChat origin={chat.origin} initialAnswer={chat.answer} onNavigate={navigate} onClose={() => setChat(null)} />}
   </>;
 }
 

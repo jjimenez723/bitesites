@@ -214,3 +214,14 @@
 .book-day.open{background:#FFD21F;border-color:#131313;color:#131313}
 .book-day.selected,.book-day.open.selected{background:#131313;color:#F6F3EC}
 .book-time{border-width:2px;border-radius:999px}
+
+/* Times Byte is offering on a call, and the field she is typing into. */
+.book-day.offered:not(.selected) { box-shadow:inset 0 0 0 3px #131313; }
+.book-time.offered:not(.selected) { border-color:#171717; box-shadow:0 0 0 3px rgb(255,210,31); }
+.book-time.offered.selected { animation:bookPick .45s cubic-bezier(.34,1.56,.64,1); }
+.book-form label.typing input { border-color:#171717; box-shadow:0 0 0 3px rgb(255,210,31); }
+@keyframes bookPick { 40% { transform:scale(.92); } }
+@media (prefers-reduced-motion:reduce) { .book-time.offered.selected { animation:none; } }
+/* Keeps the confirmation inside the page on a phone, however long the video link is. */
+.book-page { grid-template-columns:minmax(0, 1fr); }
+.book-receipt dd { min-width:0; overflow-wrap:anywhere; }

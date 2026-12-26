@@ -15,6 +15,15 @@ import { bookConsultation, bookingErrorMessage, loadBookingSlots } from '../lib/
 import logo from '../site/mark.webp';
 import '../book.css';
 
+// When Byte is on a call, this page opens in a frame under her panel and she
+// works the calendar through `window.byteBooking` (see src/lib/byte-tour.js).
+// She shows what the server already decided; she cannot make a time bookable.
+const DEFAULT_HOST = 'jensy-jimenez';
+const HOME_ZONE = 'America/New_York';
+const byteCall = () => { try { return window.parent !== window ? window.parent.__byteBookingEvents || null : null; } catch { return null; } };
+const pause = ms => new Promise(resolve => window.setTimeout(resolve, ms));
+const dayOf = (ms, timezone) => new Intl.DateTimeFormat('en-CA', { timeZone: timezone || HOME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
+
 const WEEKDAY_INITIALS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
 /** `YYYY-MM-DD` for a local calendar cell. Never derived from an instant. */
@@ -50,7 +59,7 @@ function monthWindow(year, month) {
   return { fromMs: Math.max(first, Date.now()), toMs: next };
 }
 
-function MonthGrid({ year, month, days, selected, onSelect }) {
+function MonthGrid({ year, month, days, selected, offered, onSelect }) {
   const firstWeekday = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const todayKey = (() => {
@@ -75,6 +84,7 @@ function MonthGrid({ year, month, days, selected, onSelect }) {
         if (open) classes.push('open');
         if (key === selected) classes.push('selected');
         if (key === todayKey) classes.push('today');
+        if (offered.has(key)) classes.push('offered');
         return (
           <button
             key={key}
@@ -101,9 +111,9 @@ export default function Book() {
   const [meta, setMeta] = useState({
     timezone: '', durationMinutes: 0, meetingTitle: '', hostName: '', horizonEndMs: 0
   });
-  const [days, setDays] = useState({});
+  const [loadedDays, setDays] = useState({});
   const [hosts, setHosts] = useState([]);
-  const [hostId, setHostId] = useState('jensy-jimenez');
+  const [hostId, setHostId] = useState(DEFAULT_HOST);
   const requestVersion = useRef(0);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -116,13 +126,37 @@ export default function Book() {
   const [confirmed, setConfirmed] = useState(null);
 
   const detailsRef = useRef(null);
+  const timesRef = useRef(null);
+  const formRef = useRef(form);
+  const editTimer = useRef(0);
+  const [offered, setOffered] = useState([]);
+  const [offeredZone, setOfferedZone] = useState('');
+  const [typingField, setTypingField] = useState('');
+  // The slot and days Byte put up, which a calendar reload must not clear.
+  const byteSlot = useRef('');
+  const byteDays = useRef(new Set());
+  const zone = meta.timezone || offeredZone;
+
+  // Her times are open by definition, even while the month is still loading or
+  // when one of them is the slot she is already holding for this visitor.
+  const days = useMemo(() => {
+    if (!offered.length) return loadedDays;
+    const merged = { ...loadedDays };
+    for (const entry of offered) {
+      const key = dayOf(entry.startMs, zone);
+      const times = merged[key] || [];
+      if (!times.some(time => time.startMs === entry.startMs)) merged[key] = [...times, entry].sort((a, b) => a.startMs - b.startMs);
+    }
+    return merged;
+  }, [loadedDays, offered, zone]);
+  const offeredDays = useMemo(() => new Set(offered.map(entry => dayOf(entry.startMs, zone))), [offered, zone]);
 
   const fetchMonth = useCallback((year, month) => {
     const version = ++requestVersion.current;
     setLoading(true);
     setLoadError('');
     setDays({});
-    setSlot(null);
+    setSlot(current => current && current.slotId === byteSlot.current ? current : null);
     const { fromMs, toMs } = monthWindow(year, month);
     return loadBookingSlots({ fromMs, toMs, hostId })
       .then(data => {
@@ -130,7 +164,7 @@ export default function Book() {
         const next = {};
         for (const entry of data?.days || []) next[entry.date] = entry.slots;
         setDays(next);
-        setSelectedDate(current => next[current]?.length ? current : Object.keys(next).sort()[0] || '');
+        setSelectedDate(current => next[current]?.length || byteDays.current.has(current) ? current : Object.keys(next).sort()[0] || '');
         setHosts(data?.hosts || []);
         setLoadError(data?.availabilityError || '');
         setMeta({
@@ -184,13 +218,16 @@ export default function Book() {
     if (busy) return;
     setSelectedDate(key);
     setSlot(null);
+    byteSlot.current = '';
     setFormError('');
   };
 
   const pickTime = entry => {
     if (busy) return;
     setSlot(entry);
+    byteSlot.current = '';
     setFormError('');
+    byteCall()?.picked({ slotId: hostId === DEFAULT_HOST ? entry.slotId : '', host: meta.hostName, label: `${longDate(selectedDate)} at ${timeIn(entry.startMs, zone)}` });
     // The form is below the fold on a phone; move to it rather than leave the
     // visitor wondering whether the tap registered.
     window.requestAnimationFrame(() => {
@@ -198,7 +235,75 @@ export default function Book() {
     });
   };
 
-  const set = (field, value) => setForm(current => ({ ...current, [field]: value }));
+  const write = (field, value) => { formRef.current = { ...formRef.current, [field]: value }; setForm(formRef.current); };
+  const readForm = () => { const { website: _trap, ...details } = formRef.current; return Object.fromEntries(Object.entries(details).filter(([, value]) => value)); };
+  const set = (field, value) => {
+    write(field, value);
+    const call = byteCall();
+    if (!call) return;
+    window.clearTimeout(editTimer.current);
+    editTimer.current = window.setTimeout(() => call.edited(readForm()), 1200);
+  };
+
+  useEffect(() => {
+    if (!byteCall()) return undefined;
+    const goTo = startMs => {
+      const [year, month] = dayOf(startMs, zone).split('-').map(Number);
+      setCursor(current => current.year === year && current.month === month - 1 ? current : { year, month: month - 1 });
+    };
+    // Above the middle, because on a phone her panel covers the bottom third.
+    const showTimes = () => window.setTimeout(() => {
+      const box = timesRef.current?.getBoundingClientRect();
+      if (box) window.scrollTo({ top: Math.max(0, box.top + window.scrollY - window.innerHeight * 0.4), behavior: 'smooth' });
+    }, 250);
+    window.byteBooking = {
+      offer(slots, timezone) {
+        if (!slots.length) return;
+        setHostId(DEFAULT_HOST);
+        setOfferedZone(timezone || '');
+        setOffered(slots);
+        byteDays.current = new Set(slots.map(entry => dayOf(entry.startMs, timezone)));
+        byteSlot.current = '';
+        setSlot(null);
+        setConfirmed(null);
+        goTo(slots[0].startMs);
+        setSelectedDate(dayOf(slots[0].startMs, timezone));
+        showTimes();
+      },
+      async choose(entry) {
+        byteSlot.current = entry.slotId;
+        byteDays.current.add(dayOf(entry.startMs, zone));
+        setOffered(current => current.some(item => item.slotId === entry.slotId) ? current : [...current, entry]);
+        goTo(entry.startMs);
+        setSelectedDate(dayOf(entry.startMs, zone));
+        await pause(380);
+        setSlot(entry);
+        await pause(260);
+        detailsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      },
+      async fill(details) {
+        detailsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        for (const field of ['name', 'email', 'phone', 'company', 'notes']) {
+          const value = String(details?.[field] || '').trim();
+          if (!value || value === formRef.current[field]) continue;
+          setTypingField(field);
+          const step = Math.min(48, 1000 / value.length);
+          for (let end = 1; end <= value.length; end += 1) { write(field, value.slice(0, end)); await pause(step); }
+          await pause(140);
+        }
+        setTypingField('');
+        return readForm();
+      },
+      read: readForm,
+      confirm(result) {
+        if (result.email) write('email', result.email);
+        setConfirmed({ ...result, startMs: Date.parse(result.startIso || '') || result.startMs || offered.find(entry => entry.slotId === byteSlot.current)?.startMs || Date.now() });
+        window.scrollTo(0, 0);
+      },
+      failed: message => setFormError(message)
+    };
+    return () => { delete window.byteBooking; };
+  }, [zone, offered]);
 
   const submit = async event => {
     event.preventDefault();
@@ -206,8 +311,17 @@ export default function Book() {
     setBusy(true);
     setFormError('');
     try {
+      const call = byteCall();
+      // Byte is holding this very time for them, so it has to be confirmed through her.
+      if (call?.holds(slot.slotId)) {
+        const result = await call.submit(readForm());
+        if (!result.ok) throw new Error('That did not go through. Please try again.');
+        setConfirmed({ ...result, startMs: slot.startMs });
+        return;
+      }
       const result = await bookConsultation({ slotId: slot.slotId, hostId, ...form });
       setConfirmed({ ...result, startMs: slot.startMs });
+      call?.booked({ label: `${longDate(selectedDate)} at ${timeIn(slot.startMs, zone)}` });
     } catch (error) {
       setFormError(bookingErrorMessage(error, 'We could not complete that booking. Please try again.'));
       // A slot lost to someone else must disappear from the list, not sit there
@@ -245,13 +359,13 @@ export default function Book() {
             calendar invite. There is nothing to prepare.
           </p>
           <dl className="book-receipt">
-            <div><dt>With</dt><dd>{confirmed.hostName || meta.hostName}</dd></div>
+            <div><dt>With</dt><dd>{confirmed.hostName || meta.hostName || 'The BiteSites team'}</dd></div>
             <div><dt>When</dt><dd>
               {longDate(new Intl.DateTimeFormat('en-CA', {
-                timeZone: meta.timezone || undefined, year: 'numeric', month: '2-digit', day: '2-digit'
+                timeZone: zone || undefined, year: 'numeric', month: '2-digit', day: '2-digit'
               }).format(new Date(confirmed.startMs)))}
               {' at '}
-              {timeIn(confirmed.startMs, meta.timezone)} {zoneLabel(confirmed.startMs, meta.timezone)}
+              {timeIn(confirmed.startMs, zone)} {zoneLabel(confirmed.startMs, zone)}
             </dd></div>
             <div><dt>Length</dt><dd>{confirmed.durationMinutes || meta.durationMinutes} minutes</dd></div>
             <div><dt>Reference</dt><dd className="book-ref">{confirmed.confirmationRef}</dd></div>
@@ -315,7 +429,7 @@ export default function Book() {
               aria-label="Next month">›</button>
           </div>
 
-          {loadError ? <p className="book-error" role="status">{loadError}{' '}
+          {loadError && !offered.length ? <p className="book-error" role="status">{loadError}{' '}
             <button type="button" className="book-back" disabled={loading}
               onClick={() => fetchMonth(cursor.year, cursor.month)}>Try again</button>
           </p> : null}
@@ -325,6 +439,7 @@ export default function Book() {
             month={cursor.month}
             days={days}
             selected={selectedDate}
+            offered={offeredDays}
             onSelect={pickDate}
           />
 
@@ -343,23 +458,23 @@ export default function Book() {
             : null}
 
           {selectedDate ? (
-            <div className="book-times">
+            <div className="book-times" ref={timesRef}>
               <h2>{longDate(selectedDate)}</h2>
               <div className="book-time-list">
                 {times.map(entry => (
                   <button
                     key={entry.slotId}
                     type="button"
-                    className={`book-time${slot?.slotId === entry.slotId ? ' selected' : ''}`}
-                    aria-pressed={slot?.slotId === entry.slotId}
+                    className={`book-time${slot?.startMs === entry.startMs ? ' selected' : ''}${offered.some(item => item.startMs === entry.startMs) ? ' offered' : ''}`}
+                    aria-pressed={slot?.startMs === entry.startMs}
                     onClick={() => pickTime(entry)}
                   >
-                    {timeIn(entry.startMs, meta.timezone)}
+                    {timeIn(entry.startMs, zone)}
                   </button>
                 ))}
               </div>
-              {times.length && meta.timezone
-                ? <p className="book-hint">Times in {zoneLabel(times[0].startMs, meta.timezone)}.</p>
+              {times.length && zone
+                ? <p className="book-hint">Times in {zoneLabel(times[0].startMs, zone)}.</p>
                 : null}
             </div>
           ) : null}
@@ -367,19 +482,19 @@ export default function Book() {
           {slot ? (
             <form className="book-form" onSubmit={submit} ref={detailsRef}>
               <h2>
-                {longDate(selectedDate)} at {timeIn(slot.startMs, meta.timezone)}
+                {longDate(selectedDate)} at {timeIn(slot.startMs, zone)}
               </h2>
               <div className="book-form-grid">
-                <label className="full"><span>Name</span>
+                <label className={`full${typingField === 'name' ? ' typing' : ''}`}><span>Name</span>
                   <input required maxLength={160} autoComplete="name"
                     value={form.name} onChange={event => set('name', event.target.value)} /></label>
-                <label className="full"><span>Email</span>
+                <label className={`full${typingField === 'email' ? ' typing' : ''}`}><span>Email</span>
                   <input required type="email" maxLength={200} autoComplete="email"
                     value={form.email} onChange={event => set('email', event.target.value)} /></label>
-                <label><span>Phone <small>(optional)</small></span>
+                <label className={typingField === 'phone' ? 'typing' : undefined}><span>Phone <small>(optional)</small></span>
                   <input type="tel" maxLength={40} autoComplete="tel"
                     value={form.phone} onChange={event => set('phone', event.target.value)} /></label>
-                <label><span>Company <small>(optional)</small></span>
+                <label className={typingField === 'company' ? 'typing' : undefined}><span>Company <small>(optional)</small></span>
                   <input maxLength={200} autoComplete="organization"
                     value={form.company} onChange={event => set('company', event.target.value)} /></label>
                 <label className="full"><span>What would you like to cover? <small>(optional)</small></span>

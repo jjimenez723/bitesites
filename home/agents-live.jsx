@@ -3,8 +3,8 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { BitChat } from '../src/components/BitChat';
-import { VoiceAIReceptionist } from '../src/components/VoiceAIReceptionist';
-import { loadVoiceAgent } from '../src/lib/byte-voice';
+import { ByteCall } from '../src/components/ByteCall';
+import { warmFrontDesk } from '../src/lib/front-desk';
 
 const go = path => { window.location.href = path; };
 
@@ -16,10 +16,12 @@ function show(render) {
   root.render(render(close));
 }
 
-export const warmByte = loadVoiceAgent;
+export const warmByte = warmFrontDesk;
+export { chatFrontDesk } from '../src/lib/front-desk';
 
-export const openByte = ({ scene, origin }) => show(close => <VoiceAIReceptionist open autoStart scene={scene} origin={origin}
+/** With a desk, Byte plays its receptionist first. Without one she is herself. */
+export const openByte = ({ desk, origin }) => show(close => <ByteCall desk={desk} origin={origin}
   onClose={close} onBook={() => go('/book')} onComplete={() => go('/thank-you?source=byte')} />);
 
-export const openBit = ({ scene, origin, text }) => show(close => <BitChat scene={scene} origin={origin}
+export const openBit = ({ origin, text }) => show(close => <BitChat origin={origin}
   initialAnswer={text ? { label: text } : null} onNavigate={go} onClose={close} />);

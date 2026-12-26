@@ -61,7 +61,7 @@ export const revenueServices = [
     hook: ['Your phone gets answered.', 'Even when you can’t.'],
     heading: 'Custom voice AI receptionists and AI phone agents',
     description: 'Answer inbound calls and website chats, qualify inquiries, connect calendars, and hand off to your team.',
-    show: 'Pick your kind of business and press play. Byte takes the call, Bit takes the chat, and you see what lands on your phone. Then talk to them yourself.',
+    show: 'Pick a business and call it. Byte plays the receptionist, you play the customer, and you see exactly what the owner gets.',
     problem: ['Your team can’t answer while they’re helping a customer.', 'Common questions and booking requests keep coming in anyway, on the job and after closing.'],
     approach: 'BiteSites configures AI receptionists around your services, approved answers, qualification questions, calendars, and escalation rules. Voice AI agents handle phone conversations; chat agents help website visitors.',
     bullets: ['Inbound phone and website chat assistance', 'Calendar and CRM integrations', 'Approved business answers and human handoff rules'],

@@ -39,8 +39,9 @@ const ELEVENLABS_API_KEY = defineSecret('ELEVENLABS_API_KEY');
 const GOOGLE_CALENDAR_CREDENTIALS = defineSecret('GOOGLE_CALENDAR_CREDENTIALS');
 
 const SESSION_TTL_MS = 12 * 60_000;
-const MAX_SESSIONS_PER_HOUR = 5;
-const MAX_SESSIONS_PER_DAY = 12;
+// A role-play and the talk after it are two calls, so these are twice what one visitor needs.
+const MAX_SESSIONS_PER_HOUR = 10;
+const MAX_SESSIONS_PER_DAY = 24;
 const MAX_CONCURRENT_SESSIONS = 12;
 const MAX_TOOL_CALLS = 48;
 const HOUR_MS = 3600_000;
@@ -68,8 +69,8 @@ let cachedRuntime = null;
 const webRuntime = () => (cachedRuntime ||= buildByteWebRuntime());
 
 /** One single-use link to Byte's agent. */
-async function mintVoiceLink(apiKey) {
-  const query = new URLSearchParams({ agent_id: WEB_AGENT_IDS.byte });
+async function mintVoiceLink(apiKey, agentId = WEB_AGENT_IDS.byte) {
+  const query = new URLSearchParams({ agent_id: agentId });
   const response = await fetch(`https://api.elevenlabs.io/v1/convai/conversation/get-signed-url?${query}`, {
     headers: { 'xi-api-key': apiKey },
     signal: AbortSignal.timeout(8000)
@@ -150,6 +151,17 @@ export const byteWebSession = onRequest(
     }
     if (await concurrentSessions(db, nowMs) >= MAX_CONCURRENT_SESSIONS) {
       res.status(429).json({ error: 'at-capacity' });
+      return;
+    }
+
+    // The receptionist role-play has no server tools, so it gets a link and nothing else: no session,
+    // no token, no lead. It still spends minutes, so it still spends the visitor's quota.
+    const deskAgents = { front_desk: WEB_AGENT_IDS.desk, front_desk_chat: WEB_AGENT_IDS.deskChat };
+    const mode = text(req.body?.mode, 30);
+    if (mode in deskAgents) {
+      const deskAgent = deskAgents[mode] || 'not-synced-yet';
+      try { res.json({ signedUrl: await mintVoiceLink(apiKey, deskAgent) }); }
+      catch (error) { console.error('[front-desk] mint failed:', error?.message); res.status(502).json({ error: 'mint-failed' }); }
       return;
     }
 

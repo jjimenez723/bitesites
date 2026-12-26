@@ -351,7 +351,7 @@ export async function bookMeeting(db, { sessionRef, session, args, google, agent
     return { ...result, note: guidance[result.error] || 'The booking did not go through. Do not say it did.' };
   }
 
-  await syncAppointmentToGoogle(db, result.appointmentId, { client: google, settings })
+  const synced = await syncAppointmentToGoogle(db, result.appointmentId, { client: google, settings })
     .catch(error => console.warn(`${agent.logTag} calendar sync deferred`, error?.message));
 
   const appointment = {
@@ -378,6 +378,7 @@ export async function bookMeeting(db, { sessionRef, session, args, google, agent
     appointmentId: result.appointmentId,
     confirmationRef: result.confirmationRef,
     spoken: result.spoken,
+    meetUrl: synced?.meetUrl || '',
     leadId,
     note: 'Booked. Say the day and time back in plain speech, read the confirmation reference, and tell them a confirmation email is on its way to their inbox.'
   };
