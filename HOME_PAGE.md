@@ -39,7 +39,8 @@ pinned to the screen lands on the text whenever the script runs late.
 scrolling sinks the page through them to a small town on the ground; the sun stays put and the cloud layers pass it, so the light changes
 with height. Colours for each height are in `STOPS`: cool greys on top, brand yellow at the horizon, silver-white cloud edges with gold
 behind. The lit edges are worked out from the image on load, so a new cloud image needs no extra file. The room to scroll is `.js .hero` in
-`home/index.html` (80vh; less makes the trip faster). With reduced motion, or without WebGL, the hero is one still screen. The scroll comes
+`home/index.html` (80vh; less makes the trip faster). With reduced motion, or without WebGL or a
+graphics chip, the hero is one still screen. The scroll comes
 from `feat/sunrise-descent`, whose red repaint of the site was not taken.
 
 **The headshots** in the team section (`home/assets/headshot-*.webp`) are AI-made from Jensy's and Jonathan's own posts (GPT Image 2,

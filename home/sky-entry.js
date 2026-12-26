@@ -8,7 +8,8 @@
   const hero = canvas.closest('.hero');
   const copy = hero.querySelector('.wrap');
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
+  // failIfMajorPerformanceCaveat: without a graphics chip this blocks the page for half a second, so those get the still sky.
+  const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: true });
   const giveUp = () => { canvas.style.display = 'none'; hero.classList.add('no-sink'); };
   if (!gl) { giveUp(); return; }
 
