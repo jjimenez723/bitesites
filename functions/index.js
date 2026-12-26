@@ -1485,10 +1485,6 @@ export const importVoiceHistory = onRequest(
 
 // =================================================== Accounts, pricing, email
 
-// Pricing is deliberately server-side. A signed-out visitor receives no prices
-// in the HTML or JavaScript bundle; authenticated users fetch this object through
-// getServicePricing after Firebase has verified their ID token.
-
 const emailEnvironment = () => ({
   from: process.env.RESEND_FROM_EMAIL || 'BiteSites <jensy@bitesites.org>',
   admin: process.env.ADMIN_NOTIFICATION_EMAIL || 'jensy@bitesites.org',
@@ -1878,14 +1874,6 @@ export const sendMeetingBookedEmails = onDocumentWritten(
         reference: event.params.appointmentId, notify: false
       });
     }
-  }
-);
-
-export const getServicePricing = onCall(
-  { enforceAppCheck: true, maxInstances: 20 },
-  request => {
-    if (!request.auth?.uid) throw new HttpsError('unauthenticated', 'Create an account or sign in to see pricing.');
-    return { pricing: SERVICE_PRICING };
   }
 );
 
@@ -2712,7 +2700,6 @@ export {
   getQuestionnaireSession,
   submitQuestionnaire
 } from './questionnaire.js';
-import { SERVICE_PRICING } from './service-pricing.js';
 // Role management — the only place a role may change from the browser
 // ---------------------------------------------------------------------------
 //

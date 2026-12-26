@@ -215,7 +215,7 @@ test('the field guide quotes only published prices and covers every practice obj
   const priced = guide.services.flatMap(service => service.prices).filter(line => /\$/.test(line));
   assert.ok(priced.length >= 6);
   for (const line of priced) {
-    const [, amount] = line.match(/(from \$[\d,]+(?:\/mo)?)/i) || [];
+    const [, amount] = line.match(/(from \$.+)$/i) || [];
     assert.ok(amount && published.some(entry => entry.endsWith(amount.toLowerCase())), line);
   }
   assert.match(guide.priceNote, /custom/i);

@@ -1,0 +1,8 @@
+// One-tap answers for "What do you need?" on the quote form: [button, the line it adds].
+export const quotePresets = {
+  '': [['More calls', 'I want more calls and quote requests.'], ['Stop missing calls', 'I want to stop missing calls.'], ['Get found on Google', 'I want to show up when people nearby search on Google.'], ['A better website', 'I need a better website.'], ['Post for me', 'I want someone to handle my social media.']],
+  web: [['Redesign my site', 'I want to redesign my current website.'], ['First website', 'I don’t have a website yet.'], ['Online booking', 'I need online booking.'], ['Online ordering', 'I need online ordering.'], ['Quote requests', 'I want visitors to be able to request a quote.']],
+  receptionist: [['After-hours calls', 'I need calls answered after hours.'], ['Busy-line calls', 'I need calls answered when my team is busy.'], ['Book appointments', 'It should book appointments on my calendar.'], ['English and Spanish', 'It should speak English and Spanish.'], ['Send me the details', 'Send me the details from every call.']],
+  growth: [['Google Maps', 'I want to show up on Google Maps.'], ['ChatGPT and AI', 'I want ChatGPT and other AI tools to recommend us.'], ['Run my ads', 'I want help running ads.'], ['Track my leads', 'I want to know where my leads come from.'], ['More reviews', 'I want more Google reviews.']],
+  social: [['Post every week', 'I need someone to post every week.'], ['Edit my videos', 'I have videos that need editing.'], ['Instagram', 'Instagram is my main focus.'], ['TikTok', 'TikTok is my main focus.'], ['Reply to comments', 'I want help replying to comments and messages.']]
+};
