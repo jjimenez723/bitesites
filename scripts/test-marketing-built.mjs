@@ -69,7 +69,7 @@ try {
   await interactive.getByRole('radio', { name: /Just me/ }).waitFor();
   await interactive.goto(base + '/pricing');
   await interactive.getByRole('button', { name: 'Get my exact quote for Growth Site' }).click();
-  assert.equal(await interactive.getByLabel('Package').inputValue(), 'Growth Site');
+  assert.equal(await interactive.locator('input[name=plan]:checked').inputValue(), 'Growth Site');
   assert.deepEqual(errors, [], 'Built client mounts and runs without uncaught errors');
   console.log(`PASS: Home, pricing, ${revenueServices.length} service pages, FAQ and utility URLs have correct metadata; marketing content and ${faqItems.length} FAQ answers work without JavaScript; structured data, asset paths, robots and sitemap verified; built form and pricing quote form work.`);
 } finally {

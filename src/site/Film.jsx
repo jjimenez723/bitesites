@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 // Cloudflare in front of bitesites.org ignores range requests, which Safari needs for video (see HOME_PAGE.md).
-const media = typeof location !== 'undefined' && /(^|\.)bitesites\.org$/.test(location.hostname) ? 'https://bitesites-org.web.app' : '';
+export const mediaHost = typeof location !== 'undefined' && /(^|\.)bitesites\.org$/.test(location.hostname) ? 'https://bitesites-org.web.app' : '';
 
 /** A client film from home/assets (film-<name>.mp4). Plays muted while it is on screen; the button starts it over with sound. */
 export default function Film({ name, label }) {
@@ -12,7 +12,7 @@ export default function Film({ name, label }) {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const watcher = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
-        if (!element.src) element.src = `${media}/home-assets/film-${name}.mp4`;
+        if (!element.src) element.src = `${mediaHost}/home-assets/film-${name}.mp4`;
         if (!still) element.play().catch(() => {});
       } else { element.pause(); element.muted = true; setSound(false); }
     }, { threshold: 0.2 });

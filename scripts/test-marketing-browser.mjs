@@ -223,7 +223,7 @@ try {
   }
   await page.getByRole('tab', { name: 'AI Receptionist' }).click();
   await page.getByRole('button', { name: 'Get my exact quote for AI Receptionist' }).click();
-  assert.equal(await page.getByLabel('Package').inputValue(), 'AI Receptionist');
+  assert.equal(await page.locator('input[name=plan]:checked').inputValue(), 'AI Receptionist');
   await page.goto(base + '/#start');
   assert.equal(await page.locator('.project-service').count(), 4);
   assert.deepEqual(errors, [], 'No uncaught browser errors');

@@ -1,8 +1,11 @@
-import React, { useEffect, useRef } from 'react';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { SERVICE_PRICING } from '../../functions/service-pricing.js';
-import { trackEvent } from '../lib/analytics';
+import { trackEvent, trackInteraction } from '../lib/analytics';
 
 export const priceTabs = [['web', 'Websites'], ['receptionist', 'AI Receptionist'], ['growth', 'Local Growth'], ['social', 'Social']];
+
+const PriceProof = lazy(() => import('./PriceProof'));
+const seeIt = { web: 'View our work', receptionist: 'See it in action', growth: 'See a case study', social: 'See accounts we manage' };
 
 // "From $1,500 setup + $300/mo" reads as a small "From", a big number, then the rest.
 function Price({ price }) {
@@ -11,8 +14,11 @@ function Price({ price }) {
   return <p className="plan-price"><span>From </span><strong>{amount}</strong><span>{rest}</span></p>;
 }
 
-export default function PriceList({ tab, setTab, onQuote }) {
+export default function PriceList({ tab, setTab, onQuote, onProof }) {
   const tabRefs = useRef({});
+  const [open, setOpen] = useState(false);
+  const showProof = next => { setOpen(next); onProof?.(next); };
+  const pick = key => { setTab(key); if (key !== tab) showProof(false); };
   useEffect(() => { trackEvent('pricing_view', { service: tab, step: 'packages_visible' }); }, [tab]);
 
   const move = event => {
@@ -21,14 +27,18 @@ export default function PriceList({ tab, setTab, onQuote }) {
     event.preventDefault();
     const at = priceTabs.findIndex(([key]) => key === tab);
     const next = priceTabs[(at + step + priceTabs.length) % priceTabs.length][0];
-    setTab(next);
+    pick(next);
     tabRefs.current[next]?.focus();
   };
 
   return <div className="price-list">
+    <div className="price-bar">
     <div className="price-tabs" role="tablist" aria-label="Services" onKeyDown={move}>
-      {priceTabs.map(([key, label]) => <button key={key} type="button" role="tab" id={`tab-${key}`} aria-controls={`prices-${key}`} aria-selected={tab === key} tabIndex={tab === key ? 0 : -1} ref={node => { tabRefs.current[key] = node; }} onClick={() => setTab(key)}>{label}</button>)}
+      {priceTabs.map(([key, label]) => <button key={key} type="button" role="tab" id={`tab-${key}`} aria-controls={`prices-${key}`} aria-selected={tab === key} tabIndex={tab === key ? 0 : -1} ref={node => { tabRefs.current[key] = node; }} onClick={() => pick(key)}>{label}</button>)}
     </div>
+    <button type="button" className={`btn sm see-it${open ? ' ghost' : ''}`} aria-expanded={open} aria-controls="price-proof" onClick={() => { if (!open) trackInteraction(`Pricing: ${seeIt[tab]}`); showProof(!open); }}>{open ? 'Back to prices' : seeIt[tab]}<span aria-hidden="true">{open ? '×' : '→'}</span></button>
+    </div>
+    <div id="price-proof" className="price-proof sv-proof" hidden={!open}>{open && <Suspense fallback={<p className="price-proof-wait">Loading…</p>}><PriceProof service={tab} /></Suspense>}</div>
     {/* Every panel is in the HTML, so search engines and AI can read all four. */}
     {priceTabs.map(([key, label]) => {
       const plans = SERVICE_PRICING[key].filter(plan => plan[4] !== 'addon');
