@@ -28,7 +28,7 @@ body:has(.site){margin:0;background:#F6F3EC;color:#131313;font:400 17px/1.55 'Br
 /* header and footer */
 .site-nav{position:sticky;top:0;z-index:50;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px 20px;padding:11px 24px;background:rgba(246,243,236,.95)}
 .site-brand{display:block;color:var(--ink)}
-.site-logo{display:block;width:162px;height:48px;fill:currentColor}
+.site-logo{display:block;width:162px;height:48px;overflow:visible;pointer-events:none;fill:currentColor}
 .site-cta{justify-self:end;white-space:nowrap}
 .site-nav nav{display:flex;flex-wrap:wrap;gap:4px 24px;font-size:14px;font-weight:600}
 .site-nav nav a{text-decoration:none}

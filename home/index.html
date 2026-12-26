@@ -146,11 +146,6 @@ summary::after{content:"+";position:absolute;right:4px;top:50%;translate:0 -50%;
 details[open] summary::after{rotate:45deg}
 details p{padding:0 0 24px;max-width:70ch;color:var(--mute)}
 /* close */
-.close{text-align:center;padding:clamp(104px,13vw,180px) 0 150px}
-.close h2{margin:0 auto 34px;max-width:14ch;font-size:clamp(40px,8vw,120px)}
-.social{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin-top:40px;font-size:15px}
-.social+.foot{margin-top:28px}
-.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:70px;padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--mute);text-align:left}
 .tag{position:fixed;left:14px;bottom:14px;z-index:40;font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:6px 10px;border-radius:999px}
 @property --bite{syntax:'<length>';inherits:false;initial-value:26px}
 /* --eat is how much of the bite has been taken, 0 to 1. It is always 1 without JavaScript or with reduced motion. */
@@ -202,6 +197,7 @@ a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform
 .fab.away{opacity:0;visibility:hidden;transform:translateY(14px)}
 @media (max-width:700px){.fab{left:12px;right:12px;bottom:var(--fab-b,12px);justify-content:center}.nav>.btn{display:none}.tag{bottom:calc(var(--fab-b,12px) + 68px)}}
 </style>
+<style data-inline="src/site/foot.css"></style>
 <script id="site-structured-data" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["Organization","ProfessionalService"],"@id":"https://bitesites.org/#organization","name":"BiteSites","url":"https://bitesites.org/","logo":"https://bitesites.org/apple-touch-icon.png","image":"https://bitesites.org/og-cover-v3.jpg","description":"Based in New Jersey, BiteSites helps local businesses nationwide find where they lose customers, then builds the websites, visibility, response, follow-up, and tracking systems to close those gaps.","disambiguatingDescription":"BiteSites (bitesites.org) is a New Jersey company and is not affiliated with bitesites.com or bite-sites.com.","legalName":"BiteSites LLC","telephone":"+12018093049","email":"jensy@bitesites.org","areaServed":[{"@type":"State","name":"New Jersey"},{"@type":"State","name":"New York"},{"@type":"Country","name":"United States"}],"address":{"@type":"PostalAddress","addressLocality":"Wood-Ridge","addressRegion":"NJ","addressCountry":"US"},"knowsAbout":["AI consulting","Voice AI receptionists","AI chat agents","Missed-call and lead recovery","Local SEO","Website development","Follow-up automation","CRM integration","Lead tracking and revenue attribution","Generative engine optimization"],"sameAs":["https://www.instagram.com/bitesitesorg/","https://www.facebook.com/bitesitesorg","https://www.linkedin.com/company/bitesites-org/","https://www.tiktok.com/@bitesitesorg","https://x.com/bitesitesorg"]},{"@type":"WebSite","@id":"https://bitesites.org/#website","name":"BiteSites","url":"https://bitesites.org/","description":"Based in New Jersey, BiteSites helps local businesses nationwide find where they lose customers, then builds the websites, visibility, response, follow-up, and tracking systems to close those gaps.","publisher":{"@id":"https://bitesites.org/#organization"}},{"@type":"Service","@id":"https://bitesites.org/services/lead-recovery#service","name":"Lead recovery","serviceType":"Missed-call and lead recovery for local businesses","description":"Connect missed calls, website inquiries, and open estimates to a clear response and follow-up process.","provider":{"@id":"https://bitesites.org/#organization"},"url":"https://bitesites.org/services/lead-recovery","areaServed":"US"},{"@type":"Service","@id":"https://bitesites.org/services/websites-local-seo#service","name":"Websites & local visibility","serviceType":"Websites and local SEO built around your next customer","description":"Make your services easier to discover, your work easier to trust, and your business easier to contact.","provider":{"@id":"https://bitesites.org/#organization"},"url":"https://bitesites.org/services/websites-local-seo","areaServed":"US"},{"@type":"Service","@id":"https://bitesites.org/services/ai-receptionists#service","name":"AI receptionists","serviceType":"Custom voice AI receptionists and AI phone agents","description":"Answer inbound calls and website chats, qualify inquiries, connect calendars, and hand off to your team.","provider":{"@id":"https://bitesites.org/#organization"},"url":"https://bitesites.org/services/ai-receptionists","areaServed":"US"},{"@type":"Service","@id":"https://bitesites.org/services/follow-up-automation#service","name":"Follow-up & automation","serviceType":"Follow-up automation and CRM workflows for local businesses","description":"Keep estimates, appointments, and customer conversations moving without relying on someone to remember every task.","provider":{"@id":"https://bitesites.org/#organization"},"url":"https://bitesites.org/services/follow-up-automation","areaServed":"US"},{"@type":"Service","@id":"https://bitesites.org/services/revenue-tracking#service","name":"Tracking & attribution","serviceType":"Lead tracking and revenue attribution for local businesses","description":"Connect your marketing activity to inquiries, appointments, customer outcomes, and revenue where the data is available.","provider":{"@id":"https://bitesites.org/#organization"},"url":"https://bitesites.org/services/revenue-tracking","areaServed":"US"},{"@type":"Service","@id":"https://bitesites.org/services/ai-consulting#service","name":"AI consulting","serviceType":"AI consulting for local and small businesses","description":"Get a clear plan for where AI fits your business, what it should do, and what it will take to run, before you buy a tool.","provider":{"@id":"https://bitesites.org/#organization"},"url":"https://bitesites.org/services/ai-consulting","areaServed":"US"}]}</script>
 <script>/* bitten cards start whole and get eaten on scroll: see bite.css */if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('will-bite')</script>
 </head>
@@ -210,7 +206,7 @@ a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform
 <a class="skip" href="#system">Skip to content</a>
 <header class="nav">
   <nav aria-label="Main"><a href="/services">Services</a><a href="/pricing">Pricing</a><a href="#work">Work</a><a href="#team">Team</a><a href="/faq">FAQ</a></nav>
-  <a class="brand" id="brand" href="#top" aria-label="BiteSites, back to top"><svg viewBox="0 0 162 48" aria-hidden="true" focusable="false"><g transform="translate(-1.753 -57.098) scale(0.33101)"><path transform="translate(5.5 172.5) scale(.77)" d="M0 91.95L44.56 63.91A24.369 24.369 0 0 0 81.74 41.15A24.369 24.369 0 0 0 115.97 18.97L146.11 0V20.78L60.63 92.64L146.11 166.88V188.33Z"/><path transform="translate(382 172.5) scale(.77)" d="M0 188.33V167.55L85.48 95.69L0 21.45V0L146.11 96.38Z"/><path transform="translate(97.49 36.55) scale(.604)" d="M59.13 315H91.29A6.2 6.2 0 0 1 97.49 321.2V334.8A6.2 6.2 0 0 1 95.85 339A6.2 6.2 0 0 1 97.49 343.2V356.8A6.2 6.2 0 0 1 91.29 363H59.13ZM65.28 319.25V337H91.34V319.25ZM65.28 341V359H91.34V341ZM111.13 315H117.28V363H111.13ZM127.67 315H166.09V319.25H149.96V363H143.79V319.25H127.67ZM176.37 315H208.57V319.25H182.53V337H208.57V341H182.53V359H208.57V363H176.37ZM239.4 310.9H244.39V379.5H239.4ZM257.64 310.9H262.63V379.5H257.64ZM326 332.25V321.2A6.2 6.2 0 0 0 319.8 315H293.81A6.2 6.2 0 0 0 287.61 321.2V334.8A6.2 6.2 0 0 0 293.81 341H319.85V359H293.76V345.75H287.61V356.8A6.2 6.2 0 0 0 293.81 363H319.8A6.2 6.2 0 0 0 326 356.8V343.2A6.2 6.2 0 0 0 319.8 337H293.76V319.25H319.85V332.25ZM329.13 315H405.57V319.25H379.53V337H405.57V341H379.53V359H405.57V363H373.37V319.25H357.47V363H351.31V319.25H335.28V363H329.13ZM447 332.25V321.2A6.2 6.2 0 0 0 440.8 315H414.81A6.2 6.2 0 0 0 408.61 321.2V334.8A6.2 6.2 0 0 0 414.81 341H440.85V359H414.76V345.75H408.61V356.8A6.2 6.2 0 0 0 414.81 363H440.8A6.2 6.2 0 0 0 447 356.8V343.2A6.2 6.2 0 0 0 440.8 337H414.76V319.25H440.85V332.25Z"/></g></svg></a>
+  <a class="brand" id="brand" href="#top" aria-label="BiteSites, back to top"><svg viewBox="0 0 162 48" aria-hidden="true" focusable="false"><g transform="translate(-1.753 -57.098) scale(0.33101)"><path transform="translate(5.5 172.5) scale(.77)" d="M0 91.95L44.56 63.91A24.369 24.369 0 0 0 81.74 41.15A24.369 24.369 0 0 0 115.97 18.97L146.11 0V20.78L60.63 92.64L146.11 166.88V188.33Z"/><path transform="translate(382 172.5) scale(.77)" d="M0 188.33V167.55L85.48 95.69L0 21.45V0L146.11 96.38Z"/><g><path transform="translate(97.49 36.55) scale(.604)" d="M59.13 315H91.29A6.2 6.2 0 0 1 97.49 321.2V334.8A6.2 6.2 0 0 1 95.85 339A6.2 6.2 0 0 1 97.49 343.2V356.8A6.2 6.2 0 0 1 91.29 363H59.13ZM65.28 319.25V337H91.34V319.25ZM65.28 341V359H91.34V341ZM111.13 315H117.28V363H111.13ZM127.67 315H166.09V319.25H149.96V363H143.79V319.25H127.67ZM176.37 315H208.57V319.25H182.53V337H208.57V341H182.53V359H208.57V363H176.37ZM239.4 310.9H244.39V379.5H239.4ZM257.64 310.9H262.63V379.5H257.64ZM326 332.25V321.2A6.2 6.2 0 0 0 319.8 315H293.81A6.2 6.2 0 0 0 287.61 321.2V334.8A6.2 6.2 0 0 0 293.81 341H319.85V359H293.76V345.75H287.61V356.8A6.2 6.2 0 0 0 293.81 363H319.8A6.2 6.2 0 0 0 326 356.8V343.2A6.2 6.2 0 0 0 319.8 337H293.76V319.25H319.85V332.25ZM329.13 315H405.57V319.25H379.53V337H405.57V341H379.53V359H405.57V363H373.37V319.25H357.47V363H351.31V319.25H335.28V363H329.13ZM447 332.25V321.2A6.2 6.2 0 0 0 440.8 315H414.81A6.2 6.2 0 0 0 408.61 321.2V334.8A6.2 6.2 0 0 0 414.81 341H440.85V359H414.76V345.75H408.61V356.8A6.2 6.2 0 0 0 414.81 363H440.8A6.2 6.2 0 0 0 447 356.8V343.2A6.2 6.2 0 0 0 440.8 337H414.76V319.25H440.85V332.25Z"/></g></g></svg></a>
   <a class="btn sm" href="/audit">Get my free revenue audit</a>
 </header>
 
@@ -220,35 +216,7 @@ a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform
   <div class="wrap">
     <div class="hero-mark" id="heroMark" aria-hidden="true"></div>
     <noscript><style>.hero-mark{display:none}</style></noscript>
-    <script>
-    /* Logo morph. At the top of the page the nav logo is drawn big in the hero; as you scroll it folds into the
-       one-line logo in the nav, with the same drawing and poses as the BiteSites footer mark (vendored credit footer).
-       - The logo's bottom edge scrolls with the page, so it reaches the nav without ever crossing the text below it.
-       - Letters shrink before the arrows come down beside them (ts/as finish at .6), so the two never touch. */
-    (function(){
-      var brand=document.getElementById('brand'),slot=document.getElementById('heroMark'),g=brand.querySelector('g'),part=g.children;
-      var calm=matchMedia('(prefers-reduced-motion: reduce)'),NAV=48/145.01,box,home,tick=0,last=-1;
-      function ease(a,b,v){v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)}
-      function mix(a,b,t){return a+(b-a)*t}
-      function put(el,x,y,s){el.setAttribute('transform','translate('+x.toFixed(2)+' '+y.toFixed(2)+') scale('+s.toFixed(4)+')')}
-      function measure(){var b=brand.getBoundingClientRect(),r=slot.getBoundingClientRect();box={x:b.left,y:b.top,b:b.bottom};home={w:r.width,t:r.top+scrollY,b:r.bottom+scrollY,x:r.left+r.width/2};last=-1;draw()}
-      function draw(){
-        tick=0;
-        var y=scrollY,p=Math.min(1,Math.max(0,y/(home.b-box.b)));
-        if(calm.matches)p=home.t-y<box.b+8?1:0; /* reduced motion: one clean switch */
-        if(p===1&&last===1)return;last=p;
-        var e=ease(0,1,p),q=ease(0,.6,p),S=mix(home.w/455,NAV,e),as=mix(1.273,.77,q),ay=mix(38.5,172.5,e),ts=mix(1,.604,q),tc=mix(338.5,241,e);
-        var low=Math.max(ay+188.33*as,tc+41*ts),bottom=p===1?box.b:home.b-y;
-        put(part[0],mix(22.5,5.5,q),ay,as);put(part[1],mix(291.5,382,q),ay,as);put(part[2],mix(252.5,250,e)-252.5*ts,tc-338.5*ts,ts);
-        put(g,mix(home.x,box.x+81,e)-box.x-250*S,bottom-box.y-low*S,S);
-      }
-      function ask(){if(!tick)tick=requestAnimationFrame(draw)}
-      measure();
-      addEventListener('scroll',ask,{passive:true});addEventListener('resize',measure);addEventListener('load',measure);
-      if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measure);
-      if(calm.addEventListener)calm.addEventListener('change',measure);
-    })();
-    </script>
+    <script data-inline="home/logo-entry.js"></script>
     <p class="swap" aria-live="off">BiteSites builds revenue systems for local businesses.<br>Right now: <b id="swapWord">Websites</b></p>
     <h1 class="rv">Stop losing <em>leads.</em> Turn more inquiries into customers.</h1>
     <p class="sub rv">BiteSites builds the digital systems local businesses use to get found, answer faster, follow up automatically, book more work, and track what actually drives revenue.</p>
@@ -372,15 +340,17 @@ a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform
 </section>
 </main>
 
-<footer class="close" id="contact">
-  <div class="wrap">
-    <p class="cap rv">Find the gap</p>
-    <h2 class="rv" style="margin-top:14px">Where is your next customer <i>slipping away?</i></h2>
-    <p class="rv"><a class="btn" href="/audit">Get my free revenue audit <span aria-hidden="true">→</span></a></p>
-    <p class="rv" style="margin-top:18px"><a class="tl" href="mailto:jensy@bitesites.org">jensy@bitesites.org</a></p>
-    <p class="rv" style="margin-top:8px;font-size:14px;color:var(--mute)">The introductory review is free, with no purchase commitment.</p>
-    <nav class="social" aria-label="BiteSites on social media"><a class="tl" href="https://www.instagram.com/bitesitesorg/" target="_blank" rel="me noopener">Instagram</a><a class="tl" href="https://www.facebook.com/bitesitesorg" target="_blank" rel="me noopener">Facebook</a><a class="tl" href="https://www.linkedin.com/company/bitesites-org/" target="_blank" rel="me noopener">LinkedIn</a><a class="tl" href="https://www.tiktok.com/@bitesitesorg" target="_blank" rel="me noopener">TikTok</a><a class="tl" href="https://x.com/bitesitesorg" target="_blank" rel="me noopener">X</a></nav>
-    <div class="foot"><span>BiteSites · <a class="tl" href="/new-york-new-jersey">Based in New Jersey</a>, serving businesses nationwide · <a class="tl" href="tel:+12018093049">(201) 809-3049</a></span><span><a class="tl" href="/faq">FAQ</a> · <a class="tl" href="/pricing">Pricing</a> · <a class="tl" href="/book">Book a consultation</a> · <a class="tl" href="/privacy">Privacy</a> · <a class="tl" href="/terms">Terms</a></span></div>
+<footer class="close foot-scene" id="contact">
+  <div class="foot-panel">
+    <div class="foot-mark" aria-hidden="true"></div>
+    <div class="foot-body">
+      <p class="cap">Find the gap</p>
+      <h2>Where is your next customer <i>slipping away?</i></h2>
+      <a class="btn" href="/audit">Get my free revenue audit <span aria-hidden="true">→</span></a>
+      <p class="foot-note">The introductory review is free, with no purchase commitment.</p>
+      <nav class="foot-links" aria-label="BiteSites on social media"><a class="tl" href="https://www.instagram.com/bitesitesorg/" target="_blank" rel="me noopener">Instagram</a><a class="tl" href="https://www.facebook.com/bitesitesorg" target="_blank" rel="me noopener">Facebook</a><a class="tl" href="https://www.linkedin.com/company/bitesites-org/" target="_blank" rel="me noopener">LinkedIn</a><a class="tl" href="https://www.tiktok.com/@bitesitesorg" target="_blank" rel="me noopener">TikTok</a><a class="tl" href="https://x.com/bitesitesorg" target="_blank" rel="me noopener">X</a></nav>
+      <div class="foot-legal"><span><span>BiteSites · <a class="tl" href="/new-york-new-jersey">Based in New Jersey</a>, serving businesses nationwide</span><a class="tl" href="tel:+12018093049">(201) 809-3049</a><a class="tl" href="mailto:jensy@bitesites.org">jensy@bitesites.org</a></span><span><a class="tl" href="/faq">FAQ</a><a class="tl" href="/pricing">Pricing</a><a class="tl" href="/book">Book a consultation</a><a class="tl" href="/privacy">Privacy</a><a class="tl" href="/terms">Terms</a></span></div>
+    </div>
   </div>
 </footer>
 
@@ -498,9 +468,9 @@ a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform
 <a class="btn fab away" id="fab" href="/audit">Get my free revenue audit <span aria-hidden="true">→</span></a>
 <script>
 (function(){
-  var fab=document.getElementById('fab'), first=document.querySelector('.hero .btn'), last=document.querySelector('.close .btn'), tick=0;
+  var fab=document.getElementById('fab'), first=document.querySelector('.hero .btn'), last=document.querySelector('.close'), tick=0;
   function seen(el){if(!el)return false;var r=el.getBoundingClientRect();return r.bottom>60&&r.top<window.innerHeight}
-  /* shows once the headline's own button has scrolled away; steps aside for the closing one */
+  /* shows once the headline's own button has scrolled away; steps aside for the footer, which has its own */
   function set(){tick=0;var past=!first||first.getBoundingClientRect().bottom<60;fab.classList.toggle('away',!past||seen(last))}
   function ask(){if(!tick)tick=requestAnimationFrame(set)}
   addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);set();

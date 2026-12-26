@@ -5,7 +5,9 @@ import { BitChat } from '../components/BitChat';
 import { socialProfiles } from '../content/social';
 import Logo from './Logo';
 import { startBites } from './bites';
+import { startLogo } from './logo-morph';
 import './site.css';
+import './foot.css';
 import '../bit.css';
 import '../agent-duo.css';
 import '../conversation-rating.css';
@@ -23,33 +25,41 @@ function Chat() {
   </>;
 }
 
+function FootLinks({ social, legal, email = false }) {
+  return <>
+    <nav className={social} aria-label="BiteSites on social media">{socialProfiles.map(({ key, label, url }) => <a className="tl" key={key} href={url} target="_blank" rel="me noopener">{label}</a>)}</nav>
+    <div className={legal}>
+      <span><span className="foot-line">© 2026 BiteSites · <Link to="/new-york-new-jersey">Based in New Jersey</Link>, serving businesses nationwide</span><a href="tel:+12018093049">(201) 809-3049</a>{email && <a href="mailto:jensy@bitesites.org">jensy@bitesites.org</a>}</span>
+      <span><a href="/#work">Work</a><a href="/#team">Team</a><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></span>
+    </div>
+  </>;
+}
+
 export default function Layout({ children, close = true, chat = true }) {
   const { pathname } = useLocation();
   const main = useRef(null);
+  const brand = useRef(null);
   useEffect(() => startAnalytics(), []);
   useEffect(() => startBites(main.current), []);
+  useEffect(() => startLogo({ brand: brand.current }), []);
   return <div className="site">
     <header className="site-nav">
       <nav aria-label="Main">{links.map(([label, to]) => <Link key={to} to={to} aria-current={pathname === to ? 'page' : undefined}>{label}</Link>)}</nav>
-      <a className="site-brand" href="/" aria-label="BiteSites home"><Logo /></a>
+      <a className="site-brand" ref={brand} href="/" aria-label="BiteSites home"><Logo /></a>
       <Link className="btn sm site-cta" to="/audit"><span>{AUDIT_LABEL}</span></Link>
     </header>
     <main className="site-main" ref={main}>{children}</main>
-    <footer className="site-close">
-      <div className="wrap">
-        {close && <>
+    {close ? <footer className="foot-scene">
+      <div className="foot-panel">
+        <div className="foot-mark" aria-hidden="true" />
+        <div className="foot-body">
           <p className="cap">Is something biting at your business?</p>
           <h2>Now it’s time to <i>bite back.</i></h2>
           <Link className="btn" to="/audit">{AUDIT_LABEL} <span aria-hidden="true">→</span></Link>
-          <p style={{ marginTop: 18 }}><a className="tl" href="mailto:jensy@bitesites.org">jensy@bitesites.org</a></p>
-        </>}
-        <nav className="site-social" aria-label="BiteSites on social media">{socialProfiles.map(({ key, label, url }) => <a className="tl" key={key} href={url} target="_blank" rel="me noopener">{label}</a>)}</nav>
-        <div className="site-foot">
-          <span><span className="foot-line">© 2026 BiteSites · <Link to="/new-york-new-jersey">Based in New Jersey</Link>, serving businesses nationwide</span><a href="tel:+12018093049">(201) 809-3049</a></span>
-          <span><a href="/#work">Work</a><a href="/#team">Team</a><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></span>
+          <FootLinks social="foot-links" legal="foot-legal" email />
         </div>
       </div>
-    </footer>
+    </footer> : <footer className="site-close"><div className="wrap"><FootLinks social="site-social" legal="site-foot" /></div></footer>}
     {chat && <Chat />}
   </div>;
 }

@@ -24,9 +24,13 @@ site and its `/start` address are retired.
 `src/site/bites.js` runs it on every page (`home/bites-entry.js` loads it on the home page). The CSS is in `bite.css`, copied in
 `home/index.html`.
 
-**The logo.** The nav logo is one vector drawing, also in two places: `src/site/Logo.jsx` (every other page) and the header of
-`home/index.html`. On the home page a small script ("Logo morph") draws that same logo large in the hero and folds it into the nav
-on scroll, using the poses of the vendored BiteSites footer mark. Keep `#heroMark` directly above the first line of hero text.
+**The logo.** One vector drawing, in two places: `src/site/Logo.jsx` and the header of `home/index.html`. `src/site/logo-morph.js`
+moves it on every page: large in the home hero, folding into the nav, closing to the two brackets as you scroll, then leaving the
+nav to open across the footer, where the bracket and the footer's corner get bitten. Keep `#heroMark` directly above the first line
+of hero text.
+
+**The footer.** `.foot-scene` in `src/site/foot.css`. Pages with `close={false}` (audit form, legal, join, 404) keep the short plain footer.
+`<script data-inline>` and `<style data-inline>` in `home/index.html` are filled in by `scripts/place-home.mjs`.
 
 ## Not up to date
 
