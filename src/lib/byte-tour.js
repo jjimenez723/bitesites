@@ -12,7 +12,7 @@ import { PRICE_TABS, SITE_PAGES, SITE_SECTIONS, SITE_TOURS, SITE_WORK } from '..
 const LOAD_MS = 9000;
 const FRAME_STYLE = `
 .site-chat,.fab,.bit-launcher{display:none!important}
-.byte-ring{position:absolute;z-index:2147483000;pointer-events:none;border:4px solid #131313;border-radius:18px;box-shadow:0 0 0 5px #FFD21F,0 18px 50px rgba(19,19,19,.18);transition:opacity .4s;animation:byteRing .5s cubic-bezier(.34,1.56,.64,1)}
+.byte-ring{position:absolute;z-index:2147483000;pointer-events:none;border:4px solid #131313;border-radius:18px;box-shadow:0 0 0 5px #D92B1F,0 18px 50px rgba(19,19,19,.18);transition:opacity .4s;animation:byteRing .5s cubic-bezier(.34,1.56,.64,1)}
 @keyframes byteRing{from{opacity:0;transform:scale(1.06)}}
 @media (prefers-reduced-motion:reduce){.byte-ring{animation:none}}
 /* Byte is already on the line, so the demo on this page must not start a second voice. */

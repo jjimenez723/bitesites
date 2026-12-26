@@ -11,7 +11,10 @@
 .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .plans--2{grid-template-columns:repeat(2,1fr)}
 .plan{display:flex;flex-direction:column;padding:clamp(24px,2.4vw,34px);border:2px solid var(--ink);border-radius:28px;background:#fff}
-.plan.is-recommended{background:var(--yel)}
+.plan.is-recommended{background:var(--red);border-color:var(--red);color:#fff}
+.site .plan.is-recommended :is(h3,p,li,small,strong,a:not(.btn)){color:#fff}
+.site .plan.is-recommended ul{border-color:rgba(255,255,255,.5)}.plan.is-recommended li{border-color:rgba(255,255,255,.3)}
+.site .plan.is-recommended .btn{background:var(--ink);border-color:var(--ink)}
 .site .plan h3{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
 .plan h3 small{font-size:14px;font-weight:600;letter-spacing:0}
 .site .plan-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .4em;font-size:17px;font-weight:600}
@@ -34,7 +37,7 @@
 .site .quote-intro p{margin-top:16px;color:var(--mute)}
 .quote-form fieldset{display:grid;grid-template-columns:1fr 1fr;gap:18px;min-width:0;margin:0;padding:0;border:0}
 .site .quote-form .project-field :is(input,select,textarea){border-color:rgba(19,19,19,.5)}
-.site .quote-form .project-field :is(input,select,textarea):focus{border-color:var(--ink);outline:3px solid var(--yel);outline-offset:0}
+.site .quote-form .project-field :is(input,select,textarea):focus{border-color:var(--ink);outline:3px solid var(--red);outline-offset:0}
 .quote-wide,.quote-send,.quote-error{grid-column:1/-1}
 .quote-send{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:4px}
 .site .quote-error{padding:12px 16px;border:2px solid #a32727;border-radius:14px;color:#a32727;font-weight:600}
@@ -62,7 +65,7 @@
 .pick:hover{border-color:var(--ink)}
 .pick[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
 .pick-row--small{margin:8px 0 12px}
-.pick-row--small .pick[aria-pressed=true]{background:var(--yel);color:var(--ink)}
+.pick-row--small .pick[aria-pressed=true]{background:var(--red);color:#fff}
 .plan-picks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .plan-picks label:last-child:nth-child(odd){grid-column:1/-1}
 .plan-picks label{position:relative;cursor:pointer}
@@ -70,7 +73,7 @@
 .plan-picks label>span{display:block;height:100%;padding:13px 16px;border:2px solid rgba(19,19,19,.5);border-radius:14px;font-size:15px;line-height:1.35}
 .plan-picks strong{display:block;font-size:17px}
 .plan-picks label:hover>span{border-color:var(--ink)}
-.plan-picks input:checked+span{border-color:var(--ink);background:var(--yel)}
+.plan-picks input:checked+span{border-color:var(--ink);background:var(--red);color:#fff}
 .plan-picks input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3px}
 @media (max-width:1000px){.accounts{grid-template-columns:1fr}}
 @media (max-width:700px){.price-bar .price-tabs,.site .see-it{width:100%}.site .see-it:hover:not(:disabled){transform:none;box-shadow:none}.price-proof{padding:16px;border-radius:22px}.price-proof .picks{margin-inline:-16px;padding-inline:16px}}

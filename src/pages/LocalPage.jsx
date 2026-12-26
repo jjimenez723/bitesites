@@ -20,7 +20,7 @@ const lead = text => {
 };
 
 function Block({ section: [heading, text, bullets, link], bite }) {
-  return <div className={bite ? 'bite-panel bitten yellow' : undefined}>
+  return <div className={bite ? 'bite-panel bitten red' : undefined}>
     {bite ? <h2>{heading}</h2> : <h3>{heading}</h3>}
     <p>{text}</p>
     {bullets && <ul className="ticks">{bullets.map(item => <li key={item}>{item}</li>)}</ul>}

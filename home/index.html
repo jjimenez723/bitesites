@@ -34,7 +34,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#F6F3EC;--paper2:#EDE9DF;--ink:#131313;--mute:#5B574F;--yel:#FFD21F;--hl:#FFD21F;--on:#131313;--acc2:#FFD21F;--line:rgba(19,19,19,.16);
+:root{--paper:#F6F3EC;--paper2:#EDE9DF;--ink:#131313;--mute:#5B574F;--red:#D92B1F;--hl:#D92B1F;--on:#fff;--acc2:#D92B1F;--line:rgba(19,19,19,.16);
 --sans:'Bricolage Grotesque',system-ui,sans-serif;--serif:'Newsreader',Georgia,serif;--ease:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;background:var(--paper)}
@@ -47,7 +47,7 @@ a{color:inherit}
 .serif{font-family:var(--serif);font-style:italic;font-weight:400}
 .cap{font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weight:600;color:var(--mute)}
 /* buttons */
-.btn{display:inline-flex;align-items:center;gap:10px;font:600 16px/1 var(--sans);text-decoration:none;color:var(--on);background:var(--yel);border:2px solid var(--ink);padding:16px 24px;border-radius:999px;box-shadow:0 0 0 var(--ink);transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.btn{display:inline-flex;align-items:center;gap:10px;font:600 16px/1 var(--sans);text-decoration:none;color:var(--on);background:var(--red);border:2px solid var(--red);padding:16px 24px;border-radius:999px;box-shadow:0 0 0 var(--ink);transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
 .btn:hover{transform:translate(-3px,-3px) rotate(-2deg);box-shadow:5px 5px 0 var(--ink)}
 .btn.sm{padding:11px 18px;font-size:14px}
 .tl{text-decoration:none;background:linear-gradient(var(--hl),var(--hl)) 0 100%/100% 2px no-repeat;transition:background-size .3s var(--ease);padding-bottom:1px;font-weight:600}
@@ -108,9 +108,9 @@ h2 i{font:italic 400 1em/1 var(--serif)}
 .who{display:grid;grid-template-columns:repeat(3,1fr);gap:36px 28px;list-style:none}
 .who h3{font:italic 400 clamp(24px,2.4vw,32px)/1.1 var(--serif);margin-bottom:6px}.who p{color:var(--mute);font-size:16px}
 /* agents: the demo itself is in demo.css */
-.agents{background:var(--yel);color:var(--on);border-block:2px solid var(--ink)}
+.agents{background:var(--red);color:var(--on);border-block:2px solid var(--ink)}
 .agents .lead{color:var(--on)}
-.agents .tl{background-image:linear-gradient(var(--on),var(--on))}.agents .tl:hover{color:var(--yel)}
+.agents .tl{background-image:linear-gradient(var(--on),var(--on))}.agents .tl:hover{color:var(--red)}
 #agentDemo{min-height:960px}
 @media (max-width:940px){#agentDemo{min-height:1560px}}
 /* team */
@@ -119,7 +119,7 @@ h2 i{font:italic 400 1em/1 var(--serif)}
 .reel .fr{position:relative;aspect-ratio:9/16;border:2px solid var(--ink);border-radius:18px;overflow:hidden;background:#141014;transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
 .reel:hover .fr{transform:translate(-3px,-3px) rotate(-1deg);box-shadow:8px 8px 0 var(--acc2),8px 8px 0 2px var(--ink)}
 .reel video{width:100%;height:100%;object-fit:cover;display:block}
-.snd{position:absolute;right:8px;bottom:8px;font:600 12px/1 var(--sans);padding:9px 12px;border-radius:999px;border:2px solid var(--ink);background:var(--yel);color:var(--on);cursor:pointer}
+.snd{position:absolute;right:8px;bottom:8px;font:600 12px/1 var(--sans);padding:9px 12px;border-radius:999px;border:2px solid var(--ink);background:var(--red);color:var(--on);cursor:pointer}
 .reel figcaption{margin-top:12px;font-size:14px;line-height:1.35}
 .m h3{font:italic 400 clamp(32px,3.4vw,44px)/1.1 var(--serif);margin:24px 0 2px}.m>p{font-size:16px;color:var(--mute);margin-top:8px;max-width:46ch}
 .appr{margin-top:56px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;border-top:2px solid var(--ink);padding-top:22px}
@@ -149,9 +149,10 @@ mask-image:radial-gradient(circle calc(var(--bite)*var(--eat)) at calc(100% - 58
 .crumb{position:absolute;z-index:40;pointer-events:none}
 a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform:rotate(-1deg) translateY(-4px)}
 .bites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.bite-card{display:flex;flex-direction:column;gap:12px;justify-content:space-between;min-height:250px;padding:30px 28px;border-radius:26px;background:#FFD21F;color:#131313;text-decoration:none}
+.bite-card{display:flex;flex-direction:column;gap:12px;justify-content:space-between;min-height:250px;padding:30px 28px;border-radius:26px;background:#D92B1F;color:#fff;text-decoration:none}
+.bite-card:nth-child(3n+1){color:#fff}.bite-card:nth-child(3n+1) span{opacity:1}
 .bite-card:nth-child(3n+2){background:#131313;color:#F6F3EC}
-.bite-card:nth-child(3n){background:#EDE9DF}
+.bite-card:nth-child(3n){background:#EDE9DF;color:#131313}
 .bite-card small{font:italic 400 22px/1.2 'Newsreader',Georgia,serif;max-width:16ch}
 .bite-card strong{display:block;font:800 clamp(24px,2.6vw,34px)/1.02 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.03em}
 .bite-card span{font-size:15px;opacity:.82}
@@ -179,10 +180,7 @@ a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform
 .fx-still{background:url(/home-assets/sky-clouds.webp) repeat-x left bottom/auto 46%,linear-gradient(#f4efe6,#f4dac7 60%,#eed0be)}
 .hero::after{content:"";position:absolute;inset:auto 0 0 0;height:140px;z-index:1;background:linear-gradient(rgba(246,243,236,0),var(--paper))}
 /* room to sink through the clouds to the ground */
-@media (prefers-reduced-motion:no-preference){.js .hero:not(.no-sink){min-height:calc(100svh + 120vh);padding-bottom:calc(64px + 120vh)}.js .hero:not(.no-sink)::after{height:20vh}}
-/* red is for the audit button and the word it answers, nothing else up here */
-.nav>.btn,.hero .btn,.btn.fab{--ink:#D92B1F;background:#D92B1F;color:#fff}
-.nav>.btn:hover,.hero .btn:hover,.btn.fab:hover{box-shadow:5px 5px 0 #131313}
+@media (prefers-reduced-motion:no-preference){.js .hero:not(.no-sink){min-height:calc(100svh + 80vh);padding-bottom:calc(64px + 80vh)}.js .hero:not(.no-sink)::after{height:20vh}}
 .hero h1 em{background:linear-gradient(#D92B1F,#D92B1F) 0 96%/100% .055em no-repeat}
 
 /* follow-along button */

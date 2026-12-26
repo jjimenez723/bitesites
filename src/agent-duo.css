@@ -5,22 +5,22 @@
 .byte-avatar{display:block;width:54px;height:54px;flex:0 0 auto}
 .byte-avatar svg{display:block;width:100%;height:100%;overflow:visible;animation:byteBob 4.6s ease-in-out infinite}
 .byte-face{fill:rgb(246,243,236)}
-.byte-band,.byte-boom{fill:none;stroke:rgb(255,210,31);stroke-width:3.4;stroke-linecap:round}
-.byte-cup{fill:rgb(255,210,31)}
-.byte-mic{fill:rgb(255,210,31)}
+.byte-band,.byte-boom{fill:none;stroke:rgb(217,43,31);stroke-width:3.4;stroke-linecap:round}
+.byte-cup{fill:rgb(217,43,31)}
+.byte-mic{fill:rgb(217,43,31)}
 .byte-eyes{transform-box:fill-box;transform-origin:center;animation:byteBlink 5.4s infinite}
 .byte-eyes ellipse{fill:rgb(20,20,20)}
-.byte-blush ellipse{fill:rgb(255,210,31);opacity:.62}
+.byte-blush ellipse{fill:rgb(217,43,31);opacity:.62}
 .byte-smile{fill:none;stroke:rgb(20,20,20);stroke-width:2.2;stroke-linecap:round}
 .byte-mouth-open{opacity:0;transform-box:fill-box;transform-origin:center}
 .byte-mouth-open ellipse{fill:rgb(20,20,20)}
-.byte-mouth-open path{fill:none;stroke:rgb(255,210,31);stroke-width:1.3;stroke-linecap:round}
+.byte-mouth-open path{fill:none;stroke:rgb(217,43,31);stroke-width:1.3;stroke-linecap:round}
 .byte-avatar.is-speaking .byte-smile{opacity:0}
 .byte-avatar.is-speaking .byte-mouth-open{opacity:1;animation:byteTalk .32s steps(2,end) infinite alternate}
 .byte-avatar.is-speaking svg{animation:byteSpeaking .72s ease-in-out infinite alternate}
-.byte-waves{fill:none;stroke:rgb(255,210,31);stroke-width:2.6;stroke-linecap:round;animation:byteWave 2.6s ease-in-out infinite}
+.byte-waves{fill:none;stroke:rgb(217,43,31);stroke-width:2.6;stroke-linecap:round;animation:byteWave 2.6s ease-in-out infinite}
 .byte-avatar.is-listening .byte-waves{animation-duration:1.2s}
-.byte-spark{fill:#ffe28a;animation:byteSpark 3.4s ease-in-out infinite}
+.byte-spark{fill:#FFB4AA;animation:byteSpark 3.4s ease-in-out infinite}
 @keyframes byteBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
 @keyframes byteSpeaking{from{transform:translateY(0) rotate(-.8deg)}to{transform:translateY(-2px) rotate(.8deg)}}
 @keyframes byteTalk{0%{transform:scale(.86,.55)}50%{transform:scale(1,.9)}100%{transform:scale(.92,1.2)}}

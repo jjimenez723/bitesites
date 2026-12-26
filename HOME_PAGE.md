@@ -1,6 +1,6 @@
 # The website
 
-The public site was rebuilt in one design (cream, black, yellow; Bricolage Grotesque and
+The public site was rebuilt in one design (cream, black, red `#D92B1F`; Bricolage Grotesque and
 Newsreader) with a "bite back" theme: cards with a bite taken out of them. The old one-page
 site and its `/start` address are retired.
 
@@ -38,8 +38,8 @@ pinned to the screen lands on the text whenever the script runs late.
 **The hero sky.** `home/sky-entry.js`, one WebGL canvas drawn from `sky-clouds.webp`. It opens at sunrise above the clouds, and scrolling
 sinks the page through them to a small town on the ground; the sun stays put and the cloud layers pass it, so the light changes with height.
 Colours for each height are in `STOPS`. The lit cloud edges are worked out from the image on load, so a new cloud image needs no extra file.
-The room to scroll is `.js .hero` in `home/index.html` (120vh; less makes the trip faster). With reduced motion, or without WebGL, the hero
-is one still screen. Red (`#D92B1F`) is only for the audit buttons and the line under "leads." on the home page; the rest is still yellow.
+The room to scroll is `.js .hero` in `home/index.html` (80vh; less makes the trip faster). With reduced motion, or without WebGL, the hero
+is one still screen. 
 
 **The footer.** `.foot-scene` in `src/site/foot.css`. Pages with `close={false}` (audit form, legal, join, 404) keep the short plain footer.
 `<script data-inline>` and `<style data-inline>` in `home/index.html` are filled in by `scripts/place-home.mjs`.

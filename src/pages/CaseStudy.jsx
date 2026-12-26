@@ -9,7 +9,7 @@ const limits = 'AI answers change from one run to the next, and other things can
 const number = text => parseFloat(text);
 const total = text => Number(text.split(' of ')[1]) || 0;
 
-/** Every matched answer as a dot: filled for the first test, yellow for the gain since. Totals, not a record of which answers changed. */
+/** Every matched answer as a dot: filled for the first test, red for the gain since. Totals, not a record of which answers changed. */
 function Dots({ before, after }) {
   const [was, now, all] = [number(before), number(after), total(after)];
   return <div className="dots" aria-hidden="true">{Array.from({ length: all }, (_, i) => <i key={i} className={i < was ? 'was' : i < now ? 'new' : ''} style={i >= was && i < now ? { '--n': i - was } : undefined} />)}</div>;
@@ -66,7 +66,7 @@ export default function CaseStudy({ study }) {
       <Results study={study} />
     </div></section>
     <section className="site-section ink cs-story"><div className="wrap">
-      <div className="bite-panel bitten yellow"><p className="cap">What was biting</p><h2>{study.biting[0]}</h2><p>{study.biting[1]}</p></div>
+      <div className="bite-panel bitten red"><p className="cap">What was biting</p><h2>{study.biting[0]}</h2><p>{study.biting[1]}</p></div>
       <div><h2>How we <i>bit back.</i></h2><ol className="cs-steps">{study.changes.map(item => <li key={item}>{item}</li>)}</ol></div>
     </div></section>
     <section className="site-section"><div className="wrap cs-open">

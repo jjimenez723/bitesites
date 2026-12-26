@@ -242,7 +242,7 @@ export function startLogo({ brand, hero = null }) {
     const top = Math.max(0, r.top) + nav.getBoundingClientRect().height;
     scatterCrumbs({
       points: [[-58, 6], [-26, 22], [-6, 54]].map(([px, py]) => [r.right + px * k, top + py * k]),
-      colours: ['#FFD21F', '#D9A900', '#FFD21F', '#B98E00'], count: 34, spread: 16 * k, size: [2.2 * k, 7 * k], fall: [tall() * 0.25, tall() * 0.6], fixed: true
+      colours: ['#D92B1F', '#F0604F', '#D92B1F', '#A81E15'], count: 34, spread: 16 * k, size: [2.2 * k, 7 * k], fall: [tall() * 0.25, tall() * 0.6], fixed: true
     });
   };
   const cornering = event => { if (event.animationName === 'foot-bite') shake(Math.min(20, window.innerWidth * 0.016)); };

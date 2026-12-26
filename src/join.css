@@ -4,11 +4,12 @@
 .join-steps li{display:flex;gap:18px;padding:18px 0;border-bottom:1px solid var(--line)}
 .join-steps li>span{font:italic 400 30px/1 var(--serif)}
 .join-steps strong{display:block}
-.join-card{display:grid;gap:16px;padding:32px;border-radius:28px;background:#FFD21F}
+.join-card{display:grid;gap:16px;padding:32px;border-radius:28px;background:#D92B1F;color:#fff}
 .join-card form{display:grid;gap:14px}
 .join-card label{display:grid;gap:7px;font-weight:600;font-size:14px}
 .join-card input{min-height:50px;padding:0 16px;border:2px solid var(--ink);border-radius:14px;background:var(--paper);font:inherit}
-.site .join-card .btn{background:var(--ink);color:var(--paper);justify-self:start}
+.site .join-card .btn{border-color:var(--ink);background:var(--ink);color:var(--paper);justify-self:start}
 .site .join-card .join-google{justify-self:stretch;background:var(--paper);color:var(--ink)}
-.join-error{color:#a32727;font-weight:600}
+.join-card .join-error{color:#fff}.join-error{color:#a32727;font-weight:600}
 .join-switch{justify-self:start;border:0;background:none;padding:0;text-decoration:underline;font:inherit;font-size:14px;cursor:pointer}
+.join-card .join-switch{color:#fff}

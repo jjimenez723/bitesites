@@ -29,7 +29,7 @@ export default function Pricing() {
     <div className="wrap"><PriceList tab={tab} setTab={setTab} onQuote={requestQuote} onProof={setProof} /></div>
     <section className="site-section"><div className="wrap"><QuoteForm choice={choice} setChoice={setChoice} headingRef={quoteHeading} /></div></section>
     <section className="site-section tint"><div className="wrap pricing-more">
-      <div className="bite-panel yellow bitten"><h2>Not sure <i>what you need?</i></h2><p>We’ll look at how customers find you and what happens when they call or write, then show you what to fix first. It’s free.</p><Link className="btn ghost" to="/audit">{AUDIT_LABEL} →</Link></div>
+      <div className="bite-panel red bitten"><h2>Not sure <i>what you need?</i></h2><p>We’ll look at how customers find you and what happens when they call or write, then show you what to fix first. It’s free.</p><Link className="btn ghost" to="/audit">{AUDIT_LABEL} →</Link></div>
       <div className="pricing-faq">
         <h2>Before you ask</h2>
         {pricingFaqs.map(([question, answer]) => <details key={question}><summary>{question}</summary><div className="faq-answer"><p>{answer}</p></div></details>)}

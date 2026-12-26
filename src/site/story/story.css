@@ -1,5 +1,5 @@
 /* The next-step story (story.js). Inlined in the home page and imported by the lead recovery page. */
-.st{--sti:#131313;--stp:#F6F3EC;--sty:#FFD21F;--stm:#5B574F;--sts:'Newsreader',Georgia,serif;--ste:cubic-bezier(.22,1,.36,1);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:stretch}
+.st{--sti:#131313;--stp:#F6F3EC;--sty:#D92B1F;--stm:#5B574F;--sts:'Newsreader',Georgia,serif;--ste:cubic-bezier(.22,1,.36,1);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:stretch}
 .st *{box-sizing:border-box}
 .st :where(p,ol,ul){margin:0;padding:0;list-style:none}
 .st-side{display:flex;flex-direction:column;justify-content:space-between;gap:28px}
@@ -16,10 +16,10 @@
 .st-say>span{font-size:17px;color:var(--stm)}
 .st-steps [aria-pressed=false]:not(:hover) strong{color:#77726a}
 .st-without{padding:22px 26px 24px;border-radius:22px;background:var(--sti);color:var(--stp)}
-.st-without small{font-size:15px;font-weight:600;color:var(--sty)}
+.st-without small{font-size:15px;font-weight:600;color:#FF7A6B}
 .st-without p{min-height:2.3em;margin-top:4px;font:italic 400 clamp(23px,2.1vw,30px)/1.15 var(--sts);animation:stIn .5s var(--ste)}
 @keyframes stIn{from{opacity:0;transform:translateY(10px)}}
-.st-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:clamp(28px,3.4vw,48px) 20px 20px;border:2px solid var(--sti);border-radius:26px;background:var(--sty);box-shadow:8px 8px 0 var(--sti)}
+.st-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:clamp(28px,3.4vw,48px) 20px 20px;border:2px solid var(--sti);border-radius:26px;background:var(--sty);box-shadow:8px 8px 0 var(--sti);color:#fff}
 .st-fine{font-size:14px;color:var(--sti)}
 .st .st-again{position:absolute;right:16px;top:16px;min-height:44px;padding:0 16px;border:2px solid var(--sti);border-radius:999px;background:var(--stp);color:var(--sti);font:600 14px/1 inherit;font-family:inherit;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
 .st.done .st-again{opacity:1;visibility:visible}
@@ -32,7 +32,7 @@
 .st-glass{position:relative;height:100%;border-radius:47px;background:#000;overflow:hidden;isolation:isolate}
 .st-screen{position:absolute;inset:0;display:flex;flex-direction:column;padding:0 16px 30px;background:#fff;opacity:0;transform:scale(.96);transition:opacity .35s,transform .55s var(--ste)}
 .st[data-at="0"] .st-screen:nth-child(1),.st[data-at="1"] .st-screen:nth-child(2),.st[data-at="2"] .st-screen:nth-child(3),.st[data-at="3"] .st-screen:nth-child(4){opacity:1;transform:none}
-.st-dark{align-items:center;color:#fff;text-align:center;background:radial-gradient(90% 46% at 82% 4%,rgba(255,210,31,.5),transparent 72%),radial-gradient(100% 50% at 4% 62%,rgba(186,120,40,.5),transparent 74%),linear-gradient(#3d3931,#1b1a17 78%)}
+.st-dark{align-items:center;color:#fff;text-align:center;background:radial-gradient(90% 46% at 82% 4%,rgba(217,43,31,.5),transparent 72%),radial-gradient(100% 50% at 4% 62%,rgba(186,120,40,.5),transparent 74%),linear-gradient(#3d3931,#1b1a17 78%)}
 .st-bars{display:flex;justify-content:space-between;align-items:center;width:100%;height:46px;flex:none;padding:4px 10px 0 16px!important;font-size:15px}
 .st-bars b{font-weight:600;font-variant-numeric:tabular-nums}
 .st-bars svg{width:62px}
@@ -61,7 +61,7 @@
 .st-lines{display:flex;flex-direction:column;justify-content:center;gap:7px;width:100%;margin:auto 0;text-align:left}
 .st :is(.st-them,.st-us){max-width:86%;padding:9px 13px;border-radius:19px;font-size:15px;line-height:1.3}
 .st-them{align-self:flex-start;border-bottom-left-radius:6px!important;background:rgba(255,255,255,.2);color:#fff}
-.st-us{align-self:flex-end;border-bottom-right-radius:6px!important;background:var(--sty);color:var(--sti)}
+.st-us{align-self:flex-end;border-bottom-right-radius:6px!important;background:var(--sty);color:#fff}
 .st[data-at="1"] .st-lines p{animation:stIn .45s var(--ste) backwards}
 .st-lines p:nth-child(1){animation-delay:.25s!important}.st-lines p:nth-child(2){animation-delay:.85s!important}.st-lines p:nth-child(3){animation-delay:1.5s!important}.st-lines p:nth-child(4){animation-delay:2.1s!important}
 .st-row{display:flex;justify-content:space-between;width:100%;padding:0 8px 8px}
@@ -69,7 +69,7 @@
 .st-clock{margin-top:12px!important;font-size:82px;font-weight:600;line-height:.98;letter-spacing:-.03em;color:rgba(255,255,255,.94)}
 .st-clock small{display:block;margin-bottom:2px;font-size:18px;font-weight:600;letter-spacing:0}
 .st-note{display:grid;grid-template-columns:38px 1fr;gap:10px;width:100%;margin-top:auto;padding:13px 13px 0;border-radius:24px;background:rgba(250,248,242,.93);color:#000;text-align:left;font-size:14px;overflow:hidden}
-.st-note>span{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--sty);font:800 14px/1 'Bricolage Grotesque',sans-serif}
+.st-note>span{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--sty);font:800 14px/1 'Bricolage Grotesque',sans-serif;color:#fff}
 .st-note small{display:flex;justify-content:space-between;font-size:13px;color:#6b675f}
 .st-note small i{font-style:normal}
 .st-note strong{display:block;font-size:16px;font-weight:600;line-height:1.3}
@@ -83,7 +83,7 @@
 .st-top b{font-size:30px;font-weight:700;color:#000;letter-spacing:-.02em}
 .st-day ul{flex:1;display:grid;grid-auto-rows:1fr}
 .st-day li{position:relative;border-bottom:1px solid rgba(0,0,0,.1);padding-top:8px;font-size:12px;color:#6b675f}
-.st-day li p{position:absolute;inset:4px 0 4px 52px;padding:8px 12px;border-left:4px solid var(--sti);border-radius:7px;background:var(--sty);color:var(--sti);font-size:14px;line-height:1.3}
+.st-day li p{position:absolute;inset:4px 0 4px 52px;padding:8px 12px;border-left:4px solid var(--sti);border-radius:7px;background:var(--sty);color:#fff;font-size:14px;line-height:1.3}
 .st-day li strong{display:block;font-size:16px;font-weight:600}
 .st[data-at="3"] .st-day li p{animation:stDrop .7s .35s cubic-bezier(.34,1.56,.64,1) backwards}
 .st-from{padding-top:14px!important;text-align:center;font-weight:600;font-size:14px}
@@ -106,3 +106,4 @@
  .st .st-again{top:auto;bottom:-22px;right:18px}
 }
 @media (prefers-reduced-motion:reduce){.st *{animation:none!important;transition:none!important}}
+.st-card .st-fine{color:#fff;opacity:1}

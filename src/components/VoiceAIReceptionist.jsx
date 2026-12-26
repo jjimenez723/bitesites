@@ -88,7 +88,7 @@ export function VoiceWaveform({ intensity = 0 }) {
       context.clearRect(0, 0, width, height);
 
       level += (intensityRef.current - level) * .07;
-      context.strokeStyle = `rgba(255,210,31,${(.38 + level * .62).toFixed(3)})`;
+      context.strokeStyle = `rgba(217,43,31,${(.38 + level * .62).toFixed(3)})`;
       context.lineWidth = 5;
       context.lineCap = 'round';
 

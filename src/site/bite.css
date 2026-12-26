@@ -14,9 +14,10 @@ mask-image:radial-gradient(circle calc(var(--bite)*var(--eat)) at calc(100% - 58
 .crumb{position:absolute;z-index:40;pointer-events:none}
 a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform:rotate(-1deg) translateY(-4px)}
 .bites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.bite-card{display:flex;flex-direction:column;gap:12px;justify-content:space-between;min-height:250px;padding:30px 28px;border-radius:26px;background:#FFD21F;color:#131313;text-decoration:none}
+.bite-card{display:flex;flex-direction:column;gap:12px;justify-content:space-between;min-height:250px;padding:30px 28px;border-radius:26px;background:#D92B1F;color:#fff;text-decoration:none}
+.bite-card:nth-child(3n+1){color:#fff}.bite-card:nth-child(3n+1) span{opacity:1}
 .bite-card:nth-child(3n+2){background:#131313;color:#F6F3EC}
-.bite-card:nth-child(3n){background:#EDE9DF}
+.bite-card:nth-child(3n){background:#EDE9DF;color:#131313}
 .bite-card small{font:italic 400 22px/1.2 'Newsreader',Georgia,serif;max-width:16ch}
 .bite-card strong{display:block;font:800 clamp(24px,2.6vw,34px)/1.02 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.03em}
 .bite-card span{font-size:15px;opacity:.82}

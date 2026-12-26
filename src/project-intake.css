@@ -2,7 +2,7 @@
 .project-intake{padding:clamp(48px,7vw,96px) 0 clamp(64px,8vw,112px)}
 .project-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:36px}
 .site .project-intro h1{font-size:clamp(40px,6vw,84px);margin-top:12px}
-.project-intro h1 span{font:italic 400 1em/1 var(--serif);background:linear-gradient(var(--yel),var(--yel)) 0 82%/100% .24em no-repeat}
+.project-intro h1 span{font:italic 400 1em/1 var(--serif);background:linear-gradient(var(--red),var(--red)) 0 96%/100% .055em no-repeat}
 .project-intro .eyebrow{font:italic 400 26px var(--serif)}
 .project-intro>p{color:var(--mute);font-size:19px}
 .project-wizard{border:2px solid var(--ink);border-radius:28px;background:#fff;overflow:hidden}
@@ -10,7 +10,7 @@
 .project-progress button{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:16px 8px;border:0;border-bottom:4px solid transparent;background:none;font:600 13px inherit;color:var(--mute);cursor:pointer}
 .project-progress button:disabled{cursor:default}
 .project-progress .is-current button{border-color:var(--ink);color:var(--ink)}
-.project-progress .is-complete button{border-color:var(--yel);color:var(--ink)}
+.project-progress .is-complete button{border-color:var(--red);color:var(--ink)}
 .project-stage{border:0;margin:0;padding:clamp(22px,4vw,48px);min-width:0}
 .project-step-count{font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:var(--mute)}
 .site .project-step-heading h3{font-size:clamp(28px,3.4vw,44px);margin:10px 0 8px}
@@ -22,7 +22,7 @@
 .project-choice input{position:absolute;opacity:0;width:1px;height:1px}
 .project-choice-body{display:flex;flex-direction:column;gap:8px;height:100%;padding:22px;border:2px solid var(--line);border-radius:20px;background:var(--paper);transition:background .2s,border-color .2s,transform .3s var(--ease)}
 .project-choice:hover .project-choice-body{transform:translateY(-3px);border-color:var(--ink)}
-.project-choice input:checked+.project-choice-body{background:var(--yel);border-color:var(--ink)}
+.project-choice input:checked+.project-choice-body{background:var(--red);border-color:var(--ink);color:#fff}
 .project-choice input:focus-visible+.project-choice-body{outline:3px solid var(--ink);outline-offset:3px}
 .project-choice-body strong{font-size:19px;line-height:1.2}
 .project-choice-description{font-size:14px;color:var(--mute)}

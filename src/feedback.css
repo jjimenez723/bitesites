@@ -8,10 +8,10 @@
 .response-ratings{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .response-ratings button{min-height:66px;border:2px solid rgba(19,19,19,.16);border-radius:16px;background:#F6F3EC;color:#131313;cursor:pointer}
 .response-ratings button b,.response-ratings button small{display:block}.response-ratings button b{font-size:20px}.response-ratings button small{min-height:14px;font-size:9px}
-.response-ratings button.selected{border-color:#131313;background:#FFD21F}
+.response-ratings button.selected{border-color:#131313;background:#D92B1F;color:#fff}
 .response-card form>label:not(.preference-choice){display:grid;gap:7px;font-size:14px;font-weight:600}
 .response-card textarea{width:100%;box-sizing:border-box;padding:12px;border:2px solid rgba(19,19,19,.16);border-radius:14px;background:#F6F3EC;font:inherit;resize:vertical}
-.response-submit{padding:16px 22px;border:2px solid #131313;border-radius:999px;background:#FFD21F;color:#131313;font:600 16px 'Bricolage Grotesque',system-ui,sans-serif;cursor:pointer}
+.response-submit{padding:16px 22px;border:2px solid #131313;border-radius:999px;background:#D92B1F;color:#fff;font:600 16px 'Bricolage Grotesque',system-ui,sans-serif;cursor:pointer}
 .response-submit:disabled{opacity:.45;cursor:default}
 .response-error{color:#a32727!important}.response-success{color:#146c30!important}
 .response-back{display:block;margin-top:26px;color:#5B574F;font-size:13px;text-align:center}

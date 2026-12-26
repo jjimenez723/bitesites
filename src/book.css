@@ -41,7 +41,7 @@
 
 .book-kicker {
   margin:0 0 8px;
-  color:rgb(138,104,0);
+  color:rgb(168,30,21);
   font-size:11px;
   font-weight:800;
   letter-spacing:.12em;
@@ -75,9 +75,9 @@
 .book-host { display:flex; align-items:center; gap:8px; flex:1 1 170px;
   padding:13px 12px; border:1px solid #dededf; border-radius:10px;
   font-size:13px; font-weight:600; cursor:pointer; }
-.book-host.selected { border-color:rgb(255,210,31); background:rgb(246,243,236); }
-.book-host:focus-within { outline:2px solid rgb(255,210,31); outline-offset:2px; }
-.book-host input { accent-color:rgb(255,210,31); margin:0; }
+.book-host.selected { border-color:rgb(217,43,31); background:rgb(246,243,236); }
+.book-host:focus-within { outline:2px solid rgb(217,43,31); outline-offset:2px; }
+.book-host input { accent-color:rgb(217,43,31); margin:0; }
 .book-host small { display:block; margin-top:4px; font-size:11px; font-weight:400; }
 .book-host.unavailable { color:#65656b; cursor:default; }
 
@@ -111,7 +111,7 @@
   transition:background .14s ease, color .14s ease, border-color .14s ease;
 }
 .book-day.open {
-  background:rgb(246,243,236); border-color:rgb(237,233,223); color:rgb(138,104,0); cursor:pointer;
+  background:rgb(246,243,236); border-color:rgb(237,233,223); color:rgb(168,30,21); cursor:pointer;
 }
 .book-day.open:hover { background:rgb(237,233,223); border-color:rgb(237,233,223); }
 .book-day.today { box-shadow:inset 0 0 0 1.5px rgb(206,204,198); }
@@ -119,7 +119,7 @@
 .book-day.selected, .book-day.open.selected {
   background:#111; border-color:#111; color:#fff; box-shadow:none;
 }
-.book-day:focus-visible { outline:2px solid rgb(255,210,31); outline-offset:1px; }
+.book-day:focus-visible { outline:2px solid rgb(217,43,31); outline-offset:1px; }
 
 .book-hint { margin:12px 0 0; color:#8b8b95; font-size:12px; }
 .book-error { margin:12px 0 0; color:#a32727; font-size:13px; }
@@ -140,9 +140,9 @@
   font:inherit; font-size:13px; font-weight:650; font-variant-numeric:tabular-nums;
   cursor:pointer; transition:border-color .14s ease, background .14s ease, color .14s ease;
 }
-.book-time:hover { border-color:rgb(255,210,31); background:rgb(246,243,236); }
+.book-time:hover { border-color:rgb(217,43,31); background:rgb(246,243,236); }
 .book-time.selected { border-color:#111; background:#111; color:#fff; }
-.book-time:focus-visible { outline:2px solid rgb(255,210,31); outline-offset:1px; }
+.book-time:focus-visible { outline:2px solid rgb(217,43,31); outline-offset:1px; }
 
 /* -------------------------------------------------------------------- form */
 
@@ -159,7 +159,7 @@
   transition:border-color .16s ease, box-shadow .16s ease;
 }
 .book-form-grid input:focus, .book-form-grid textarea:focus {
-  outline:none; border-color:rgb(255,210,31); box-shadow:0 0 0 3px rgba(19,19,19,.14);
+  outline:none; border-color:rgb(217,43,31); box-shadow:0 0 0 3px rgba(19,19,19,.14);
 }
 
 /* Off-screen rather than display:none — some bots skip what is not rendered. */
@@ -200,26 +200,26 @@
   .book-form-grid { grid-template-columns:minmax(0, 1fr); }
 }
 
-.book-meet { color:rgb(138,104,0); text-decoration:none; font-weight:650; word-break:break-all; }
+.book-meet { color:rgb(168,30,21); text-decoration:none; font-weight:650; word-break:break-all; }
 .book-meet:hover { text-decoration:underline; }
 
 /* shapes of the new design */
 .book-page{background:#F6F3EC;color:#131313;font-family:'Bricolage Grotesque',system-ui,sans-serif}
 .book-card{border:2px solid #131313;border-radius:28px;box-shadow:none}
-.book-summary{background:#FFD21F;border-color:#131313}
-.book-summary :is(.book-kicker,.book-lede,.book-facts li,.book-facts span){color:#131313}
+.book-summary{background:#D92B1F;border-color:#131313;color:#fff}
+.book-summary :is(.book-kicker,.book-lede,.book-facts li,.book-facts span,h1,p){color:#fff}
 .book-card h1{font-weight:800}
-.book-submit{background:#FFD21F;color:#131313;border:2px solid #131313;border-radius:999px;padding:14px 26px}
-.book-submit:hover:not(:disabled){background:#ffdc4d}
-.book-day.open{background:#FFD21F;border-color:#131313;color:#131313}
+.book-submit{background:#D92B1F;color:#fff;border:2px solid #131313;border-radius:999px;padding:14px 26px}
+.book-submit:hover:not(:disabled){background:#C22318}
+.book-day.open{background:#D92B1F;border-color:#131313;color:#fff}
 .book-day.selected,.book-day.open.selected{background:#131313;color:#F6F3EC}
 .book-time{border-width:2px;border-radius:999px}
 
 /* Times Byte is offering on a call, and the field she is typing into. */
 .book-day.offered:not(.selected) { box-shadow:inset 0 0 0 3px #131313; }
-.book-time.offered:not(.selected) { border-color:#171717; box-shadow:0 0 0 3px rgb(255,210,31); }
+.book-time.offered:not(.selected) { border-color:#171717; box-shadow:0 0 0 3px rgb(217,43,31); }
 .book-time.offered.selected { animation:bookPick .45s cubic-bezier(.34,1.56,.64,1); }
-.book-form label.typing input { border-color:#171717; box-shadow:0 0 0 3px rgb(255,210,31); }
+.book-form label.typing input { border-color:#171717; box-shadow:0 0 0 3px rgb(217,43,31); }
 @keyframes bookPick { 40% { transform:scale(.92); } }
 @media (prefers-reduced-motion:reduce) { .book-time.offered.selected { animation:none; } }
 /* Keeps the confirmation inside the page on a phone, however long the video link is. */
