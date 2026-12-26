@@ -45,8 +45,16 @@ function MovedOrMissing() {
   return target && !target.startsWith('/#') ? <Navigate to={target + search} replace /> : null;
 }
 
-createRoot(document.getElementById('root')).render(
+// Tells Byte's tour that React has replaced the prerendered page, so she can point at things in it (src/lib/byte-tour.js).
+const root = document.getElementById('root');
+function Drawn() {
+  useEffect(() => { root.dataset.drawn = ''; }, []);
+  return null;
+}
+
+createRoot(root).render(
   <BrowserRouter>
+    <Drawn />
     <PageMetadata />
     <Routes>
       <Route path="/audit" element={<Audit />} />
