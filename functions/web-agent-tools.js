@@ -28,7 +28,7 @@ import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 
 import { clean } from './prospect-normalization.js';
 import {
-  commitBooking, createGoogleCalendarClient, findAvailability, holdSlot,
+  commitBooking, createGoogleCalendarClient, findAvailability, nothingOpenNote, holdSlot,
   loadCalendarSettings, syncAppointmentToGoogle
 } from './booking-calendar.js';
 import { OFFER_TRACKS } from './offer-tracks.js';
@@ -272,7 +272,7 @@ export async function checkAvailability(db, { args, google }) {
   });
   const requested = availability.requestedTime;
   if (!availability.slots.length) {
-    return { ok: true, found: false, note: 'Nothing is open in that window. Ask what else would work rather than offering a time you do not have.' };
+    return { ok: true, found: false, note: nothingOpenNote(availability) };
   }
   return {
     ok: true, found: true,

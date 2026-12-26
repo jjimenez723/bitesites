@@ -26,7 +26,7 @@ import {
   HANDOFF_FALLBACK_DIRECTIVE, expireHandoff, isHandoffExpired, markHandoffFallbackDelivered
 } from './handoff-failsafe.js';
 import {
-  cancelAppointment, commitBooking, findAvailability, holdSlot, rescheduleAppointment,
+  cancelAppointment, commitBooking, findAvailability, nothingOpenNote, holdSlot, rescheduleAppointment,
   syncAppointmentToGoogle, loadCalendarSettings
 } from './booking-calendar.js';
 import { OFFER_TRACKS } from './offer-tracks.js';
@@ -346,7 +346,7 @@ async function checkAvailability(db, { call, args, google, nowMs }) {
   if (!result.slots.length) {
     return {
       ok: true, found: false,
-      note: 'Nothing is open in that window. Ask what else would work rather than offering a time you do not have.'
+      note: nothingOpenNote(result)
     };
   }
   return {

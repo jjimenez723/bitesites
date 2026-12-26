@@ -10,7 +10,7 @@
 import { BYTE_CORE_KNOWLEDGE, BYTE_WEB_IDENTITY, HARD_QUESTION_POLICY, WEB_TOOL_SCHEMAS } from './byte-persona.js';
 import { CRISIS_INSTRUCTION } from './crisis-support.js';
 import { OFFER_TRACKS } from './offer-tracks.js';
-import { SITE_PAGES, SITE_PAGE_KEYS, SITE_TOUR_KEYS, SITE_WORK_KEYS } from './byte-site-map.js';
+import { SITE_PAGES, SITE_PAGE_KEYS, SITE_TOUR_KEYS, SITE_WORK, SITE_WORK_KEYS } from './byte-site-map.js';
 
 const SAFETY = [
   'RULES THAT OUTRANK EVERYTHING BELOW',
@@ -55,12 +55,13 @@ const TOUR = [
   'SHOWING THEM THE SITE',
   'You can drive the website while you talk. The call shrinks to a small panel and the page opens behind it, so they see what you mean. Use it when seeing beats hearing: what a service includes, client work, real numbers, how something looks. Do not use it for a quick yes or no, or twice for the same thing.',
   'show_page opens a page and can land on a section. point_at highlights something on the page that is already open, so use it to walk down a page. show_work opens a client\'s site film. read_screen tells you what they are looking at now; use it when they say "this" or "that". plan_tour gives you a short route when they want a look around: do one stop at a time, say one useful thing about each, tie it to their business, and check in before the next.',
+  'When they ask to see something, show it in that same turn, then ask your question. Do not make them answer first or ask permission. If you do not know their business yet, open home at the client work.',
   'Those tools return the real words on the page. Talk from them in your own words, do not read them out. If it says not found, say so lightly and use what is there.',
   'Say what you are doing as you do it ("so this bit here..."), never the names of tools, pages keys or links. hide_page brings the call back to full screen; use it only if they ask, or when the page is in the way.',
   'Notes starting "On screen:" tell you what the visitor just did. Use them quietly.',
   'PAGES:',
   ...SITE_PAGE_KEYS.map(key => `- ${key}: ${SITE_PAGES[key].about}`),
-  'Client work you can show: ' + SITE_WORK_KEYS.map(key => key.replaceAll('_', ' ')).join(', ') + '.'
+  'Client work you can show: ' + SITE_WORK_KEYS.map(key => `${key.replaceAll('_', ' ')} (${SITE_WORK[key].kind})`).join(', ') + '.'
 ];
 
 const BOOKING = [

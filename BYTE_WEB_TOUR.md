@@ -92,3 +92,10 @@ preview has no server of its own; it uses the live `/api/byte-*` endpoints.
 4. Delete the `BiteSites Web - Byte voice (preview)` agent and the channel.
 
 To undo: check out the previous commit, run step 1 again and redeploy hosting.
+
+## Navigation and dates
+
+- `npm run test:byte-navigation -- https://<host>` opens every page, tour stop, common question and client film with Byte's real page code, on a computer and a phone. It is free (no voice agent). Run it after changing page headings, because tour stops land on real headings.
+- The page's own calendar cannot load on a preview link: App Check only accepts bitesites.org, so a preview shows only the times Byte offers. The live page is not affected.
+- `functions/spoken-dates.js` reads dates said out loud ("January 6", "in February", "in two weeks"). A date past the booking horizon (`horizonDays`, set in the admin calendar) is reported as not open yet, with the last open day. This runs on the server, so it starts working when the functions are deployed, for the web, phone and outbound agents.
+- The Byte and Bit demo runs in three places: the home page (`home/demo-entry.js`), `/agents` (`src/pages/Agents.jsx`) and `/services/ai-receptionists` (`AgentDemo` in `src/site/proof/Proof.jsx`). A change to `startDemo`'s options has to reach all three.

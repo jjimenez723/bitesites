@@ -62,6 +62,7 @@
     "test:rep-onboarding-browser": "node scripts/test-rep-onboarding-browser.mjs",
     "test:crisis": "node --test functions/crisis-support.test.mjs",
     "test:web-agents": "node --test functions/web-agents.test.mjs src/lib/byte-delivery.test.mjs",
+    "test:byte-navigation": "node scripts/test-byte-navigation-browser.mjs",
     "test:front-desk-browser": "node scripts/test-front-desk-browser.mjs",
     "test:byte-phone": "node --test functions/byte-phone-line.test.mjs",
     "test:phone-gate": "firebase emulators:exec --only firestore --project demo-bitesites \"node --test functions/phone-line-gate.test.mjs\"",

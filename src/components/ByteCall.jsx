@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import { callFrontDesk, handoffFrom } from '../lib/front-desk';
 import { trackEvent } from '../lib/analytics';
 import { ByteAvatar, CloseIcon, VoiceAIReceptionist, VoiceWaveform, formatTime } from './VoiceAIReceptionist';
+import { inByteTour } from '../lib/byte-tour';
 
 const STATUS = { connecting: 'Ringing', listening: 'Your turn, just talk', speaking: 'Byte is talking', ended: 'Hung up' };
 
@@ -110,6 +111,8 @@ function DeskCall({ desk, origin, onDone, onClose }) {
 
 export function ByteCall({ desk = null, origin, onClose, onBook, onComplete }) {
   const [after, setAfter] = useState(null);
+  // Inside a tour Byte is already talking to them.
+  if (inByteTour()) return null;
   if (desk && !after) {
     return <DeskCall desk={desk} origin={origin} onClose={onClose}
       // Nobody spoke, so there is nothing to talk about: do not start a second call at them.

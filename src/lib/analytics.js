@@ -258,7 +258,7 @@ async function flush() {
     if (state) state.queue.unshift(...pending);
     // Analytics must never break the site or spam the console on every flush.
     // One warning per session is enough to notice a misconfigured rule.
-    if (!state.warned) {
+    if (state && !state.warned) {
       state.warned = true;
       console.warn('[analytics] events could not be recorded', error);
     }
