@@ -95,6 +95,13 @@ async function open(path) {
   try { return await go(path); } finally { moving = false; }
 }
 
+// The page's own scripts have run, and React has drawn it (main.jsx marks #root). The frame's load event also waits for
+// every picture and for reCAPTCHA, which kept callers waiting a second on most pages and over five when Google was slow.
+function readable() {
+  const root = doc().getElementById('root');
+  return root ? 'drawn' in root.dataset : win().performance.getEntriesByType('navigation')[0]?.domContentLoadedEventEnd > 0;
+}
+
 async function go(path) {
   if (!await until(() => frame, 3000)) return false;
   const here = tourPath().split(/[?#]/)[0];
@@ -109,13 +116,11 @@ async function go(path) {
       target.scrollTo(0, 0);
       await wait(120);
     } else {
-      const loaded = new Promise(resolve => frame.addEventListener('load', resolve, { once: true }));
       frame.src = path;
-      await Promise.race([loaded, wait(LOAD_MS)]);
     }
   }
   lastPath = path;
-  const ready = await until(() => tourPath().split(/[?#]/)[0] === path && doc().querySelector('h1'));
+  const ready = await until(() => tourPath().split(/[?#]/)[0] === path && readable() && doc().querySelector('h1'));
   if (ready) { dress(); watchPath(); }
   return Boolean(ready);
 }

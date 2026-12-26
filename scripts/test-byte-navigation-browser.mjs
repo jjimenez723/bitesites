@@ -23,6 +23,8 @@ for (const [device, viewport] of [['computer', { width: 1360, height: 850 }], ['
   const page = await browser.newPage({ viewport });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  // reCAPTCHA is sometimes slow. Byte must not wait for it, so here it always is.
+  await page.route(/recaptcha/, async route => { await new Promise(resolve => setTimeout(resolve, 6000)); await route.continue().catch(() => {}); });
   // A plain file as the outer page, so any error comes from a page Byte opened.
   await page.goto(`${base}/robots.txt`, { timeout: 60000 });
   await page.evaluate(() => { document.body.innerHTML = '<iframe id="tour" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>'; });
