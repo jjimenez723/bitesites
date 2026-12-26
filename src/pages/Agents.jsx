@@ -2,12 +2,13 @@ import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BitChat } from '../components/BitChat';
 import { trackInteraction } from '../lib/analytics';
-import { startDemo } from '../site/demo/demo';
+import { deskChatWith, startDemo } from '../site/demo/demo';
 import Layout from '../site/Layout';
 import '../site/demo/demo.css';
 
-const loadByte = () => import('../components/VoiceAIReceptionist');
-const Byte = lazy(() => loadByte().then(module => ({ default: module.VoiceAIReceptionist })));
+const loadByte = () => import('../components/ByteCall');
+const Byte = lazy(() => loadByte().then(module => ({ default: module.ByteCall })));
+const frontDesk = () => import('../lib/front-desk');
 const centre = element => { const box = element.getBoundingClientRect(); return { x: box.left + box.width / 2, y: box.top + box.height / 2 }; };
 
 export default function Agents() {
@@ -16,16 +17,18 @@ export default function Agents() {
   const [chat, setChat] = useState(null);
   const demo = useRef(null);
   useEffect(() => startDemo(demo.current, {
-    onTalk: ({ scene, from }) => setVoice({ scene, origin: centre(from) }),
-    onChat: ({ scene, from, text }) => setChat({ scene, origin: centre(from), answer: text ? { label: text } : null }),
-    onWarm: who => { if (who === 'byte') { loadByte(); import('../lib/byte-voice').then(({ loadVoiceAgent }) => loadVoiceAgent()); } },
+    onCall: ({ desk, from }) => setVoice({ desk, origin: centre(from) }),
+    onTalk: ({ from }) => setVoice({ origin: centre(from) }),
+    onChat: ({ from, text }) => setChat({ origin: centre(from), answer: text ? { label: text } : null }),
+    onDeskChat: deskChatWith(frontDesk),
+    onWarm: who => { if (who !== 'bit') { loadByte(); frontDesk().then(({ warmFrontDesk }) => warmFrontDesk()); } },
     onUse: trackInteraction
   }), []);
   return <Layout chat={false}>
     <div className="wrap site-head">
       <p className="bite-tag">Byte and Bit, our AI receptionists</p>
       <h1>Hear it answer <em>your phone.</em></h1>
-      <p className="lead">Pick your kind of business. Byte takes the call, Bit takes the chat, and you see what lands on your phone. Then talk to them yourself.</p>
+      <p className="lead">Pick a business and call it. Byte plays the receptionist, you play the customer, and you see exactly what the owner gets.</p>
     </div>
     <div className="wrap agents-demo"><div className="ab" ref={demo} /></div>
     <section className="site-section"><div className="wrap cols">
@@ -35,7 +38,7 @@ export default function Agents() {
       <div><h3>Are the agents trained for my business?</h3><p>Yes. Each agent can be set up around your services, common questions, appointment process and human handoff rules.</p></div>
       <div className="site-actions"><Link className="btn" to="/book">Get one for my business →</Link></div>
     </div></section>
-    {voice && <Suspense fallback={null}><Byte open autoStart scene={voice.scene} origin={voice.origin} onClose={() => setVoice(null)} onBook={() => navigate('/book')} onComplete={() => navigate('/thank-you?source=byte', { replace: true })} /></Suspense>}
-    {chat && <BitChat scene={chat.scene} origin={chat.origin} initialAnswer={chat.answer} onNavigate={navigate} onClose={() => setChat(null)} />}
+    {voice && <Suspense fallback={null}><Byte desk={voice.desk} origin={voice.origin} onClose={() => setVoice(null)} onBook={() => navigate('/book')} onComplete={() => navigate('/thank-you?source=byte', { replace: true })} /></Suspense>}
+    {chat && <BitChat origin={chat.origin} initialAnswer={chat.answer} onNavigate={navigate} onClose={() => setChat(null)} />}
   </Layout>;
 }

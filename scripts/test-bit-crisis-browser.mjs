@@ -20,7 +20,7 @@ try{
   return route.continue();
  });
  await page.goto(`${base}agents`,{waitUntil:'domcontentloaded'});
- const preview=page.locator('.ab-ask button').first();
+ const preview=page.locator('[data-self=bit]').first();
  await preview.scrollIntoViewIfNeeded();
  await preview.click();
  const box=page.locator('.bit-composer textarea');

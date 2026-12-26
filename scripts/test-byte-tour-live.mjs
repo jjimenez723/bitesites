@@ -34,6 +34,9 @@ const SCENARIOS = {
     'Sí, enséñame qué incluye una página.',
     '¿Y cuánto cuesta?',
     'Actually, can you say that last part again in English?'] },
+  barber: { desk: 0, start: '/agents', say: ['Hey, any chance I can get a fade tomorrow or Tuesday?', 'Earlier one works.', 'It’s Marcus.', 'Nope, that’s it, thanks!', 'That was pretty cool. How much is it?'] },
+  law: { desk: 4, start: '/agents', say: ['Somebody rear-ended me Friday. Do I have a case?', 'Okay, yeah, let’s do the consultation. I’m Luis Ortega.', 'Will it cost me anything?', 'No, thank you.'] },
+  bakery: { desk: 5, name: 'Rosa’s Bakery', trade: 'bakery', start: '/agents', say: ['Hola, ¿hacen pasteles de cumpleaños?', '¿Cuánto cuesta uno para veinte personas?', 'Para el sábado. Me llamo Elena.', 'No, eso es todo, gracias.', 'Me gustó. ¿Me puedes mostrar algo parecido?'] },
   chat: { start: '/', say: [
     'I have a bakery and I am kind of drowning in messages.',
     'Mostly Instagram, some calls.',
@@ -128,9 +131,12 @@ async function settled(from) {
 await page.goto(base + plan.start, { waitUntil: 'load' });
 await page.waitForTimeout(1200);
 if (plan.start === '/pricing') await page.goto(base + '/agents', { waitUntil: 'load' });
-const talk = page.getByRole('button', { name: /talk to byte|call byte/i }).first();
-await talk.scrollIntoViewIfNeeded();
-await talk.click();
+if (plan.desk === undefined) await page.locator('[data-self=byte]').click();
+else {
+  await page.locator(`[data-pick="${plan.desk}"]`).click();
+  if (plan.name) { await page.locator('.ab-own [name=name]').fill(plan.name); await page.locator('.ab-own [name=trade]').fill(plan.trade); }
+  await page.locator('.ab-live').click();
+}
 await page.waitForFunction(() => window.byteLog?.some(event => event.byte), null, { timeout: 25000 });
 await settled(0);
 await page.screenshot({ path: `${out}/00-hello.png` });
@@ -139,6 +145,12 @@ for (const [index, text] of plan.say.entries()) {
   const from = (await log()).length;
   await page.evaluate(message => { window.byteLog.push({ at: performance.now(), visitor: message }); window.byteSocket.send(JSON.stringify({ type: 'user_message', text: message })); }, text);
   await settled(from);
+  // Out of the role: the next line is for Byte herself.
+  if (plan.desk !== undefined && !await page.locator('.after-desk').count() && await page.evaluate(() => window.byteLog.some(event => event.tool === 'finish_call'))) {
+    const at = (await log()).length;
+    await page.locator('.after-desk.is-speaking, .after-desk.is-listening').waitFor({ timeout: 25000 }).catch(() => {});
+    await settled(at);
+  }
   await page.screenshot({ path: `${out}/${String(index + 1).padStart(2, '0')}.png` });
 }
 await page.waitForTimeout(2500);

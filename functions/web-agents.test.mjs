@@ -8,7 +8,10 @@ import { WEB_TOOL_NAMES } from './byte-persona.js';
 import { PAGE_TOOL_NAMES, buildByteWebPrompt, BYTE_GREETINGS } from './byte-web-prompt.js';
 import { SITE_PAGES, SITE_TOURS } from './byte-site-map.js';
 import { WEB_AGENT_IDS } from './web-agent-ids.js';
-import { bitAgentConfig, bitToolConfigs, byteAgentConfig, byteToolConfigs } from './web-agents.js';
+import { bitAgentConfig, bitToolConfigs, byteAgentConfig, byteToolConfigs, frontDeskAgentConfig, frontDeskToolConfigs } from './web-agents.js';
+import { DESK_KEYS, FRONT_DESK_VARIABLES } from './front-desk.js';
+import { cleanName } from './byte-openings.js';
+import { SCENES } from '../src/site/demo/scenes.js';
 import { BIT_HISTORY_VARIABLE, runAgentTurn } from './bit-agent-turn.js';
 
 test('both agents need a server link, allow no overrides and keep no audio or transcript', () => {
@@ -81,6 +84,28 @@ test('the preview agent is limited to its own address and a daily number of call
   const { platform_settings: open } = byteAgentConfig({ preview: { hosts: ['preview.example'] } });
   assert.deepEqual(open.auth, { enable_auth: false, allowlist: [{ hostname: 'preview.example' }], require_origin_header: true });
   assert.ok(open.call_limits.daily_limit <= 100);
+});
+
+test('the role-play agents can only write a note on the screen, and get no real tool', () => {
+  assert.deepEqual(frontDeskToolConfigs('voice').map(entry => entry.tool_config.name), ['take_down', 'finish_call']);
+  assert.deepEqual(frontDeskToolConfigs('chat').map(entry => entry.tool_config.name), ['take_down']);
+  for (const channel of ['voice', 'chat']) {
+    const config = frontDeskAgentConfig({ channel });
+    const { prompt } = config.conversation_config.agent.prompt;
+    assert.equal(config.platform_settings.auth.enable_auth, true);
+    assert.match(prompt, /988/);
+    assert.match(prompt, /only a demo/);
+    assert.match(prompt, /Never give legal advice/);
+    for (const [, name] of prompt.matchAll(/\{\{(\w+)\}\}/g)) assert.ok(name in FRONT_DESK_VARIABLES, `${name} is never sent`);
+  }
+  assert.ok(frontDeskAgentConfig({ channel: 'voice' }).conversation_config.conversation.max_duration_seconds <= 180);
+});
+
+test('every business on the page has a desk behind it, and typed names are made safe', () => {
+  assert.deepEqual(SCENES.map(scene => scene.id), [...DESK_KEYS]);
+  for (const scene of SCENES) assert.ok(scene.reason && scene.byte.length === 2 && scene.you.length === 2 && scene.say.length === 3, scene.id);
+  assert.equal(cleanName('  Rosa’s <b>Bakery</b> {{x}} & Café  '), 'Rosa’s bBakeryb x & Café');
+  assert.ok(cleanName('x'.repeat(90)).length <= 40);
 });
 
 class FakeSocket {

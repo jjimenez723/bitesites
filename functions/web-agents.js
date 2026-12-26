@@ -6,6 +6,8 @@
 // still runs in our own code. Rerun scripts/setup-web-agents.mjs after changing
 // a persona or tool.
 
+import { BYTE_HELLO } from './byte-openings.js';
+import { FRONT_DESK_VARIABLES, frontDeskPrompt, frontDeskToolSchemas } from './front-desk.js';
 import { BIT_HISTORY_VARIABLE } from './bit-agent-turn.js';
 import { buildBitChatRuntime } from './bit-persona.js';
 import { buildBytePhoneRuntime } from './byte-persona.js';
@@ -30,7 +32,6 @@ const BYTE_WEB_VOICE = Object.freeze({
   similarity_boost: 0.85,
   speed: 1
 });
-const BYTE_FIRST_MESSAGE = 'Hey! I’m Byte, I’m, um... I’m BiteSites’ AI voice agent. [chuckles] So, what brought you in today?';
 const BYTE_MAX_CALL_SECONDS = 720;
 
 const LOCKED_PLATFORM_SETTINGS = Object.freeze({
@@ -39,6 +40,10 @@ const LOCKED_PLATFORM_SETTINGS = Object.freeze({
   // Our own database keeps the transcript, so ElevenLabs doesn't need to.
   privacy: { record_voice: false, retention_days: 0 }
 });
+
+const platformSettings = (preview, daily) => (preview
+  ? { ...LOCKED_PLATFORM_SETTINGS, auth: { enable_auth: false, allowlist: preview.hosts.map(hostname => ({ hostname })), require_origin_header: true }, call_limits: { daily_limit: daily, agent_concurrency_limit: 3 } }
+  : LOCKED_PLATFORM_SETTINGS);
 
 /** Our tool schemas in ElevenLabs' client tool shape. */
 function clientTool({ name, description, parameters }, timeoutSeconds, extra = {}) {
@@ -92,7 +97,9 @@ export function byteAgentConfig({ toolIds = [], preview = null } = {}) {
     tags: [preview ? 'bitesites-web-agent-preview' : 'bitesites-web-agent'],
     conversation_config: {
       agent: {
-        first_message: BYTE_FIRST_MESSAGE,
+        // The page sends her own hello, or the line she comes out of a role with.
+        first_message: '{{opening}}',
+        dynamic_variables: { dynamic_variable_placeholders: { opening: BYTE_HELLO } },
         language: 'en',
         prompt: {
           prompt: buildByteWebPrompt(), llm: BYTE_WEB_LLM, temperature: 0.7, tool_ids: toolIds,
@@ -104,11 +111,40 @@ export function byteAgentConfig({ toolIds = [], preview = null } = {}) {
       language_presets: Object.fromEntries(Object.entries(BYTE_GREETINGS).map(([code, greeting]) => [code, { overrides: { agent: { first_message: greeting } } }])),
       conversation: { max_duration_seconds: BYTE_MAX_CALL_SECONDS }
     },
-    platform_settings: preview
-      ? { ...LOCKED_PLATFORM_SETTINGS, auth: { enable_auth: false, allowlist: preview.hosts.map(hostname => ({ hostname })), require_origin_header: true }, call_limits: { daily_limit: 60, agent_concurrency_limit: 3 } }
-      : LOCKED_PLATFORM_SETTINGS
+    platform_settings: platformSettings(preview, 60)
   };
 }
+
+/**
+ * The receptionist role-play (front-desk.js), as a call or a chat. Separate from
+ * the two agents above so that a pretend booking has no path to a real one.
+ */
+export function frontDeskAgentConfig({ channel, toolIds = [], preview = null }) {
+  const voice = channel === 'voice';
+  return {
+    name: `BiteSites Web - Front desk ${voice ? 'call' : 'chat'}${preview ? ' (preview)' : ''}`,
+    tags: [preview ? 'bitesites-web-agent-preview' : 'bitesites-web-agent'],
+    conversation_config: {
+      agent: {
+        first_message: voice ? '{{opening}}' : '',
+        language: 'en',
+        dynamic_variables: { dynamic_variable_placeholders: { ...FRONT_DESK_VARIABLES } },
+        prompt: {
+          prompt: frontDeskPrompt(channel), llm: voice ? BYTE_WEB_LLM : AGENT_LLM, temperature: 0.7, tool_ids: toolIds,
+          ...(voice ? { built_in_tools: { language_detection: { type: 'system', name: 'language_detection', description: '', params: { system_tool_type: 'language_detection' } } } } : {})
+        }
+      },
+      ...(voice ? {
+        tts: BYTE_WEB_VOICE,
+        turn: { turn_timeout: 10, silence_end_call_timeout: 30, turn_eagerness: 'normal', speculative_turn: false },
+        language_presets: Object.fromEntries(Object.keys(BYTE_GREETINGS).map(code => [code, { overrides: { agent: { first_message: '{{opening}}' } } }]))
+      } : {}),
+      conversation: voice ? { max_duration_seconds: 150 } : { text_only: true, max_duration_seconds: 600 }
+    },
+    platform_settings: platformSettings(preview, voice ? 60 : 100)
+  };
+}
+export const frontDeskToolConfigs = channel => frontDeskToolSchemas(channel).map(schema => clientTool(schema, 10));
 
 export const bitToolConfigs = () => buildBitChatRuntime().toolSchemas.map(schema => clientTool(schema, 30));
 /** Tools slow enough that silence would feel like a dropped call. She says a few words first, every time. */

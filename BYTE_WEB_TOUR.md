@@ -16,6 +16,23 @@ unchanged until the rollout below.
 - **Booking.** She works the real `/book` calendar while the visitor watches, or
   books by voice only if they prefer.
 
+## The demo: "Who do you want to call?"
+
+On `/agents` and the home page. The visitor picks a business (or types their
+own), Byte plays its receptionist, and they play its customer. "Byte plays / You
+play" stays on screen for the whole call. When it ends they see the note the
+owner would have got, and Byte comes back as herself, knowing how it went. Bit
+does the same in the chat card. "Ask Byte about BiteSites instead" skips it.
+
+- The role-play agents (`functions/front-desk.js`) are separate from Byte and
+  Bit. Their only tools write a note on the visitor's screen and hang up, so a
+  pretend booking has no route to the calendar, a lead or an email.
+- A role-play is cut off at 2 minutes 15. A call where nobody speaks just closes.
+- What each desk knows is in `DESKS`; what the page says is in
+  `src/site/demo/scenes.js`. Keep the two in step.
+- A role-play and the talk after it are two calls, so the per-visitor limits in
+  `byte-web-session.js` are now 10 an hour and 24 a day (were 5 and 12).
+
 ## How it fits together
 
 | Piece | File |
@@ -26,6 +43,8 @@ unchanged until the rollout below.
 | Running tools during a call | `src/lib/byte-voice.js` |
 | The page behind the call, finding and highlighting | `src/lib/byte-tour.js` |
 | Keeping her delivery human and short | `src/lib/byte-delivery.js` |
+| Role-play desks and their prompt | `functions/front-desk.js` |
+| Role-play call and chat in the page | `src/lib/front-desk.js`, `src/components/ByteCall.jsx` |
 | Typing sound | `src/lib/byte-typing.js`, `public/sounds/byte-typing.mp3` |
 | Calendar controls | `window.byteBooking` in `src/pages/Book.jsx` |
 
@@ -52,7 +71,8 @@ screenshots or vision.
 
 ```bash
 npm run test:web-agents
-node scripts/test-byte-tour-live.mjs PREVIEW_URL OUTPUT_DIR tour|chat|spanish|hard [phone]
+npm run test:front-desk-browser          # the whole role-play, with a stand-in for ElevenLabs
+node scripts/test-byte-tour-live.mjs PREVIEW_URL OUTPUT_DIR tour|chat|spanish|hard|barber|law|bakery [phone]
 ```
 
 The second is a real call with the preview agent and spends voice minutes.

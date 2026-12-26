@@ -93,3 +93,33 @@ body:is(.voice-agent-open,.bit-open) :is(.fab,.site-chat){display:none}
 .is-touring .voice-agent-book{margin-top:14px;min-height:46px;font-size:15px}
 @media (max-width:600px){.is-touring .voice-agent-center{width:calc(100% - 20px);margin:0 10px calc(10px + env(safe-area-inset-bottom));padding:12px 14px;grid-template-columns:52px minmax(0,1fr) auto}.is-touring .voice-agent-portrait{width:52px}.is-touring .voice-agent-status{padding-right:44px}.is-touring .voice-agent-captions{grid-column:2/-1;min-height:40px;max-height:62px}.is-touring .voice-agent-captions p:is(.latest,.voice-agent-error){font-size:16px;-webkit-line-clamp:3}.is-touring .voice-agent-call{min-height:44px;margin-top:4px}}
 @media (prefers-reduced-motion:reduce){.voice-agent-page{transition:none!important}}
+
+/* A role-play call: who is who stays on screen the whole time. */
+.desk-roles{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);align-items:stretch;width:min(560px,100%);margin-bottom:14px;text-align:left}
+.desk-roles p{display:flex;flex-direction:column;padding:12px 18px 14px;border:2px solid rgba(246,243,236,.28);border-radius:20px}
+.desk-roles small{font-size:14px;font-weight:600;color:#FFD21F}
+.desk-roles b{margin-top:2px;font:italic 400 clamp(22px,2.6vw,28px)/1.1 'Newsreader',Georgia,serif}
+.desk-roles span{margin-top:3px;font-size:15px;line-height:1.3;color:rgba(246,243,236,.76);overflow-wrap:anywhere}
+.desk-roles>i{align-self:center;border-top:3px dotted #FFD21F}
+.desk-call .voice-agent-portrait{width:clamp(110px,18vh,170px)}
+.desk-call .voice-agent-captions{height:clamp(120px,19vh,180px)}
+.desk-call .voice-agent-mic svg{fill:currentColor;stroke:none}
+.voice-agent-center .desk-fine{margin-top:12px;font-size:14px;color:rgba(246,243,236,.7)}
+.desk-note{width:min(440px,100%);margin-top:14px;text-align:left}
+.desk-note>p{margin-bottom:8px;font-size:14px;font-weight:600;color:rgba(246,243,236,.76)}
+.desk-note>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:14px 16px;border-radius:22px;background:#F6F3EC;color:#131313;animation:deskLand .75s cubic-bezier(.22,1,.36,1) both}
+.desk-note-app{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:#FFD21F;font-weight:800}
+.desk-note small{display:flex;justify-content:space-between;font-size:13px;color:#5B574F}.desk-note small i{font-style:normal}
+.desk-note strong{display:block;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+.desk-note span>span{font-size:15px;color:#3c3932}
+@keyframes deskLand{0%{opacity:0;transform:translateY(-34px) scale(.92)}55%{opacity:1;transform:translateY(5px) scale(1.01)}100%{transform:none}}
+/* She is out of character: same panel, their note at the top, a little less face. */
+.after-desk:not(.is-touring) .voice-agent-portrait{width:clamp(110px,17vh,160px);margin-top:12px}
+.after-desk .desk-note{margin-top:0}
+.is-touring .desk-note{display:none}
+@media (max-width:600px){.desk-roles{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr)}.desk-roles p{padding:10px 13px 11px}}
+/* Both have more to show than a plain call, so the parts between sit closer. */
+:is(.desk-call,.after-desk:not(.is-touring)) .voice-agent-center{padding-top:56px;padding-bottom:20px}
+:is(.desk-call,.after-desk:not(.is-touring)) .voice-agent-captions{height:clamp(96px,15vh,170px);margin-top:6px}
+:is(.desk-call,.after-desk) .voice-agent-prompts{min-height:0;margin-top:12px}
+:is(.desk-call,.after-desk) .voice-waveform{height:clamp(28px,4.500vh,48px);margin-top:8px}

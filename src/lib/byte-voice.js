@@ -17,6 +17,7 @@
 
 import { sessionId } from './analytics';
 import { CALENDAR, PAGE_TOOLS, onTour, tourPath } from './byte-tour';
+import { BYTE_HELLO } from '../../functions/byte-openings.js';
 import { deliveryCoach } from './byte-delivery';
 import { readyTyping, stopTyping, typing, typingUnderVoice } from './byte-typing';
 
@@ -156,7 +157,7 @@ export function endVoiceCall() {
   call.stop('ended', 'client_ended');
 }
 
-export async function startVoiceCall({ callId = '', context = '' } = {}) {
+export async function startVoiceCall({ callId = '', context = '', opening = '' } = {}) {
   if (activeCall) endVoiceCall();
   ratingRequested = false;
   booked = false;
@@ -392,6 +393,7 @@ export async function startVoiceCall({ callId = '', context = '' } = {}) {
     conversation = await Conversation.startSession({
       ...(PREVIEW_AGENT ? { agentId: PREVIEW_AGENT } : { signedUrl: sessionInfo.signedUrl }),
       connectionType: 'websocket',
+      dynamicVariables: { opening: opening || BYTE_HELLO },
       clientTools: Object.fromEntries([...TOOL_NAMES, ...Object.keys(PAGE_TOOLS), 'fill_booking_form', 'hide_page'].map(name => [name, args => runTool(name, args)])),
       onMessage: ({ role, message }) => {
         if (role !== 'user' && !windingDown) {

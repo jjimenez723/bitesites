@@ -58,7 +58,7 @@ Firebase console's release history.
 **Byte and Bit.** The demo plays recorded example calls and scripted example chats, labelled as examples with made-up customers.
 To change a call, edit `scenes.js` and run `scripts/record-demo-calls.py` (ElevenLabs credits, Byte's live voice). The live agents
 are the same components on every page; the home page fetches them only when someone reaches for them. Pressing "Talk to Byte live"
-starts the call at once, and the business picked in the demo is passed to Byte as background.
+starts the call at once: Byte plays that business's receptionist first, then talks as herself (see BYTE_WEB_TOUR.md).
 
 **Films.** `home/assets/film-<client>.mp4` are 1280x800 copies of the 4K masters in
 `/Volumes/Angel/20-clients/bitesites/motion-2026-12/out` (film engine, music and captures sit beside them). Dashboards in the films
