@@ -14,7 +14,7 @@ const stops = Object.entries(SITE_TOURS).flatMap(([need, list]) => list.map(([pa
 const asked = [
   ['home', 'client work', 'Sites that give visitors'], ['home', 'examples of sites you built', 'Sites that give visitors'], ['home', 'the team', 'The people who build it'], ['services', 'six stages', 'Six places'], ['home', 'six systems', 'Six systems'], ['home', 'who it is built for', 'high-value leads'], ['lead_recovery', 'what missed calls cost', 'missed calls'], ['home', 'roofing', 'high-value leads'],
   ['faq', 'Will I own my website', 'own'], ['faq', 'how long will it take', 'long'], ['faq', 'how much does a website cost', 'cost'], ['faq', 'what happens when the AI cannot answer', 'cannot answer'], ['faq', 'calendar and CRM', 'calendar'],
-  ['agents', 'calendar and CRM', 'calendar'], ['case_study', 'before and after numbers', '17 days'], ['case_study', 'the results', '17 days'], ['new_jersey', 'New York City', 'New York City']
+  ['agents', 'calendar and CRM', 'calendar'], ['pricing', 'not sure what you need', 'what you need'], ['pricing', 'websites', '$1,500'], ['pricing', 'AI receptionist', '$300/mo'], ['pricing', 'voice agents', '$300/mo'], ['pricing', 'local growth', '$600'], ['pricing', 'social media', '$1,200'], ['case_study', 'before and after numbers', '17 days'], ['case_study', 'the results', '17 days'], ['new_jersey', 'New York City', 'New York City']
 ];
 const problems = [];
 const browser = await chromium.launch();

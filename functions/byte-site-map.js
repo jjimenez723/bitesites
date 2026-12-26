@@ -17,7 +17,7 @@ export const SITE_PAGES = Object.freeze({
   ai_search: { path: '/services/generative-engine-optimization', about: 'being recommended by ChatGPT, Gemini and Google AI' },
   case_study: { path: '/work/stone-bellisimo', about: 'Stone Bellisimo, a Union City countertop shop: real before and after numbers' },
   agents: { path: '/agents', about: 'how Byte (you) and Bit, the chat agent, work for a client' },
-  pricing: { path: '/pricing', about: 'packages and what they cost' },
+  pricing: { path: '/pricing', about: 'public starting prices for websites, AI receptionists, marketing and social, the work behind each, and a quote form' },
   faq: { path: '/faq', about: 'answers on ownership, cost, timing, AI limits and support' },
   new_jersey: { path: '/new-york-new-jersey', about: 'where BiteSites is based and the area it works in' },
   audit: { path: '/audit', about: 'the free revenue audit form' },
@@ -53,6 +53,14 @@ export const SITE_SECTIONS = Object.freeze({
   services: [[/\b(stages?|six places|road|journey)\b/i, 'Six places a customer gets bitten']],
   case_study: [[/\b(numbers?|results?|before|after|changed)\b/i, 'What changed in 17 days']]
 });
+
+/** The price list keeps each service behind a tab. [what they say, the tab's id]. The first is the default. */
+export const PRICE_TABS = Object.freeze([
+  [/\b(websites?|sites?|web|pages?|store|shop)\b/i, 'tab-web'],
+  [/\b(receptionists?|voice|phones?|calls?|answering|chat\w*|agents?|ai|byte|bit)\b/i, 'tab-receptionist'],
+  [/\b(growth|seo|google|ads?|leads?|local|search)\b/i, 'tab-growth'],
+  [/\b(social|instagram|tiktok|facebook|posts?|content)\b/i, 'tab-social']
+]);
 
 /**
  * Short routes through the site, by what is bothering the visitor. Each stop

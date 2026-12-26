@@ -7,7 +7,7 @@
 // this file finds them in the page itself and hands back the real text, so a
 // tour costs no more than the talking does.
 
-import { SITE_PAGES, SITE_SECTIONS, SITE_TOURS, SITE_WORK } from '../../functions/byte-site-map.js';
+import { PRICE_TABS, SITE_PAGES, SITE_SECTIONS, SITE_TOURS, SITE_WORK } from '../../functions/byte-site-map.js';
 
 const LOAD_MS = 9000;
 const FRAME_STYLE = `
@@ -193,6 +193,18 @@ const passage = element => {
 };
 const outline = page => [...page.querySelectorAll('main h2, main h3, .book-card h2')].filter(seen).map(heading => clip(heading.textContent, 70)).slice(0, 14);
 
+/** Opens the price tab for a service and points at its packages. Null when the words name no service. */
+async function pricesFor(section) {
+  const id = PRICE_TABS.find(([said]) => said.test(section || ''))?.[1];
+  const tab = id && await until(() => doc().getElementById(id), 2000);
+  if (!tab) return null;
+  tab.click();
+  const plans = await until(() => { const panel = doc().getElementById(tab.getAttribute('aria-controls')); return panel && !panel.hidden && panel.querySelector('.plans'); }, 2000);
+  if (!plans) return null;
+  await point(plans);
+  return clip(plans.parentElement.innerText, 1500);
+}
+
 // ------------------------------------------------------------- her tools
 
 export const PAGE_TOOLS = {
@@ -201,6 +213,8 @@ export const PAGE_TOOLS = {
     if (!entry) return { ok: false, error: 'unknown_page', note: 'That page is not on the list. Pick one that is.' };
     if (!await open(entry.path)) return { ok: false, error: 'page_did_not_open', note: 'The page did not open. Carry on by voice.' };
     const view = doc();
+    const prices = page === 'pricing' ? await pricesFor(section) : null;
+    if (prices) return { ok: true, page, title: clip(view.querySelector('h1').textContent, 120), section_found: true, on_screen: prices, note: 'These starting prices are public on this page, no account needed.' };
     const known = section && SITE_SECTIONS[page]?.find(([said]) => said.test(section))?.[1];
     const found = (known && findOnPage(view, known)) || (section ? findOnPage(view, section) : null);
     if (found) await point(found); else win().scrollTo(0, 0);
@@ -211,8 +225,7 @@ export const PAGE_TOOLS = {
       on_screen: found ? passage(found) : clip([heading, heading.parentElement?.querySelector('.lead,.sub,p')].map(part => part?.textContent).join('. '), 500),
       headings: outline(view),
       ...(section && !found ? { note: 'Those words are not on this page, so you are at the top of it. To land on a part, call point_at with one of these headings.' } : {}),
-      // Only while the page really has its sign-in in front of the numbers.
-      ...(page === 'pricing' && /free account|sign up|log in/i.test(view.querySelector('.pricing-slot')?.textContent || '') ? { note: 'The numbers show after a free sign-in, which the visitor does themselves.' } : {})
+      ...(page === 'pricing' && !section ? { note: 'Prices are public on this page, no account needed. Name a service as the section to open its prices.' } : {})
     };
   },
 
