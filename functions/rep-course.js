@@ -2,12 +2,13 @@
 // the AI practice calls. Answers stay on the server, so the browser can show the
 // quiz but cannot mark itself as passed.
 
-import { SERVICE_PRICING } from './service-pricing.js';
+import { SERVICE_PRICING, priceOf } from './service-pricing.js';
 
 const PASS_RATIO = 0.8;
 
 const priceLines = plans => plans.map(([name, , price]) => `${name}: ${price}`);
-const priceOf = (plans, name) => plans.find(([plan]) => plan === name)?.[2] || '';
+const spoken = name => `${name} ${priceOf(name).toLowerCase()}`;
+const amount = name => priceOf(name).replace(/^From /, '');
 
 // The one-page sheet a rep keeps open during practice and live calls. It only
 // repeats what the lessons teach, and its prices come from the same list.
@@ -16,13 +17,15 @@ const BITESITES_FIELD_GUIDE = Object.freeze({
   promise: 'We help local businesses stop losing customers they already earned.',
   services: [
     { name: 'Websites', does: 'A site built around one clear next step for the visitor.',
-      prices: [`Starter Site ${priceOf(SERVICE_PRICING.web, 'Starter Site').toLowerCase()}`, `Growth Site ${priceOf(SERVICE_PRICING.web, 'Growth Site').toLowerCase()}`] },
+      prices: [spoken('Starter Site'), spoken('Growth Site'), spoken('Website Care Plan')] },
     { name: 'Social media', does: 'Steady, on-brand posts that keep the business top of mind.',
-      prices: [`Visibility Starter ${priceOf(SERVICE_PRICING.social, 'Visibility Starter').toLowerCase()}`, `Growth Engine ${priceOf(SERVICE_PRICING.social, 'Growth Engine').toLowerCase()}`] },
+      prices: [spoken('Visibility Starter'), spoken('Growth Engine')] },
     { name: 'AI and automation', does: 'Every lead captured, followed up, and routed fast.',
-      prices: [`Audit ${priceOf(SERVICE_PRICING.ai, 'Automation Opportunity Audit').toLowerCase()}`, `Lead Flow Automation ${priceOf(SERVICE_PRICING.ai, 'Lead Flow Automation').toLowerCase()}`] },
+      prices: [spoken('Automation Roadmap'), spoken('Lead Flow Automation')] },
     { name: 'AI receptionists', does: 'Calls answered at any hour, so none go to voicemail.',
-      prices: ['Custom, priced on the strategy call'] }
+      prices: [spoken('AI Receptionist')] },
+    { name: 'Local Growth', does: 'Found on Google and in AI answers, with every lead tracked.',
+      prices: [spoken('Local Growth'), spoken('Local Growth Full')] }
   ],
   priceNote: 'Starting prices, not quotes. Every project is custom, so ask questions to find the right price.',
   steps: [
@@ -48,7 +51,7 @@ const BITESITES_FIELD_GUIDE = Object.freeze({
   ],
   objections: [
     { they: 'I’m busy.', you: 'Totally fair. When’s a better time today or tomorrow for two minutes?' },
-    { they: 'How much is it?', you: 'The demo is free. If you love it, websites start around $1,000, depending on what you need. Can I ask a couple of questions?' },
+    { they: 'How much is it?', you: `The demo is free. If you love it, websites start around ${amount('Starter Site')}, depending on what you need. Can I ask a couple of questions?` },
     { they: 'What’s the catch with free?', you: 'No catch. You see the demo before you spend anything. If it’s not right, you walk away.' },
     { they: 'I already have a web person.', you: 'That’s great, I’m not here to replace anyone. What do you wish your site did better?' },
     { they: 'We get our work from word of mouth.', you: 'That’s the best kind. Those referrals still look you up before they call. What do they find?' },
@@ -108,9 +111,11 @@ const BITESITES_COURSE = Object.freeze({
       priceGroups: [
         { label: 'Websites', lines: priceLines(SERVICE_PRICING.web) },
         { label: 'Social media', lines: priceLines(SERVICE_PRICING.social) },
-        { label: 'AI and automation', lines: priceLines(SERVICE_PRICING.ai) }
+        { label: 'AI receptionist and automation', lines: priceLines(SERVICE_PRICING.receptionist) },
+        { label: 'Local Growth', lines: priceLines(SERVICE_PRICING.growth) }
       ],
       points: [
+        'These prices are public at bitesites.org/pricing, so the owner may already have seen them.',
         'These are starting prices, not final quotes. Everyone wants something different, so every price is custom.',
         'The website demo and the AI receptionist demo are free. Launching the site or the receptionist is paid at normal prices.',
         'When someone asks about price, give the starting range honestly, say it is custom, then ask questions so we can get the right price for them.',
@@ -118,7 +123,7 @@ const BITESITES_COURSE = Object.freeze({
         'Never make up a number, a discount, or a deadline. If you are not sure, say so and bring it to the strategy call.'
       ],
       say: [
-        'Websites start around $1,000 and it depends on what you need, because everything we build is custom. Can I ask a couple of questions so we can get you the right price?'
+        `Websites start around ${amount('Starter Site')} and it depends on what you need, because everything we build is custom. Can I ask a couple of questions so we can get you the right price?`
       ]
     },
     {
@@ -193,9 +198,9 @@ const BITESITES_COURSE = Object.freeze({
     {
       id: 'price-start',
       question: 'A Growth Site starts at what price?',
-      options: ['$600', '$1,000', '$2,500', '$7,500'],
+      options: ['$600', '$1,500', '$2,500', '$7,500'],
       answer: 2,
-      why: 'Growth Site starts at $2,500. Starter Site starts at $1,000.'
+      why: 'Growth Site starts at $2,500. Starter Site starts at $1,500.'
     },
     {
       id: 'price-social',

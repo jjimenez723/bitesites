@@ -1,4 +1,6 @@
+import { SERVICE_PRICING } from '../../functions/service-pricing.js';
 import { faqItems } from './faq.js';
+import { pricingFaqs } from './pricing-faq.js';
 import { positioning, revenueServices } from './revenue.js';
 import { socialProfiles } from './social.js';
 import { business, notAffiliated } from './business.js';
@@ -33,6 +35,9 @@ export function serviceSchema(service) {
 // A local page describes the same offer as its core service, narrowed to an
 // area, and carries its own FAQ. The FAQ text is the text on the page.
 const faqPage = (url, faqs) => ({ '@type': 'FAQPage', '@id': `${url}#faq`, url, inLanguage: 'en', publisher: { '@id': organization['@id'] }, mainEntity: faqs.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) });
+// The visible price list, for search engines and AI. Unpriced packages are left out.
+const priceCatalog = { '@type': 'OfferCatalog', '@id': `${SITE_URL}/pricing#prices`, name: 'BiteSites starting prices', url: `${SITE_URL}/pricing`,
+  itemListElement: Object.values(SERVICE_PRICING).flat().filter(([, , price]) => price.startsWith('From $')).map(([name, description, price]) => ({ '@type': 'Offer', name, description: `${price}. ${description}`, offeredBy: { '@id': organization['@id'] }, itemOffered: { '@type': 'Service', name } })) };
 export function localPageSchema(page) {
   const url = `${SITE_URL}${page.path}`;
   return { '@context': 'https://schema.org', '@graph': [organization,
@@ -103,10 +108,10 @@ export function metadataForPath(pathname) {
     schema: { '@context': 'https://schema.org', '@graph': [organization, breadcrumbSchema([['Home', '/'], ['Services', '/services']]), ...revenueServices.map(serviceSchema)] }
   };
   if (route === '/pricing') return {
-    title: 'Website & Revenue System Pricing | BiteSites',
-    description: 'Explore BiteSites pricing for websites, AI, automation, and social media. View current packages with a free account or discuss a custom revenue system.',
+    title: 'Website, AI Receptionist & Local SEO Pricing | BiteSites',
+    description: 'BiteSites prices, no account needed: websites from $1,500, AI receptionists from $1,500 setup plus $300 a month, local SEO and social from $600 a month.',
     canonical: `${SITE_URL}/pricing`,
-    schema: { '@context': 'https://schema.org', '@graph': [organization, breadcrumbSchema([['Home', '/'], ['Pricing', '/pricing']])] }
+    schema: { '@context': 'https://schema.org', '@graph': [organization, priceCatalog, faqPage(`${SITE_URL}/pricing`, pricingFaqs), breadcrumbSchema([['Home', '/'], ['Pricing', '/pricing']])] }
   };
   const pages = {
     '/terms': ['Terms of Service', 'Terms governing BiteSites services and use of the BiteSites website.'],

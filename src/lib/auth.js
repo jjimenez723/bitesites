@@ -254,12 +254,6 @@ export async function resendConfirmation() {
   return { ok: true, alreadyVerified: Boolean(result.alreadyVerified), provider: result.provider };
 }
 
-export async function fetchServicePricing() {
-  const { getFunctions, httpsCallable } = await import('firebase/functions');
-  const call = httpsCallable(getFunctions(app, 'us-central1'), 'getServicePricing');
-  const { data } = await call();
-  return data?.pricing || null;
-}
 
 // Resolves the caller's effective role: custom claim first, then roles/{uid}.
 // Returns 'admin' | 'client' | '' (no access yet).
