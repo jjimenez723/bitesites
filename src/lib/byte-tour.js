@@ -211,7 +211,8 @@ export const PAGE_TOOLS = {
       on_screen: found ? passage(found) : clip([heading, heading.parentElement?.querySelector('.lead,.sub,p')].map(part => part?.textContent).join('. '), 500),
       headings: outline(view),
       ...(section && !found ? { note: 'Those words are not on this page, so you are at the top of it. To land on a part, call point_at with one of these headings.' } : {}),
-      ...(page === 'pricing' ? { note: 'The numbers show after a free sign-in, which the visitor does themselves.' } : {})
+      // Only while the page really has its sign-in in front of the numbers.
+      ...(page === 'pricing' && /free account|sign up|log in/i.test(view.querySelector('.pricing-slot')?.textContent || '') ? { note: 'The numbers show after a free sign-in, which the visitor does themselves.' } : {})
     };
   },
 

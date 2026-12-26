@@ -17,7 +17,7 @@ export const SITE_PAGES = Object.freeze({
   ai_search: { path: '/services/generative-engine-optimization', about: 'being recommended by ChatGPT, Gemini and Google AI' },
   case_study: { path: '/work/stone-bellisimo', about: 'Stone Bellisimo, a Union City countertop shop: real before and after numbers' },
   agents: { path: '/agents', about: 'how Byte (you) and Bit, the chat agent, work for a client' },
-  pricing: { path: '/pricing', about: 'packages; the visitor signs in with a free account to see the numbers' },
+  pricing: { path: '/pricing', about: 'packages and what they cost' },
   faq: { path: '/faq', about: 'answers on ownership, cost, timing, AI limits and support' },
   new_jersey: { path: '/new-york-new-jersey', about: 'where BiteSites is based and the area it works in' },
   audit: { path: '/audit', about: 'the free revenue audit form' },
