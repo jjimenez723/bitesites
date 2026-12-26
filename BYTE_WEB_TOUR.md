@@ -83,15 +83,19 @@ preview has no server of its own; it uses the live `/api/byte-*` endpoints.
 
 ## Going live
 
-1. Merge, then `ELEVENLABS_API_KEY=... node scripts/setup-web-agents.mjs`. This
-   also re-syncs Bit and the phone agent from the same code. Commit the ids.
-2. Deploy `functions:byteWebSession,functions:byteWebTools`, then hosting,
-   built without `VITE_BYTE_PREVIEW_AGENT`. Do both close together: the old page
-   has no code for the new agent's page tools.
-3. Make one real call on bitesites.org.
-4. Delete the `BiteSites Web - Byte voice (preview)` agent and the channel.
+Went live 2026-12-26, in this order, so no visitor met a half-updated site:
 
-To undo: check out the previous commit, run step 1 again and redeploy hosting.
+1. `node scripts/setup-web-agents.mjs --desk-only` (new agents, nothing live changes).
+2. Deploy the functions that use the changed files, and build hosting without
+   `VITE_BYTE_PREVIEW_AGENT`.
+3. `node scripts/setup-web-agents.mjs`, then hosting straight after: the old page
+   has no code for the new Byte's page tools. This also re-syncs Bit and the
+   phone agent from the same code. Commit the ids.
+4. `node scripts/publish-pricing-book.mjs --publish`.
+5. Make one real call on bitesites.org.
+6. Delete the `BiteSites Web - Byte voice (preview)` agent and the channel.
+
+To undo: check out the previous commit, run step 3 again.
 
 ## Navigation and dates
 

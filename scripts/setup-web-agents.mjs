@@ -61,6 +61,15 @@ if(previewHosts){
  process.exit(0);
 }
 
+// The receptionist agents alone. They are new, so making them first lets the server go out before the live Byte changes.
+if(process.argv.includes('--desk-only')){
+ const ids={...WEB_AGENT_IDS};
+ await syncDesk(ids);
+ saveIds(ids);
+ console.log(`Desk ${ids.desk}, desk chat ${ids.deskChat}`);
+ process.exit(0);
+}
+
 const phoneOnly=process.argv.includes('--phone-only');
 const PHONE_TOOLS_URL='https://us-central1-bitesites-org.cloudfunctions.net/bytePhoneTools';
 

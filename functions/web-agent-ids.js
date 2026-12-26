@@ -68,5 +68,14 @@ export const WEB_AGENT_IDS = Object.freeze({
   "deskChatPreviewTools": {
     "take_down": "tool_0701masvef74fy9axxmv6s6nwv15"
   },
-  "deskChatPreview": "agent_9901masvefa1e19v1vkvvypxa5t2"
+  "deskChatPreview": "agent_9901masvefa1e19v1vkvvypxa5t2",
+  "deskTools": {
+    "take_down": "tool_9501mat1k1zwfdesxs9hxer818fk",
+    "finish_call": "tool_2301mat1k2bafg7tz1b2f2fp93zh"
+  },
+  "desk": "agent_8401mat1k2v0e8daxtwrk9pkmjgg",
+  "deskChatTools": {
+    "take_down": "tool_7901mat1k4pbfv4sy7eh2gsfg6me"
+  },
+  "deskChat": "agent_2901mat1k4zse9qtbedzqn64cb76"
 });
