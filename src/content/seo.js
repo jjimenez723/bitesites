@@ -32,11 +32,12 @@ export function serviceSchema(service) {
 }
 // A local page describes the same offer as its core service, narrowed to an
 // area, and carries its own FAQ. The FAQ text is the text on the page.
+const faqPage = (url, faqs) => ({ '@type': 'FAQPage', '@id': `${url}#faq`, url, inLanguage: 'en', publisher: { '@id': organization['@id'] }, mainEntity: faqs.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) });
 export function localPageSchema(page) {
   const url = `${SITE_URL}${page.path}`;
   return { '@context': 'https://schema.org', '@graph': [organization,
     { '@type': 'Service', '@id': `${url}#service`, name: page.label, serviceType: page.h1, description: page.answer, provider: { '@id': organization['@id'] }, url, areaServed },
-    { '@type': 'FAQPage', '@id': `${url}#faq`, url, inLanguage: 'en', publisher: { '@id': organization['@id'] }, mainEntity: page.faqs.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) },
+    faqPage(url, page.faqs),
     breadcrumbSchema([['Home', '/'], ['Services', '/services'], [page.label, page.path]])
   ] };
 }
@@ -93,7 +94,7 @@ export function metadataForPath(pathname) {
   if (service) return {
     title: `${({ ai: 'Voice AI Receptionists & AI Phone Agents', consulting: 'AI Consulting for Local & Small Businesses' })[service.key] || service.heading} | ${BRAND}`,
     description: service.description, canonical: `${SITE_URL}${route}`,
-    schema: { '@context': 'https://schema.org', '@graph': [organization, serviceSchema(service), breadcrumbSchema([['Home', '/'], ['Services', '/services'], [service.label, route]])] }
+    schema: { '@context': 'https://schema.org', '@graph': [organization, serviceSchema(service), faqPage(`${SITE_URL}${route}`, service.faqs), breadcrumbSchema([['Home', '/'], ['Services', '/services'], [service.label, route]])] }
   };
   if (route === '/services') return {
     title: `Websites, Local SEO, AI Receptionists & Lead Recovery | ${BRAND}`,
