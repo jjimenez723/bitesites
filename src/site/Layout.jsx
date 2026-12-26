@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { startAnalytics, trackEvent } from '../lib/analytics';
 import { BitChat } from '../components/BitChat';
 import { socialProfiles } from '../content/social';
-import mark from './mark.webp';
+import Logo from './Logo';
 import './site.css';
 import '../bit.css';
 import '../agent-duo.css';
@@ -27,9 +27,9 @@ export default function Layout({ children, close = true, chat = true }) {
   useEffect(() => startAnalytics(), []);
   return <div className="site">
     <header className="site-nav">
-      <a className="site-brand" href="/"><img src={mark} alt="" width="42" height="42" /><span>BiteSites</span></a>
       <nav aria-label="Main">{links.map(([label, to]) => <Link key={to} to={to} aria-current={pathname === to ? 'page' : undefined}>{label}</Link>)}</nav>
-      <Link className="btn sm" to="/audit">{AUDIT_LABEL}</Link>
+      <a className="site-brand" href="/" aria-label="BiteSites home"><Logo /></a>
+      <Link className="btn sm site-cta" to="/audit"><span>{AUDIT_LABEL}</span></Link>
     </header>
     <main className="site-main">{children}</main>
     <footer className="site-close">

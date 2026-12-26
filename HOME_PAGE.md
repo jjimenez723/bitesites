@@ -20,6 +20,10 @@ site and its `/start` address are retired.
 `app.html` and copies the home page to `index.html`. Edit the bite cards in two places:
 `src/site/BiteBack.jsx` and `home/index.html`.
 
+**The logo.** The nav logo is one vector drawing, also in two places: `src/site/Logo.jsx` (every other page) and the header of
+`home/index.html`. On the home page a small script ("Logo morph") draws that same logo large in the hero and folds it into the nav
+on scroll, using the poses of the vendored BiteSites footer mark. Keep `#heroMark` directly above the first line of hero text.
+
 ## Not up to date
 
 `scripts/test-marketing-built.mjs`, `test-marketing-browser.mjs` and
