@@ -108,8 +108,11 @@ await page.addInitScript(() => {
     send(raw) { try { const event = JSON.parse(raw); if (event.type === 'client_tool_result') window.byteLog.push({ at: performance.now(), result: event.result }); if (event.type === 'contextual_update') window.byteLog.push({ at: performance.now(), context: event.text }); } catch { /* audio */ } super.send(raw); }
   };
 });
-await context.route('**/api/byte-session', route => route.fulfill({ json: { sessionId: 'test', sessionToken: 'test', signedUrl: 'wss://unused.invalid', maxSessionMs: 600000 } }));
-await context.route('**/api/byte-tools', route => {
+// BYTE_LIVE=1 uses the site's own session and tools. Only for scenarios that book and save nothing.
+const live = process.env.BYTE_LIVE === '1';
+if (live && !['cost', 'barber', 'wander'].includes(scenario)) throw new Error('That scenario saves or books. Run it on the preview.');
+if (!live) await context.route('**/api/byte-session', route => route.fulfill({ json: { sessionId: 'test', sessionToken: 'test', signedUrl: 'wss://unused.invalid', maxSessionMs: 600000 } }));
+if (!live) await context.route('**/api/byte-tools', route => {
   const { action, tool, args } = route.request().postDataJSON();
   if (action !== 'tool') return route.fulfill({ json: { ok: true } });
   serverCalls.push({ tool, args });
