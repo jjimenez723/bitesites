@@ -2,6 +2,8 @@
 //
 // (201) 809-3049 points its voice webhook at `byteMainLine`. Every call:
 //
+//   0. the caller presses one key, so recordings never get further
+//      (phone-line-gate.js); known callers skip this.
 //   1. inside ring hours (9am–9pm New York, every day) the caller hears
 //      ringing while every number in BYTE_MAIN_LINE_FORWARD is called at once
 //      for RING_SECONDS, from the line's own number. Whoever answers hears
@@ -38,6 +40,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 import { twilioFormSignature } from './hybrid-twilio-signature.js';
+import { checkCaller, pickKey, rememberCaller, strikeCaller, UNWANTED_KINDS } from './phone-line-gate.js';
 import { hashKey, normalizePhone } from './prospect-normalization.js';
 import { isSuppressed, suppressNumber } from './inbound-compliance.js';
 import { BYTE_CORE_KNOWLEDGE, PHONE_TOOL_NAMES } from './byte-persona.js';
@@ -55,6 +58,7 @@ const GOOGLE_CALENDAR_CREDENTIALS = defineSecret('GOOGLE_CALENDAR_CREDENTIALS');
 const BYTE_PHONE_TOOLS_SECRET = defineSecret('BYTE_PHONE_TOOLS_SECRET');
 const BYTE_MAIN_LINE_FORWARD = defineString('BYTE_MAIN_LINE_FORWARD', { default: '' });
 const MISSED_CALL_SMS = defineString('MISSED_CALL_SMS', { default: 'disabled' });
+const PHONE_GATE = defineString('PHONE_GATE', { default: 'enabled' });
 
 export const LINE_URL = 'https://us-central1-bitesites-org.cloudfunctions.net/byteMainLine';
 export const RING_SECONDS = 20;
@@ -142,6 +146,19 @@ export function screenTwiml(callId, from) {
     + say(`BiteSites line. Call from ${spokenNumber(from)}. Press 1 to take it.`)
     + '</Gather><Hangup/>');
 }
+
+/**
+ * "Press 4 to connect", said twice at most. The key travels in the action URL, which Twilio signs and the caller never
+ * sees, so checking it needs no lookup.
+ */
+export function gateTwiml(callId, key, attempt = 1) {
+  const ask = attempt === 1 ? `Thanks for calling BiteSites. To connect, press ${key}.` : `To connect, press ${key}.`;
+  const action = `${stepUrl('gate_result', callId)}&key=${key}&attempt=${attempt}`;
+  return twiml(`<Gather numDigits="1" timeout="6" actionOnEmptyResult="true" action="${xml(action)}" method="POST">${say(ask)}</Gather>`);
+}
+
+/** First verb in the reply, so Twilio never answers the call and never bills it. */
+export const refuseTwiml = () => twiml('<Reject reason="busy"/>');
 
 export const sayHangupTwiml = line => twiml(`${say(line)}<Hangup/>`);
 
@@ -295,6 +312,38 @@ async function toByte(db, { callId, from, to, reason }) {
   }
 }
 
+/** Ring the team, or go straight to Byte outside ring hours. Returns the caller's TwiML. */
+async function connectCaller(db, { callId, callSid, from, to }) {
+  const callRef = db.doc(`phoneLineCalls/${callId}`);
+  const forwards = forwardNumbers(BYTE_MAIN_LINE_FORWARD.value());
+  const ring = forwards.length > 0 && withinRingHours(new Date());
+  await callRef.set({
+    callSid, from, to, ringOwner: ring, forwards,
+    status: ring ? 'ringing_owner' : 'after_hours', ringStartedMs: Date.now()
+  }, { merge: true });
+  if (ring) {
+    const created = await Promise.allSettled(forwards.map(number => twilioRest('/Calls.json', {
+      To: number, From: to, Timeout: String(RING_SECONDS),
+      Url: stepUrl('screen', callId), Method: 'POST',
+      StatusCallback: stepUrl('leg_status', callId), StatusCallbackMethod: 'POST'
+    })));
+    const legs = {};
+    created.forEach((result, index) => {
+      if (result.status === 'fulfilled' && result.value?.sid) legs[result.value.sid] = { to: forwards[index] };
+      else console.warn('[byte-phone] could not ring', forwards[index], result.reason?.message);
+    });
+    if (Object.keys(legs).length) {
+      // Merge, never overwrite: a leg's status callback can land first.
+      await callRef.set({ legs, legCount: Object.keys(legs).length }, { merge: true });
+      return holdCallerTwiml(callId);
+    }
+    await callRef.set({ status: 'missed_by_owner', missedReason: 'ring_failed' }, { merge: true });
+  }
+  const sms = await sendMissedCallText(db, { callId, from, to }).catch(error => ({ sent: false, reason: text(error?.message, 200) }));
+  await callRef.set({ text: sms }, { merge: true });
+  return toByte(db, { callId, from, to, reason: ring ? 'ring_failed' : 'after_hours' });
+}
+
 export const byteMainLine = onRequest(
   { secrets: [TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, ELEVENLABS_API_KEY], maxInstances: 10, timeoutSeconds: 30 },
   async (req, res) => {
@@ -319,36 +368,33 @@ export const byteMainLine = onRequest(
 
     try {
       if (step === 'incoming') {
-        const from = text(body.From, 40);
-        const to = text(body.To, 40);
-        const forwards = forwardNumbers(BYTE_MAIN_LINE_FORWARD.value());
-        const ring = forwards.length > 0 && withinRingHours(new Date());
+        const caller = { callId, callSid: text(body.CallSid, 64), from: text(body.From, 40), to: text(body.To, 40) };
+        const verdict = String(PHONE_GATE.value()).trim() === 'disabled' ? { action: 'connect', reason: 'gate_off' }
+          : await checkCaller(db, { from: caller.from, stirVerstat: text(body.StirVerstat, 60) });
         await callRef.set({
-          callSid: text(body.CallSid, 64), from, to, ringOwner: ring, forwards,
-          status: ring ? 'ringing_owner' : 'after_hours',
-          ringStartedMs: Date.now(), createdAt: FieldValue.serverTimestamp()
+          callSid: caller.callSid, from: caller.from, to: caller.to, gate: verdict.reason,
+          status: verdict.action === 'refuse' ? 'refused' : 'gate', createdAt: FieldValue.serverTimestamp()
         }, { merge: true });
-        if (ring) {
-          const created = await Promise.allSettled(forwards.map(number => twilioRest('/Calls.json', {
-            To: number, From: to, Timeout: String(RING_SECONDS),
-            Url: stepUrl('screen', callId), Method: 'POST',
-            StatusCallback: stepUrl('leg_status', callId), StatusCallbackMethod: 'POST'
-          })));
-          const legs = {};
-          created.forEach((result, index) => {
-            if (result.status === 'fulfilled' && result.value?.sid) legs[result.value.sid] = { to: forwards[index] };
-            else console.warn('[byte-phone] could not ring', forwards[index], result.reason?.message);
-          });
-          if (Object.keys(legs).length) {
-            // Merge, never overwrite: a leg's status callback can land first.
-            await callRef.set({ legs, legCount: Object.keys(legs).length }, { merge: true });
-            res.send(holdCallerTwiml(callId)); return;
-          }
-          await callRef.set({ status: 'missed_by_owner', missedReason: 'ring_failed' }, { merge: true });
+        res.send(verdict.action === 'refuse' ? refuseTwiml()
+          : verdict.action === 'ask' ? gateTwiml(callId, pickKey())
+            : await connectCaller(db, caller));
+        return;
+      }
+
+      if (step === 'gate_result') {
+        const key = text(req.query?.key, 2);
+        const attempt = Number(req.query?.attempt) || 1;
+        const call = (await callRef.get()).data() || {};
+        if (call.status !== 'gate') { res.send(hangupTwiml()); return; }
+        if (/^[2-9]$/.test(key) && text(body.Digits, 4) === key) {
+          const from = text(body.From, 40) || call.from;
+          await rememberCaller(db, from).catch(error => console.warn('[phone-gate] pass not saved', error?.message));
+          res.send(await connectCaller(db, { callId, callSid: text(body.CallSid, 64), from, to: text(body.To, 40) || call.to }));
+          return;
         }
-        const sms = await sendMissedCallText(db, { callId, from, to }).catch(error => ({ sent: false, reason: text(error?.message, 200) }));
-        await callRef.set({ text: sms }, { merge: true });
-        res.send(await toByte(db, { callId, from, to, reason: ring ? 'ring_failed' : 'after_hours' })); return;
+        if (attempt < 2) { res.send(gateTwiml(callId, pickKey(), 2)); return; }
+        await callRef.set({ status: 'screened_out' }, { merge: true });
+        res.send(sayHangupTwiml('Sorry, that did not go through. You can also reach us at bitesites dot org. Goodbye.')); return;
       }
 
       if (step === 'wait') {
@@ -419,6 +465,7 @@ export const byteMainLine = onRequest(
           // Hung up while the team's phones were still ringing: stop them.
           const abandoned = await db.runTransaction(async tx => {
             const current = (await tx.get(callRef)).data() || {};
+            if (current.status === 'gate') { tx.set(callRef, { status: 'screened_out' }, { merge: true }); return null; }
             if (current.status !== 'ringing_owner' || current.acceptedLeg) return null;
             tx.set(callRef, { status: 'caller_hung_up' }, { merge: true });
             return current;
@@ -504,6 +551,24 @@ export const bytePhoneTools = onRequest(
           result = outcome.ok
             ? { ok: true, note: 'Done — they will not be called or texted again. Confirm that in one sentence and say goodbye.' }
             : { ok: false, error: outcome.reason };
+          break;
+        }
+        case 'report_unwanted_call': {
+          const kind = text(args.kind, 20);
+          if (!UNWANTED_KINDS.includes(kind)) { result = { ok: false, error: 'unknown_kind' }; break; }
+          // Someone who booked, asked for a call back or left their details is a customer, whatever it sounded like.
+          const fresh = (await sessionRef.get()).data() || {};
+          const { phone: _phone, ...details } = fresh.captured || {};
+          const lead = fresh.leadId ? (await db.doc(`leads/${fresh.leadId}`).get()).data() || {} : {};
+          if (Object.values(details).some(Boolean) || lead.followupRequested || lead.voice?.appointment) {
+            result = { ok: false, error: 'caller_gave_details', note: 'They left real details, so this stays a lead. Finish the call normally.' }; break;
+          }
+          const { blocked } = await strikeCaller(db, session.from, { kind, callId: sessionId });
+          await db.doc(`phoneLineCalls/${sessionId}`).set({ unwanted: kind, blocked, leadId: '' }, { merge: true });
+          // The lead was only the caller's number, filed when the call reached Byte. The call itself stays on record.
+          if (fresh.leadId) await db.doc(`leads/${fresh.leadId}`).delete();
+          await sessionRef.set({ leadId: '' }, { merge: true });
+          result = { ok: true, note: 'Noted. Use end_call now.' };
           break;
         }
         default: result = { ok: false, error: 'unknown_tool' };

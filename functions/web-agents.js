@@ -136,7 +136,11 @@ export function bytePhoneAgentConfig({ toolIds = [] } = {}) {
         first_message: BYTE_PHONE_FIRST_MESSAGE,
         language: 'en',
         dynamic_variables: { dynamic_variable_placeholders: { [BYTE_PHONE_SESSION_VARIABLE]: 'none' } },
-        prompt: { prompt: runtime.instructions, llm: AGENT_LLM, temperature: 0.6, tool_ids: toolIds }
+        prompt: {
+          prompt: runtime.instructions, llm: AGENT_LLM, temperature: 0.6, tool_ids: toolIds,
+          // ElevenLabs' own hang-up. The phone has no browser to end the call from, as the web agents do.
+          built_in_tools: { end_call: { type: 'system', name: 'end_call', description: '', params: { system_tool_type: 'end_call' } } }
+        }
       },
       tts: { voice_id: BYTE_VOICE_ID, model_id: 'eleven_flash_v2' },
       turn: { turn_timeout: 10, silence_end_call_timeout: 30 },
