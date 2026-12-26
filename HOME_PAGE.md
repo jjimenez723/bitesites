@@ -28,7 +28,8 @@ site and its `/start` address are retired.
 **The logo.** One vector drawing, in two places: `src/site/Logo.jsx` and the header of `home/index.html`. `src/site/logo-morph.js`
 moves it on every page: large in the home hero, folding into the nav, closing to the two brackets as you scroll, then leaving the
 nav to open across the footer, where the bracket and the footer's corner get bitten. Keep `#heroMark` directly above the first line
-of hero text.
+of hero text. In the hero the drawing sits in `.logo-fly`, which scrolls with the page, and moves into the nav once it is small: a logo
+pinned to the screen lands on the text whenever the script runs late.
 
 **The footer.** `.foot-scene` in `src/site/foot.css`. Pages with `close={false}` (audit form, legal, join, 404) keep the short plain footer.
 `<script data-inline>` and `<style data-inline>` in `home/index.html` are filled in by `scripts/place-home.mjs`.

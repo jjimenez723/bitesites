@@ -56,7 +56,9 @@ a{color:inherit}
 .nav{position:fixed;inset:0 0 auto 0;z-index:50;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;padding:11px 24px;background:rgba(246,243,236,.94)}
 .nav .brand{grid-column:2;display:block;width:162px;height:48px;color:var(--ink)}
 /* the big hero logo is this same drawing, let out of its box: see "logo morph" */
-.nav .brand svg{display:block;width:162px;height:48px;overflow:visible;fill:currentColor;pointer-events:none}
+:is(.nav .brand,.logo-fly) svg{display:block;width:162px;height:48px;overflow:visible;fill:currentColor;pointer-events:none}
+/* the logo while it is in the hero: on the page, above the nav */
+.logo-fly{position:absolute;z-index:51;width:0;height:0;color:var(--ink);pointer-events:none}
 .nav nav{grid-column:1;display:flex;gap:28px;font-size:14px;font-weight:600}
 .nav>.btn{grid-column:3;justify-self:end;white-space:nowrap}
 @media (max-width:1100px){.nav nav{gap:18px}}

@@ -55,6 +55,10 @@ export function startLogo({ brand, hero = null }) {
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.documentElement;
   root.classList.add('logo-live');
+  // While it is in the hero the drawing lives in this layer, which scrolls with the page. A phone or a busy tab can scroll
+  // before any script runs, and a logo pinned to the screen would then be left lying over the text.
+  const fly = hero && document.body.appendChild(Object.assign(document.createElement('div'), { className: 'logo-fly' }));
+  const seat = hero ? brand : svg; // what holds the logo's place in the nav
 
   // The brackets eat the letters: whatever is outside the space between them is clipped away.
   const clip = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath');
@@ -64,7 +68,6 @@ export function startLogo({ brand, hero = null }) {
   svg.prepend(clip);
 
   let box; let home; let scene; let panel; let mark;
-  let tick = 0;
   let landed = false;
   let bite = 1; // how bitten the left bracket is once landed
   let drawnBite = 1;
@@ -74,12 +77,14 @@ export function startLogo({ brand, hero = null }) {
   const put = (node, x, y, scale) => node.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${scale.toFixed(4)})`);
 
   function measure() {
-    const b = svg.getBoundingClientRect();
+    const b = seat.getBoundingClientRect();
     // `unit` is screen pixels per unit of the svg's own 162 x 48 box; smaller on phones on some pages.
     box = { x: b.left, y: b.top, bottom: b.bottom, centre: b.left + b.width / 2, middle: b.top + b.height / 2, unit: b.width / 162 };
     if (hero) {
       const r = hero.getBoundingClientRect();
       home = { width: r.width, top: r.top + window.scrollY, bottom: r.bottom + window.scrollY, x: r.left + r.width / 2 };
+      fly.style.left = `${box.x}px`;
+      fly.style.top = `${box.y}px`;
     }
     scene = document.querySelector('.foot-scene');
     panel = scene?.querySelector('.foot-panel');
@@ -93,7 +98,6 @@ export function startLogo({ brand, hero = null }) {
   }
 
   function draw() {
-    tick = 0;
     const y = window.scrollY;
     const tall = window.innerHeight;
     const small = 48 / LINE.height * box.unit;
@@ -107,8 +111,9 @@ export function startLogo({ brand, hero = null }) {
     let open = 0;
     if (scene) open = calm.matches ? Number(footTop < tall * 0.3) : clamp(-footTop / (tall * 0.92));
 
+    if (hero) sit(fold < 1 ? fly : brand);
     if (fold < 1) {
-      // Hero. The logo's bottom edge scrolls with the page, so it reaches the nav without crossing the text below it.
+      // Hero. The logo's bottom edge stays put on the page, so it reaches the nav without crossing the text below it.
       // Letters shrink before the brackets come down beside them (`quick`), so the two never touch.
       const e = ease(0, 1, fold); const quick = ease(0, 0.6, fold);
       const scale = mix(home.width / STACK.width, small, e);
@@ -120,7 +125,7 @@ export function startLogo({ brand, hero = null }) {
       put(word, mix(252.5, 250, e) - 252.5 * type, typeY - 338.5 * type, type);
       letters.removeAttribute('clip-path');
       word.style.opacity = '';
-      place(mix(home.x, box.centre, e), home.bottom - y - low * scale, 0, scale);
+      place(mix(home.x, box.centre, e), home.bottom - low * scale, 0, scale);
       setBite(1);
       return;
     }
@@ -171,6 +176,11 @@ export function startLogo({ brand, hero = null }) {
     setBite(landed || biting ? bite : 1 - ease(0.05, 0.3, open));
   }
 
+  function sit(holder) {
+    if (svg.parentNode !== holder) holder.append(svg);
+  }
+
+  // Measured from the nav logo's box: on screen when it is in the nav, on the page when it is in the hero.
   function place(centre, middle, lineY, scale) {
     put(group, (centre - box.x - 250 * scale) / box.unit, (middle - box.y - lineY * scale) / box.unit, scale / box.unit);
   }
@@ -237,15 +247,15 @@ export function startLogo({ brand, hero = null }) {
   };
   const cornering = event => { if (event.animationName === 'foot-bite') shake(Math.min(20, window.innerWidth * 0.016)); };
 
-  const ask = () => { if (!tick) tick = requestAnimationFrame(draw); };
   measure();
   // The hero is centred on the screen, so its logo slot moves as the rest of the hero arrives, fonts swap or a line wraps.
   // Observers run before the browser paints, so the logo is never seen anywhere but in its slot.
   const settle = 'ResizeObserver' in window ? new ResizeObserver(measure) : null;
   if (hero && settle) [hero.parentNode, hero.closest('section')].forEach(node => settle.observe(node));
-  window.addEventListener('scroll', ask, { passive: true });
+  window.addEventListener('scroll', draw, { passive: true }); // the browser sends one a frame, just before it paints
   window.addEventListener('resize', measure);
   window.addEventListener('load', measure);
+  window.addEventListener('pageshow', measure);
   document.addEventListener('DOMContentLoaded', measure);
   document.addEventListener('animationstart', cornering);
   document.addEventListener('animationend', cornered);
@@ -253,10 +263,12 @@ export function startLogo({ brand, hero = null }) {
   document.fonts?.addEventListener?.('loadingdone', measure);
   calm.addEventListener?.('change', measure);
   return () => {
-    cancelAnimationFrame(tick); cancelAnimationFrame(biting); settle?.disconnect();
-    window.removeEventListener('scroll', ask);
+    cancelAnimationFrame(biting); settle?.disconnect();
+    if (hero) { sit(brand); fly.remove(); }
+    window.removeEventListener('scroll', draw);
     window.removeEventListener('resize', measure);
     window.removeEventListener('load', measure);
+    window.removeEventListener('pageshow', measure);
     document.removeEventListener('DOMContentLoaded', measure);
     document.removeEventListener('animationstart', cornering);
     document.removeEventListener('animationend', cornered);
