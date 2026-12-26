@@ -23,9 +23,15 @@ export const WEB_AGENT_IDS = Object.freeze({
     "book_meeting": "tool_1501m7xr6scqesd9s7k0w7r4b90b",
     "save_contact_details": "tool_0201m7xr6ssjfegaqbrx3e9zvt4f",
     "request_human_followup": "tool_3001m7xr6t56ez8940hhnb6zekak",
-    "record_interest_signal": "tool_8701m7xr6tadeqaa04zkfq82h6pj",
     "request_rating": "tool_7701m7xr6tn7fs7vjd1gdk8pb1kj",
-    "end_call": "tool_2301m7xr6tt9ebhsv4y2esqdmxvc"
+    "end_call": "tool_2301m7xr6tt9ebhsv4y2esqdmxvc",
+    "show_page": "tool_3501mat1qp2ce2dst4p7jgfydj82",
+    "point_at": "tool_0501mat1qp5jfp5adrqcj3gyz73f",
+    "show_work": "tool_9001mat1qp91eyctttdh6ck3cyh8",
+    "plan_tour": "tool_3501mat1qpbmffgvc9bp4pkzj21v",
+    "read_screen": "tool_8601mat1qpykfx5vfsw0tsf41t6s",
+    "fill_booking_form": "tool_3901mat1qq3pe689yv9600xb0z3q",
+    "hide_page": "tool_4101mat1qq9rf0z90snpm6jgf660"
   },
   "bytePhoneSecretId": "Z9EDwSLdXRnfKSBVelmo",
   "bytePhoneTools": {
@@ -68,5 +74,14 @@ export const WEB_AGENT_IDS = Object.freeze({
   "deskChatPreviewTools": {
     "take_down": "tool_0701masvef74fy9axxmv6s6nwv15"
   },
-  "deskChatPreview": "agent_9901masvefa1e19v1vkvvypxa5t2"
+  "deskChatPreview": "agent_9901masvefa1e19v1vkvvypxa5t2",
+  "deskTools": {
+    "take_down": "tool_9501mat1k1zwfdesxs9hxer818fk",
+    "finish_call": "tool_2301mat1k2bafg7tz1b2f2fp93zh"
+  },
+  "desk": "agent_8401mat1k2v0e8daxtwrk9pkmjgg",
+  "deskChatTools": {
+    "take_down": "tool_7901mat1k4pbfv4sy7eh2gsfg6me"
+  },
+  "deskChat": "agent_2901mat1k4zse9qtbedzqn64cb76"
 });
