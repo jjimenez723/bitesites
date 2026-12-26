@@ -121,7 +121,10 @@ h2 i{font:italic 400 1em/1 var(--serif)}
 .reel video{width:100%;height:100%;object-fit:cover;display:block}
 .snd{position:absolute;right:8px;bottom:8px;font:600 12px/1 var(--sans);padding:9px 12px;border-radius:999px;border:2px solid var(--ink);background:var(--yel);color:var(--on);cursor:pointer}
 .reel figcaption{margin-top:12px;font-size:14px;line-height:1.35}
-.m h3{font:italic 400 clamp(32px,3.4vw,44px)/1.1 var(--serif);margin:24px 0 2px}.m>p{font-size:16px;color:var(--mute);margin-top:8px;max-width:46ch}
+.id{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:1fr auto;gap:12px 26px;margin-bottom:26px}
+.face{grid-row:1/3;display:flex;align-items:flex-end;padding-top:22px;border-radius:26px;overflow:hidden;background:var(--yel)}.face img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;-webkit-mask-image:linear-gradient(#0000,#000 6%);mask-image:linear-gradient(#0000,#000 6%)}
+.id-name{align-self:end}.m h3{font:italic 400 clamp(32px,3.4vw,44px)/1.05 var(--serif);margin:0 0 6px}.id-about p{font-size:16px;color:var(--mute);max-width:46ch}.id-about p+p{margin-top:12px}
+@media (max-width:560px){.id{grid-template-rows:auto;gap:16px 18px}.face{grid-row:auto;padding-top:44px}.id-about{grid-column:1/-1}}
 .appr{margin-top:56px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;border-top:2px solid var(--ink);padding-top:22px}
 .appr h3{font-weight:800;font-size:20px;letter-spacing:-.02em;margin:4px 0}.appr p{font-size:15px;color:var(--mute)}
 /* faq */
@@ -171,11 +174,15 @@ a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.js .rv{opacity:1;transform:none}}
 
 /* moving hero background */
-.hero{position:relative;overflow:hidden;isolation:isolate;--mute:#3A372F}
+.hero{position:relative;overflow:hidden;overflow:clip;isolation:isolate;--mute:#3A372F}
 .hero .wrap{position:relative;z-index:2}
-.fx,.fx-still{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-.fx-still{background:url(/home-assets/sky-clouds.webp) repeat-x left bottom/auto 46%,linear-gradient(#e7ebea,#bccbce)}
+.fx-still,.fx-pin{position:absolute;inset:0;z-index:0;pointer-events:none}
+/* the sky holds still on screen while the page scrolls: see home/sky-entry.js */
+.fx{position:sticky;top:0;display:block;width:100%;height:100vh;height:100lvh}
+.fx-still{background:url(/home-assets/sky-clouds.webp) repeat-x left bottom/auto 46%,linear-gradient(#eeefed,#e4e6e2 60%,#f9e8c6)}
 .hero::after{content:"";position:absolute;inset:auto 0 0 0;height:140px;z-index:1;background:linear-gradient(rgba(246,243,236,0),var(--paper))}
+/* room to sink through the clouds to the ground */
+@media (prefers-reduced-motion:no-preference){.js .hero:not(.no-sink){min-height:calc(100svh + 80vh);padding-bottom:calc(64px + 80vh)}.js .hero:not(.no-sink)::after{height:20vh}}
 
 /* follow-along button */
 .fab{position:fixed;right:20px;bottom:var(--fab-b,20px);z-index:60;box-shadow:0 10px 28px rgba(19,19,19,.22);transition:opacity .25s,transform .35s var(--ease),visibility .25s,bottom .25s}
@@ -200,7 +207,7 @@ a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform
 
 <main id="top">
 <section class="hero">
-  <div class="fx-still" aria-hidden="true"></div><canvas class="fx" id="fx" aria-hidden="true"></canvas>
+  <div class="fx-still" aria-hidden="true"></div><div class="fx-pin" aria-hidden="true"><canvas class="fx" id="fx"></canvas></div>
   <div class="wrap">
     <div class="hero-mark" id="heroMark" aria-hidden="true"></div>
     <noscript><style>.hero-mark{display:none}</style></noscript>
@@ -298,8 +305,8 @@ a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform
   <div class="wrap">
     <div class="sh"><h2 id="team-h" class="rv">The people <i>who build it.</i></h2></div>
     <div class="team">
-      <article class="m rv"><div class="reels"><figure class="reel"><div class="fr"><video muted loop playsinline preload="none" poster="/home-assets/jensy-2-poster.webp" data-src="/home-assets/jensy-2.mp4" width="432" height="768" aria-label="Jensy talking: Tool of the week"></video><button type="button" class="snd" aria-pressed="false" aria-label="Play Jensy's clip with sound">Sound on</button></div><figcaption><a class="tl" href="https://www.instagram.com/jensy_jimenez/reel/Dg5Rgb5B6QU/" target="_blank" rel="noopener">Tool of the week</a></figcaption></figure><figure class="reel"><div class="fr"><video muted loop playsinline preload="none" poster="/home-assets/jensy-1-poster.webp" data-src="/home-assets/jensy-1.mp4" width="432" height="768" aria-label="Jensy talking: Fix your blurry logo"></video><button type="button" class="snd" aria-pressed="false" aria-label="Play Jensy's clip with sound">Sound on</button></div><figcaption><a class="tl" href="https://www.instagram.com/jensy_jimenez/reel/Dg2tFqyBzP0/" target="_blank" rel="noopener">Fix your blurry logo</a></figcaption></figure></div><h3>Jensy Jimenez</h3><span class="cap">CEO &amp; Founder</span><p>The head, hands, and heart behind BiteSites, leading the vision while staying close to every part of the operation.</p><p style="margin-top:12px"><a class="soc" href="https://www.instagram.com/jensy_jimenez/" target="_blank" rel="noopener"><svg data-icon="instagram"></svg>@jensy_jimenez on Instagram</a></p></article>
-      <article class="m rv"><div class="reels"><figure class="reel"><div class="fr"><video muted loop playsinline preload="none" poster="/home-assets/jon-2-poster.webp" data-src="/home-assets/jon-2.mp4" width="432" height="768" aria-label="Jonathan talking: ChatGPT picked someone else"></video><button type="button" class="snd" aria-pressed="false" aria-label="Play Jonathan's clip with sound">Sound on</button></div><figcaption><a class="tl" href="https://www.instagram.com/byjonarroyo/reel/DgvdHnuOTtD/" target="_blank" rel="noopener">ChatGPT picked someone else</a></figcaption></figure><figure class="reel"><div class="fr"><video muted loop playsinline preload="none" poster="/home-assets/jon-1-poster.webp" data-src="/home-assets/jon-1.mp4" width="432" height="768" aria-label="Jonathan talking: Why your site looks cheap"></video><button type="button" class="snd" aria-pressed="false" aria-label="Play Jonathan's clip with sound">Sound on</button></div><figcaption><a class="tl" href="https://www.instagram.com/byjonarroyo/reel/Dg3Lh0dMVcx/" target="_blank" rel="noopener">Why your site looks cheap</a></figcaption></figure></div><h3>Jonathan Arroyo</h3><span class="cap">Co-Founder &amp; AI Architect</span><p>Designs and builds custom AI workflows for BiteSites and our partners. Hands-on across the business.</p><p style="margin-top:12px"><a class="soc" href="https://www.instagram.com/byjonarroyo/" target="_blank" rel="noopener"><svg data-icon="instagram"></svg>@byjonarroyo on Instagram</a></p></article>
+      <article class="m rv"><div class="id"><div class="face bitten"><img src="/home-assets/headshot-jensy.webp" width="720" height="900" loading="lazy" decoding="async" alt="Jensy Jimenez, CEO and founder of BiteSites"></div><div class="id-name"><h3>Jensy Jimenez</h3><span class="cap">CEO &amp; Founder</span></div><div class="id-about"><p>The head, hands, and heart behind BiteSites, leading the vision while staying close to every part of the operation.</p><p><a class="soc" href="https://www.instagram.com/jensyjimenezz/" target="_blank" rel="noopener"><svg data-icon="instagram"></svg>@jensyjimenezz on Instagram</a></p></div></div><div class="reels"><figure class="reel"><div class="fr"><video muted loop playsinline preload="none" poster="/home-assets/jensy-2-poster.webp" data-src="/home-assets/jensy-2.mp4" width="432" height="768" aria-label="Jensy talking: Tool of the week"></video><button type="button" class="snd" aria-pressed="false" aria-label="Play Jensy's clip with sound">Sound on</button></div><figcaption><a class="tl" href="https://www.instagram.com/jensyjimenezz/reel/Dg5Rgb5B6QU/" target="_blank" rel="noopener">Tool of the week</a></figcaption></figure><figure class="reel"><div class="fr"><video muted loop playsinline preload="none" poster="/home-assets/jensy-1-poster.webp" data-src="/home-assets/jensy-1.mp4" width="432" height="768" aria-label="Jensy talking: Fix your blurry logo"></video><button type="button" class="snd" aria-pressed="false" aria-label="Play Jensy's clip with sound">Sound on</button></div><figcaption><a class="tl" href="https://www.instagram.com/jensyjimenezz/reel/Dg2tFqyBzP0/" target="_blank" rel="noopener">Fix your blurry logo</a></figcaption></figure></div></article>
+      <article class="m rv"><div class="id"><div class="face bitten"><img src="/home-assets/headshot-jonathan.webp" width="720" height="900" loading="lazy" decoding="async" alt="Jonathan Arroyo, co-founder and AI architect at BiteSites"></div><div class="id-name"><h3>Jonathan Arroyo</h3><span class="cap">Co-Founder &amp; AI Architect</span></div><div class="id-about"><p>Designs and builds custom AI workflows for BiteSites and our partners. Hands-on across the business.</p><p><a class="soc" href="https://www.instagram.com/byjonarroyo/" target="_blank" rel="noopener"><svg data-icon="instagram"></svg>@byjonarroyo on Instagram</a></p></div></div><div class="reels"><figure class="reel"><div class="fr"><video muted loop playsinline preload="none" poster="/home-assets/jon-2-poster.webp" data-src="/home-assets/jon-2.mp4" width="432" height="768" aria-label="Jonathan talking: ChatGPT picked someone else"></video><button type="button" class="snd" aria-pressed="false" aria-label="Play Jonathan's clip with sound">Sound on</button></div><figcaption><a class="tl" href="https://www.instagram.com/byjonarroyo/reel/DgvdHnuOTtD/" target="_blank" rel="noopener">ChatGPT picked someone else</a></figcaption></figure><figure class="reel"><div class="fr"><video muted loop playsinline preload="none" poster="/home-assets/jon-1-poster.webp" data-src="/home-assets/jon-1.mp4" width="432" height="768" aria-label="Jonathan talking: Why your site looks cheap"></video><button type="button" class="snd" aria-pressed="false" aria-label="Play Jonathan's clip with sound">Sound on</button></div><figcaption><a class="tl" href="https://www.instagram.com/byjonarroyo/reel/Dg3Lh0dMVcx/" target="_blank" rel="noopener">Why your site looks cheap</a></figcaption></figure></div></article>
     </div>
     <div class="appr">
       <div class="rv"><span class="cap">01</span><h3>Start with the problem</h3><p>Find the missed opportunity before choosing the tool.</p></div>
@@ -383,67 +390,7 @@ a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform
 })();
 </script>
 
-<script>
-(function(){
-  var c=document.getElementById('fx'); if(!c) return;
-  var hero=c.parentNode, gl=c.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});
-  if(!gl) { c.style.display='none'; return; }
-  var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var VS='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
-  var FS=[
-    'precision highp float;',
-    'uniform sampler2D tex;uniform vec2 res;uniform float t,vh,px;',
-    'vec4 cloud(vec2 q,float top,float h,float speed,float phase){',
-    '  float w=h*(525./773.);',
-    '  q.x+=sin(q.y*.011+t*.55+phase*9.)*7.+sin(q.y*.027-t*.8)*3.;',
-    '  q.y+=sin(q.x*.008+t*.45+phase*5.)*9.;',
-    '  float u=fract((q.x+t*speed)/w+phase);',
-    '  float v=(q.y-top)/h;',
-    '  if(v<0.) return vec4(0.);',
-    '  v=v>.999?max(.55,1.998-v):v;',
-    '  return texture2D(tex,vec2(u,v));',
-    '}',
-    'void main(){',
-    '  vec2 q=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y)/px;',
-    '  float y=clamp(q.y/vh,0.,1.);',
-    '  vec3 col=mix(vec3(.925,.933,.922),vec3(.722,.792,.808),smoothstep(0.,.85,y));',
-    '  float wide=max(res.x/px,700.)/1150.;',
-    '  vec4 a=cloud(q,vh*.42+sin(t*.21)*6.,vh*.62*wide+vh*.1,9.,.13);',
-    '  col=mix(col,mix(a.rgb,col,.48),a.a);',
-    '  vec4 b=cloud(q,vh*.63+sin(t*.27+2.)*8.,vh*.66*wide+vh*.1,-17.,.57);',
-    '  col=mix(col,mix(b.rgb,col,.2),b.a);',
-    '  vec4 n=cloud(q,vh*.82+sin(t*.33+4.)*10.,vh*.72*wide+vh*.12,30.,.86);',
-    '  col=mix(col,n.rgb*1.01,n.a);',
-    '  gl_FragColor=vec4(col,1.);',
-    '}'].join('\n');
-  var SRC='/home-assets/sky-clouds.webp';
-  function sh(type,src){var o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.error(gl.getShaderInfoLog(o));return null}return o}
-  var v=sh(gl.VERTEX_SHADER,VS), f=sh(gl.FRAGMENT_SHADER,FS); if(!v||!f){c.style.display='none';return}
-  var pr=gl.createProgram();gl.attachShader(pr,v);gl.attachShader(pr,f);gl.linkProgram(pr);gl.useProgram(pr);
-  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-  var loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-  var uRes=gl.getUniformLocation(pr,'res'),uT=gl.getUniformLocation(pr,'t'),uVh=gl.getUniformLocation(pr,'vh'),uPx=gl.getUniformLocation(pr,'px');
-  var img=new Image(), ready=false, t0=performance.now();
-  function size(){
-    var w=hero.clientWidth,h=hero.clientHeight,k=Math.min(window.devicePixelRatio||1,1.25);
-    c.width=Math.round(w*k);c.height=Math.round(h*k);gl.viewport(0,0,c.width,c.height);
-    gl.uniform2f(uRes,c.width,c.height);gl.uniform1f(uPx,k);gl.uniform1f(uVh,Math.min(h,window.innerHeight||h));
-  }
-  function draw(now){gl.uniform1f(uT,(now-t0)/1000);gl.drawArrays(gl.TRIANGLES,0,3)}
-  /* one loop for the page's life: it only draws while the hero is on screen, about 30 times a second */
-  var last=0;
-  function loop(now){requestAnimationFrame(loop);if(now-last<32||hero.getBoundingClientRect().bottom<=0)return;last=now;draw(now)}
-  img.onload=function(){
-    var tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
-    [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(function(k){gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE)});
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
-    ready=true;size();draw(t0);if(!still)requestAnimationFrame(loop);
-  };
-  img.src=SRC;
-  if('ResizeObserver' in window) new ResizeObserver(function(){if(ready){size();draw(still?t0:performance.now())}}).observe(hero);
-})();
-</script>
+<script data-inline="home/sky-entry.js"></script>
 <a class="btn fab away" id="fab" href="/audit">Get my free revenue audit <span aria-hidden="true">→</span></a>
 <script>
 (function(){
