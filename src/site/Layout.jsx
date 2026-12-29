@@ -7,8 +7,10 @@ import { socialIcons } from '../content/social-icons';
 import Logo from './Logo';
 import { startBites } from './bites';
 import { startLogo } from './logo-morph';
+import { startMenu } from './menu';
 import './site.css';
 import './foot.css';
+import './menu.css';
 import '../bit.css';
 import '../agent-duo.css';
 import '../conversation-rating.css';
@@ -41,11 +43,15 @@ export default function Layout({ children, close = true, chat = true }) {
   const { pathname } = useLocation();
   const main = useRef(null);
   const brand = useRef(null);
+  const nav = useRef(null);
+  const navigate = useNavigate();
   useEffect(() => startAnalytics(), []);
   useEffect(() => startBites(main.current), []);
   useEffect(() => startLogo({ brand: brand.current }), []);
+  useEffect(() => startMenu({ nav: nav.current, go: navigate }), []);
   return <div className="site">
-    <header className="site-nav">
+    <header className="site-nav" ref={nav}>
+      <button className="menu-open" type="button" aria-label="Open menu" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 4H23V7H1ZM1 10.5H23V13.5H1ZM1 17H23V20H1Z"/></svg></button>
       <nav aria-label="Main">{links.map(([label, to]) => <Link key={to} to={to} aria-current={pathname === to ? 'page' : undefined}>{label}</Link>)}</nav>
       <a className="site-brand" ref={brand} href="/" aria-label="BiteSites home"><Logo /></a>
       <Link className="btn sm site-cta" to="/audit"><span>{AUDIT_LABEL}</span></Link>

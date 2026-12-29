@@ -9,6 +9,7 @@ import { homeSchema, metadataForPath } from '../src/content/seo.js';
 import { socialProfiles } from '../src/content/social.js';
 import { caseStudies } from '../src/content/work.js';
 import { localPages } from '../src/content/local.js';
+import { menuPages } from '../src/content/sitemap.js';
 
 const dist = resolve(process.argv[2] || fileURLToPath(new URL('../dist', import.meta.url)));
 const read = file => readFile(resolve(dist, file), 'utf8');
@@ -46,6 +47,14 @@ for (const route of routes) {
 }
 // Indexable pages a crawler reads without JavaScript must still have a heading.
 for (const file of ['book.html', 'terms.html', 'privacy.html']) assert.match(await read(file), /<h1[\s>]/, `${file}: no heading without JavaScript`);
+// The phone menu is a list written by hand: it must reach every service, and nothing that does not exist.
+const menuLinks = menuPages.flatMap(page => [page, ...(page.under || [])]).map(page => page.to);
+for (const { slug } of revenueServices) assert.ok(menuLinks.includes(`/services/${slug}`), `src/content/sitemap.js: /services/${slug} is missing from the menu`);
+const homeHtml = await readFile(home, 'utf8');
+for (const to of menuLinks) {
+  if (to.startsWith('/#')) assert.ok(homeHtml.includes(`id="${to.slice(2)}"`), `src/content/sitemap.js: the home page has no ${to.slice(1)}`);
+  else assert.ok(routes.includes(to) || to === '/book', `src/content/sitemap.js: ${to} is not a page`);
+}
 // Unknown addresses must be a real 404, never the app shell with a 200.
 const missing = await read('404.html');
 assert.match(missing, /<h1[\s>]/, '404.html: no heading');

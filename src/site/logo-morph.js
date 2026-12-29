@@ -73,10 +73,27 @@ export function startLogo({ brand, hero = null }) {
   let drawnBite = 1;
   let biting = 0;
   let pose = null;
+  let framed = '';
 
   const put = (node, x, y, scale) => node.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${scale.toFixed(4)})`);
 
+  // The svg's own box, in units of its 162 x 48 drawing. It has to be as big as whatever is drawn in it: Safari on iPhone keeps
+  // painting only the box it last had, so a logo that grew out of a nav-sized box came back with its sides cut off.
+  // The margins hand back the extra size, so the box still takes up 162 x 48 in the page.
+  function frame(x = 0, y = 0, width = 162, height = 48) {
+    const next = [x, y, width, height].map(value => value.toFixed(2)).join(' ');
+    if (next === framed) return;
+    framed = next;
+    svg.setAttribute('viewBox', next);
+    const u = box?.unit || 1;
+    const own = width === 162 && height === 48;
+    Object.assign(svg.style, own ? { width: '', height: '', margin: '' } : {
+      width: `${width * u}px`, height: `${height * u}px`, margin: `${y * u}px ${(162 - x - width) * u}px ${(48 - y - height) * u}px ${x * u}px`
+    });
+  }
+
   function measure() {
+    frame();
     const b = seat.getBoundingClientRect();
     // `unit` is screen pixels per unit of the svg's own 162 x 48 box; smaller on phones on some pages.
     box = { x: b.left, y: b.top, bottom: b.bottom, centre: b.left + b.width / 2, middle: b.top + b.height / 2, unit: b.width / 162 };
@@ -111,8 +128,10 @@ export function startLogo({ brand, hero = null }) {
     let open = 0;
     if (scene) open = calm.matches ? Number(footTop < tall * 0.3) : clamp(-footTop / (tall * 0.92));
 
-    if (hero) sit(fold < 1 ? fly : brand);
+    if (hero) { sit(fold < 1 ? fly : brand); nav.classList.toggle('over-sky', fold < 1); }
     if (fold < 1) {
+      const room = 12; const wide = Math.max(home.width, 162 * box.unit) + room * 2;
+      frame((home.x - wide / 2 - box.x) / box.unit, (home.top - room - box.y) / box.unit, wide / box.unit, (home.bottom - home.top + room * 2) / box.unit);
       // Hero. The logo's bottom edge stays put on the page, so it reaches the nav without crossing the text below it.
       // Letters shrink before the brackets come down beside them (`quick`), so the two never touch.
       const e = ease(0, 1, fold); const quick = ease(0, 0.6, fold);
@@ -130,6 +149,8 @@ export function startLogo({ brand, hero = null }) {
       return;
     }
 
+    // In the footer it can be anywhere on the screen.
+    if (open > 0) frame(-box.x / box.unit, -box.y / box.unit, root.clientWidth / box.unit, tall / box.unit); else frame();
     const spread = ease(0.18, 0.95, open);
     let slot = null;
     if (open > 0) slot = mark.getBoundingClientRect();
