@@ -59,9 +59,10 @@ if (env.DEV && env.VITE_APPCHECK_DEBUG_TOKEN) {
 // App Check enabled in development so localhost receives a real attestation;
 // otherwise Auth succeeds but every Firestore request is rejected. For LAN IPs
 // and tunnels, use the debug-token path above instead.
+export let appCheck = null;
 if (appCheckEnabled) {
   try {
-    initializeAppCheck(app, {
+    appCheck = initializeAppCheck(app, {
       provider: new ReCaptchaEnterpriseProvider(recaptchaSiteKey),
       isTokenAutoRefreshEnabled: true
     });

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { startAnalytics, trackEvent } from '../lib/analytics';
+import { warmBooking } from '../lib/warm-booking';
 import { BitChat } from '../components/BitChat';
 import { socialProfiles } from '../content/social';
 import { socialIcons } from '../content/social-icons';
@@ -46,6 +47,7 @@ export default function Layout({ children, close = true, chat = true }) {
   const nav = useRef(null);
   const navigate = useNavigate();
   useEffect(() => startAnalytics(), []);
+  useEffect(() => warmBooking(), []);
   useEffect(() => startBites(main.current), []);
   useEffect(() => startLogo({ brand: brand.current }), []);
   useEffect(() => startMenu({ nav: nav.current, go: navigate }), []);

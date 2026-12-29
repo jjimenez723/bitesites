@@ -63,6 +63,10 @@ const { hosting } = JSON.parse(await readFile(fileURLToPath(new URL('../firebase
 assert.ok(!hosting.rewrites.some(rule => rule.source === '**'), 'firebase.json: a catch-all rewrite turns every missing page into a 200');
 assert.match(await read('llms.txt'), /is not affiliated with/, 'llms.txt must say which same-name companies BiteSites is not');
 assert.match(await read('robots.txt'), /Sitemap: https:\/\/bitesites.org\/sitemap.xml/);
+const bundles = JSON.parse(await read('.vite/manifest.json'));
+const entry = Object.values(bundles).find(bundle => bundle.isEntry);
+assert.ok(!entry.imports.some(name => name.includes('firebase')), 'Every page would wait for Firebase again: something reachable from src/main.jsx imports it directly. Use lazy() or import().');
+assert.ok((await read('book.html')).includes('window.__bookingTimes='), 'book.html no longer asks for the open times early');
 const sitemap = await read('sitemap.xml');
 for (const route of routes) assert.ok(sitemap.includes(`<loc>https://bitesites.org${route}</loc>`), `${route}: missing from sitemap`);
 assert.ok((await readFile(resolve(dist, 'og-cover-v3.jpg'))).length > 0, 'The current share image is missing');

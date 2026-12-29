@@ -39,6 +39,7 @@ await page.route('**/*', async route => {
       if(hostId==='jensy-jimenez'&&window.bookingLoads.length>1) return new Promise(resolve=>window.resolveSlowJensy=()=>resolve(data));
       return data;
     }
+    export async function readyToBook(){}
     export const bookingErrorMessage=(error,fallback)=>error.message||fallback;
     export async function bookConsultation(data){window.bookingSubmissions.push(data);return new Promise(resolve=>window.confirmMeeting=()=>resolve({hostId:data.hostId,hostName:'Jonathan Arroyo',confirmationRef:'BS-TEST',durationMinutes:20,meetUrl:'https://meet.google.com/test-only'}));}
   ` });

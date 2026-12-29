@@ -29,6 +29,13 @@
     ],
     "rewrites": [
       {
+        "source": "/api/booking-times",
+        "function": {
+          "functionId": "publicBookingTimes",
+          "region": "us-central1"
+        }
+      },
+      {
         "source": "/api/visit-location",
         "function": {
           "functionId": "recordVisitLocation",
