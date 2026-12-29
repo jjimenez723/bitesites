@@ -7,7 +7,7 @@ const { getFirestore, Timestamp } = await import('firebase-admin/firestore');
 const { findAvailability, holdSlot, commitBooking, loadCalendarSettings, loadPublicBookingHosts,
   encodeSlotId, decodeSlotId, syncAppointmentToGoogle, retryPendingGoogleSync,
   rescheduleAppointment, cancelAppointment } = await import('./booking-calendar.js');
-const { getPublicBookingSlots, bookPublicAppointment } = await import('./public-booking.js');
+const { getPublicBookingSlots, bookPublicAppointment, publicBookingTimes } = await import('./public-booking.js');
 const db = getFirestore();
 const JENSY = 'jensy-jimenez', JONATHAN = 'jonathan-arroyo';
 const nowMs = Date.parse('2026-09-14T12:00:00Z');
@@ -101,6 +101,28 @@ try {
   assert.equal(lead.booking.hostName, 'Jonathan Arroyo');
   assert.ok((await getSlots(JENSY)).days.some(day => day.slots.some(entry => entry.startMs === slot.startMs)));
   assert.equal((await getSlots(JONATHAN)).days.some(day => day.slots.some(entry => entry.startMs === slot.startMs)), false);
+
+  // The open list of times: same answer as the callable, cacheable, nothing private, and no way to book through it.
+  const visit = async (query = {}, method = 'GET') => {
+    const sent = { status: 200, headers: {} };
+    await new Promise((resolve, reject) => {
+      const response = { set: (key, value) => { sent.headers[key.toLowerCase()] = value; return response; }, status: code => { sent.status = code; return response; },
+        json: body => { sent.body = body; resolve(); return response; }, on: () => response, getHeader: () => undefined, setHeader: () => {} };
+      Promise.resolve(publicBookingTimes({ method, query, headers: {}, on: () => {} }, response)).catch(reject);
+    });
+    return sent;
+  };
+  const open = await visit({ host: JONATHAN });
+  assert.equal(open.status, 200);
+  assert.match(open.headers['cache-control'], /s-maxage=60/);
+  assert.deepEqual(open.body.days, (await getSlots(JONATHAN)).days);
+  assert.equal(/calendar@|jonathan-calendar|jensy-calendar|@example/.test(JSON.stringify(open.body)), false, 'No calendar address or email leaves the server');
+  assert.equal((await visit()).body.hostId, JENSY);
+  const forged = await visit({ host: 'forged-host' });
+  assert.equal(forged.status, 400);
+  assert.equal(forged.headers['cache-control'], 'no-store', 'A failure is never cached');
+  assert.equal((await visit({}, 'POST')).status, 405);
+
   await settingsRef.update({ [`bookingHosts.${JONATHAN}.enabled`]: false });
   await assert.rejects(getSlots(JONATHAN), { code: 'failed-precondition' });
   await assert.rejects(getSlots('forged-host'), { code: 'invalid-argument' });

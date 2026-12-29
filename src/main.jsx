@@ -21,7 +21,6 @@ import CaseStudy from './pages/CaseStudy';
 import { caseStudies } from './content/work';
 import NotFound from './pages/NotFound';
 import ComingSoon from './pages/ComingSoon';
-import Join from './pages/Join';
 import Audit from './pages/Audit';
 import Agents from './pages/Agents';
 
@@ -29,6 +28,8 @@ import Agents from './pages/Agents';
 // stylesheet and every chart, none of which a visitor to the marketing site
 // should have to download. It only loads once someone navigates to /admin.
 const AdminApp = lazy(() => import('./admin/AdminApp'));
+// Signs people up, so it needs all of Firebase (870 KB). Imported directly, every page here waited for that before it could start.
+const Join = lazy(() => import('./pages/Join'));
 
 // The home page is static (home/index.html). Links into the retired one-page site land on the page
 // that replaced them; any other address without a page of its own is a real 404 (dist/404.html).
@@ -73,7 +74,7 @@ createRoot(root).render(
       <Route path="/pay/success" element={<PayResult outcome="success" />} />
       <Route path="/pay/cancel" element={<PayResult outcome="cancel" />} />
       <Route path="/coming-soon" element={<ComingSoon />} />
-      <Route path="/join" element={<Join />} />
+      <Route path="/join" element={<Suspense fallback={null}><Join /></Suspense>} />
       <Route path="/book" element={<Book />} />
       <Route path="/questionnaire" element={<Questionnaire />} />
       <Route path="/admin/*" element={<Suspense fallback={<div>Loading dashboard…</div>}><AdminApp /></Suspense>} />

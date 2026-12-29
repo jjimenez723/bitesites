@@ -107,7 +107,10 @@ try {
     await writeFile(path.join(dist, `${route.slice(1)}.html`), withMetadata(template, metadataForPath(route)).replace('<div id="root"></div>', () => `<div id="root">${body}</div>`));
   }
   const book = metadataForPath('/book');
-  await writeFile(path.join(dist, 'book.html'), withMetadata(template, book).replace('<div id="root"></div>', () => `<div id="root"><main class="book-page"><section class="book-card"><aside class="book-summary"><p class="book-kicker">Free consultation</p><h1>Book a consultation</h1><p>${escape(book.description)}</p></aside></section></main></div>`));
+  await writeFile(path.join(dist, 'book.html'), withMetadata(template, book)
+    // Ask for the open times before the app has downloaded; src/lib/booking.js picks the answer up.
+    .replace('<script type="module"', () => `<script>window.__bookingTimes=fetch('/api/booking-times').then(function(r){return r.ok?r.json():null}).catch(function(){return null})</script>\n    <script type="module"`)
+    .replace('<div id="root"></div>', () => `<div id="root"><main class="book-page"><section class="book-card"><aside class="book-summary"><p class="book-kicker">Free consultation</p><h1>Book a consultation</h1><p>${escape(book.description)}</p></aside></section></main></div>`));
   // These routes also need accurate initial metadata on direct requests.
   for (const route of ['/feedback', '/thank-you', '/questionnaire', '/email-preferences', '/coming-soon', '/join']) {
     await writeFile(path.join(dist, `${route.slice(1)}.html`), withMetadata(template, metadataForPath(route)));

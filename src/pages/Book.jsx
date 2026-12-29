@@ -11,7 +11,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { bookConsultation, bookingErrorMessage, loadBookingSlots } from '../lib/booking';
+import { bookConsultation, bookingErrorMessage, loadBookingSlots, readyToBook } from '../lib/booking';
 import logo from '../site/mark.webp';
 import '../book.css';
 
@@ -151,14 +151,14 @@ export default function Book() {
   }, [loadedDays, offered, zone]);
   const offeredDays = useMemo(() => new Set(offered.map(entry => dayOf(entry.startMs, zone))), [offered, zone]);
 
-  const fetchMonth = useCallback((year, month) => {
+  const fetchMonth = useCallback((year, month, fresh = false) => {
     const version = ++requestVersion.current;
     setLoading(true);
     setLoadError('');
     setDays({});
     setSlot(current => current && current.slotId === byteSlot.current ? current : null);
     const { fromMs, toMs } = monthWindow(year, month);
-    return loadBookingSlots({ fromMs, toMs, hostId })
+    return loadBookingSlots({ fromMs, toMs, hostId, fresh })
       .then(data => {
         if (version !== requestVersion.current) return null;
         const next = {};
@@ -191,6 +191,13 @@ export default function Book() {
     fetchMonth(cursor.year, cursor.month);
     return () => { requestVersion.current += 1; };
   }, [cursor, fetchMonth]);
+
+  const drawn = Object.keys(loadedDays).length > 0;
+  useEffect(() => {
+    if (!drawn) return undefined;
+    const timer = window.setTimeout(() => readyToBook().catch(() => {}), 400);
+    return () => window.clearTimeout(timer);
+  }, [drawn]);
 
   const times = selectedDate ? days[selectedDate] || [] : [];
 
@@ -328,7 +335,7 @@ export default function Book() {
       // inviting a second failed attempt.
       if (/just took|no longer bookable/i.test(String(error?.message || ''))) {
         setSlot(null);
-        fetchMonth(cursor.year, cursor.month);
+        fetchMonth(cursor.year, cursor.month, true);
       }
     } finally {
       setBusy(false);

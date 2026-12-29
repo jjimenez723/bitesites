@@ -13,12 +13,18 @@
 //    filling the week. Neither is a substitute for the hold-then-commit
 //    transaction, which is what actually makes double booking impossible.
 //
+//    The one exception is `publicBookingTimes`, the plain list of open times the
+//    page draws first. The browser check takes seconds on a phone and guards
+//    nothing there: the list says only what the page shows every visitor. Taking
+//    a time still needs App Check, the quota and the transaction.
+//
 // 2. A booking here is also a lead. Someone who books a consultation without
 //    ever filling in the intake form must still reach the CRM, or the meeting
 //    arrives in the calendar with nobody behind it.
 
 import { createHash } from 'node:crypto';
-import { onCall, HttpsError } from 'firebase-functions/v2/https';
+import { onCall, onRequest, HttpsError } from 'firebase-functions/v2/https';
+import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { defineSecret } from 'firebase-functions/params';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 
@@ -141,13 +147,14 @@ function dateKeyIn(startMs, timeZone) {
  * The page asks for a month at a time so the date picker can grey out days with
  * nothing free without a request per day.
  */
-export const getPublicBookingSlots = onCall(options, async request => {
-  const db = getFirestore();
-  const nowMs = Date.now();
-  const { hosts, hostId, settings } = await publicHost(db, request.data?.hostId);
+export const getPublicBookingSlots = onCall(options, async request => readOpenTimes(getFirestore(), request.data || {}));
 
-  const requestedFrom = Number(request.data?.fromMs) || 0;
-  const requestedTo = Number(request.data?.toMs) || 0;
+async function readOpenTimes(db, { hostId: requestedHost, fromMs: rawFrom, toMs: rawTo } = {}) {
+  const nowMs = Date.now();
+  const { hosts, hostId, settings } = await publicHost(db, requestedHost);
+
+  const requestedFrom = Number(rawFrom) || 0;
+  const requestedTo = Number(rawTo) || 0;
   const horizonEnd = nowMs + settings.horizonDays * DAY_MS;
   const fromMs = Math.max(requestedFrom || nowMs, nowMs);
   const toMs = Math.min(Math.max(requestedTo || horizonEnd, fromMs + DAY_MS), horizonEnd);
@@ -189,7 +196,55 @@ export const getPublicBookingSlots = onCall(options, async request => {
     window: { fromMs, toMs },
     days: [...days.entries()].map(([date, slots]) => ({ date, slots }))
   };
-});
+}
+
+/**
+ * The same open times over a plain, cacheable GET: everything up to the booking
+ * horizon for one host, so changing month needs no second request.
+ *
+ *   GET /api/booking-times            the default host
+ *   GET /api/booking-times?host=<id>
+ *
+ * A time can be up to about two minutes out of date here. That costs a visitor
+ * "someone just took that time" at worst, never a double booking.
+ */
+const TIMES_FRESH_MS = 30_000;
+const timesByHost = new Map();
+
+export const publicBookingTimes = onRequest(
+  { maxInstances: 5, secrets: [GOOGLE_CALENDAR_CREDENTIALS] },
+  async (request, response) => {
+    response.set('Cache-Control', 'no-store');
+    if (request.method !== 'GET' && request.method !== 'HEAD') { response.status(405).json({ ok: false }); return; }
+    const hostId = clean(request.query?.host, 80) || DEFAULT_BOOKING_HOST_ID;
+    try {
+      // One lookup per host at a time, however many people (or made-up query strings) ask.
+      let entry = timesByHost.get(hostId);
+      if (!entry || Date.now() - entry.atMs > TIMES_FRESH_MS) {
+        entry = { atMs: Date.now(), result: readOpenTimes(getFirestore(), { hostId }) };
+        timesByHost.set(hostId, entry);
+      }
+      const times = await entry.result;
+      if (times.availabilityError) throw new Error(times.availabilityError);
+      response.set('Cache-Control', 'public, max-age=30, s-maxage=60, stale-while-revalidate=60');
+      response.json(times);
+    } catch (error) {
+      timesByHost.delete(hostId); // never remember a failure, or a host that does not exist
+      if (error instanceof HttpsError) { response.status(400).json({ ok: false, error: error.message }); return; }
+      console.warn('[public-booking] open times failed', error?.message);
+      response.status(503).json({ ok: false });
+    }
+  }
+);
+
+/** Keeps one copy of the function above awake, so the first visitor in a while does not wait for it to start. */
+export const keepBookingTimesWarm = onSchedule(
+  { schedule: 'every 5 minutes', timeoutSeconds: 30, maxInstances: 1 },
+  async () => {
+    const answer = await fetch(`https://us-central1-${process.env.GCLOUD_PROJECT}.cloudfunctions.net/publicBookingTimes`);
+    if (!answer.ok) console.warn('[public-booking] keep-warm got', answer.status);
+  }
+);
 
 // -------------------------------------------------------------------- write
 
