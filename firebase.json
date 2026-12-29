@@ -253,6 +253,15 @@
         ]
       },
       {
+        "source": "/api/booking-times",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=30, s-maxage=60, stale-while-revalidate=60"
+          }
+        ]
+      },
+      {
         "source": "/home-assets/**",
         "headers": [
           {
