@@ -17,6 +17,8 @@ site and its `/start` address are retired.
 | Service pages `/services/<slug>` | words in `src/content/revenue.js`, layout in `src/pages/ServicePage.jsx`, the thing each page shows in `src/site/proof/` |
 | Client film picker | `src/content/projects.js` (the home page lists the same clients by hand) |
 | After the audit form, Bit or Byte `/thank-you` | `src/pages/ThankYou.jsx`: shows the booking calendar (`Book.jsx`) |
+| Phone menu, every page (940px and under) | `src/site/menu.js`, `menu.css`; what it lists is `src/content/sitemap.js`; `home/menu-entry.js` loads it on the home page |
+| Site map under the clouds (home page) | `.map` in `home/index.html` |
 | Social links | `src/content/social.js` and `social-icons.js`, and by hand in `home/index.html` (the build fails if they differ; write `<svg data-icon="key"></svg>` for the mark) |
 | Routes and old-link redirects | `src/main.jsx`; unknown addresses are a 404 (`firebase.json`, `src/pages/NotFound.jsx`) |
 | Admin console | unchanged; its old stylesheets are loaded by `src/admin/legacy-styles.js` |
@@ -33,13 +35,15 @@ site and its `/start` address are retired.
 moves it on every page: large in the home hero, folding into the nav, closing to the two brackets as you scroll, then leaving the
 nav to open across the footer, where the bracket and the footer's corner get bitten. Keep `#heroMark` directly above the first line
 of hero text. In the hero the drawing sits in `.logo-fly`, which scrolls with the page, and moves into the nav once it is small: a logo
-pinned to the screen lands on the text whenever the script runs late.
+pinned to the screen lands on the text whenever the script runs late. `frame()` keeps the svg's own box as big as the drawing: Safari on
+iPhone paints only that box, and cut the sides off a logo that grew out of a nav-sized one (seen after scrolling down and back up).
+While the logo is in the hero the nav has `.over-sky`, which makes it see-through.
 
 **The hero sky.** `home/sky-entry.js`, one WebGL canvas drawn from `sky-clouds.webp`. It opens above the clouds with the sun behind them, and
 scrolling sinks the page through them to a small town on the ground; the sun stays put and the cloud layers pass it, so the light changes
-with height. Colours for each height are in `STOPS`: cool greys on top, brand yellow at the horizon, silver-white cloud edges with gold
-behind. The lit edges are worked out from the image on load, so a new cloud image needs no extra file. The room to scroll is `.js .hero` in
-`home/index.html` (80vh; less makes the trip faster). With reduced motion, or without WebGL or a
+with height. `--under` on `.fx` is extra sky below the screen, for iPhones that show the page behind the floating toolbar. Colours for each height are in `STOPS`: cool greys on top, brand yellow at the horizon, silver-white cloud edges with gold
+behind. The lit edges are worked out from the image on load, so a new cloud image needs no extra file. The room to scroll is the site map
+(`.map`) with its margin and the space under it (`.js .hero` in `home/index.html`; less makes the trip faster). With reduced motion, or without WebGL or a
 graphics chip, the hero is one still screen. The scroll comes
 from `feat/sunrise-descent`, whose red repaint of the site was not taken.
 

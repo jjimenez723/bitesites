@@ -1,7 +1,7 @@
 // The hero sky: sunrise above the clouds, and scrolling sinks you through them to the ground.
 // The sun never moves. The cloud layers rise past the camera at their own speeds, so the light changes with your height:
 // backlit cloud tops, then mist inside the cloud, then the lit undersides, then the ground.
-// Colours for each height are in STOPS. The room to scroll is `.js .hero` in home/index.html.
+// Colours for each height are in STOPS. The room to scroll is the site map and the space around it: `.js .hero` in home/index.html.
 (function () {
   const canvas = document.getElementById('fx');
   if (!canvas) return;
@@ -181,19 +181,21 @@
   const at = {};
   for (const name of ['tex', 'lit', 'res', 't', 'vh', 'px', 'dip', 'sky', 'cl', 'lining', 'glow', 'under', 'mist', 'sun', 'quiet']) at[name] = gl.getUniformLocation(main, name);
   const mix = (a, b, k) => a + (b - a) * k;
-  let width = 1; let height = 1; let track = 1; let top = 0; let box = [0, 0, 0, 0];
+  let width = 1; let height = 1; let under = 0; let track = 1; let top = 0; let box = [0, 0, 0, 0];
   let dip = 0; let ready = false; let last = 0;
   const start = performance.now();
 
   function size() {
-    width = canvas.clientWidth; height = canvas.clientHeight;
+    width = canvas.clientWidth; const full = canvas.clientHeight;
+    // the scene is composed for the screen; what is below it (--under) only shows behind a phone's toolbar
+    under = parseFloat(getComputedStyle(canvas).getPropertyValue('--under')) || 0; height = full - under;
     const scale = Math.min(window.devicePixelRatio || 1, 1.25);
-    const [w, h] = [Math.round(width * scale), Math.round(height * scale)];
+    const [w, h] = [Math.round(width * scale), Math.round(full * scale)];
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     gl.viewport(0, 0, w, h);
     gl.uniform2f(at.res, w, h); gl.uniform1f(at.px, scale); gl.uniform1f(at.vh, height);
     const r = hero.getBoundingClientRect(); const c = copy.getBoundingClientRect();
-    top = r.top + window.scrollY; track = Math.max(1, r.height - height);
+    top = r.top + window.scrollY; track = Math.max(1, r.height - full);
     box = [width / 2, c.top - r.top + c.height / 2, Math.min(430, width / 2), c.height / 2];
   }
   const goal = () => (still ? 0 : Math.min(1, Math.max(0, (window.scrollY - top) / track)));
@@ -212,7 +214,7 @@
   // One loop for the page's life. It draws only while the hero is on screen: every frame while sinking, about 30 a second at rest.
   function loop(now) {
     requestAnimationFrame(loop);
-    if (window.scrollY > top + track + height) return;
+    if (window.scrollY > top + track + height + under) return;
     const to = goal(); const moving = Math.abs(to - dip) > 0.0004;
     if (!moving && now - last < 32) return;
     dip = moving ? mix(dip, to, 1 - Math.exp(-Math.min(100, now - last) / 110)) : to;

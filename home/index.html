@@ -53,18 +53,22 @@ a{color:inherit}
 .tl{text-decoration:none;background:linear-gradient(var(--hl),var(--hl)) 0 100%/100% 2px no-repeat;transition:background-size .3s var(--ease);padding-bottom:1px;font-weight:600}
 .tl:hover{background-size:100% 100%}
 /* nav */
-.nav{position:fixed;inset:0 0 auto 0;z-index:50;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;padding:11px 24px;background:rgba(246,243,236,.94)}
+.nav{position:fixed;inset:0 0 auto 0;z-index:50;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;padding:11px 24px;background:linear-gradient(var(--paper),rgba(246,243,236,0))}
+/* over the hero the bar melts into the sky; it turns solid once the logo is in it (logo-morph.js) */
+.nav::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--paper);transition:opacity .25s}
+.nav.over-sky::before{opacity:0}
 .nav .brand{grid-column:2;display:block;width:162px;height:48px;color:var(--ink)}
 /* the big hero logo is this same drawing, let out of its box: see "logo morph" */
 :is(.nav .brand,.logo-fly) svg{display:block;width:162px;height:48px;overflow:visible;fill:currentColor;pointer-events:none}
 /* the logo while it is in the hero: on the page, above the nav */
 .logo-fly{position:absolute;z-index:51;width:0;height:0;color:var(--ink);pointer-events:none}
-.nav nav{grid-column:1;display:flex;gap:28px;font-size:14px;font-weight:600}
+.nav nav{grid-area:1/1;display:flex;gap:28px;font-size:14px;font-weight:600}
 .nav>.btn{grid-column:3;justify-self:end;white-space:nowrap}
 @media (max-width:1100px){.nav nav{gap:18px}}
 .nav nav a{text-decoration:none}.nav nav a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
 /* hero */
-.hero{padding:100px 0 64px;text-align:center;min-height:100svh;display:flex;flex-direction:column;justify-content:center}
+.hero{padding:100px 0 64px;text-align:center}
+.hero-top{min-height:calc(100svh - 164px);display:flex;flex-direction:column;justify-content:center}
 /* room for the big logo; it is drawn by the nav logo above */
 .hero-mark{width:min(340px,64vw);aspect-ratio:455/341;margin:0 auto 16px}
 .swap{font-size:15px;color:var(--mute)}
@@ -164,8 +168,8 @@ a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform
 /* motion gating */
 .js .rv{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
 .js .rv.in{opacity:1;transform:none}
+@media (max-width:940px){.nav nav{display:none}}
 @media (max-width:900px){
- .nav nav{display:none}
  .svc,.work,.work.three{grid-template-columns:1fr}
  .proj:nth-child(even){margin-top:0}
  .who{grid-template-columns:1fr 1fr}.team{grid-template-columns:1fr}.reels{gap:10px}.appr{grid-template-columns:1fr 1fr}
@@ -178,11 +182,47 @@ a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform
 .hero .wrap{position:relative;z-index:2}
 .fx-still,.fx-pin{position:absolute;inset:0;z-index:0;pointer-events:none}
 /* the sky holds still on screen while the page scrolls: see home/sky-entry.js */
-.fx{position:sticky;top:0;display:block;width:100%;height:100vh;height:100lvh}
+/* --under: extra sky for phone browsers that show the page behind their floating toolbar */
+.fx{--under:0px;position:sticky;top:0;display:block;width:100%;height:calc(100vh + var(--under));height:calc(100lvh + var(--under))}
+@media (pointer:coarse){.fx{--under:130px}}
 .fx-still{background:url(/home-assets/sky-clouds.webp) repeat-x left bottom/auto 46%,linear-gradient(#eeefed,#e4e6e2 60%,#f9e8c6)}
 .hero::after{content:"";position:absolute;inset:auto 0 0 0;height:140px;z-index:1;background:linear-gradient(rgba(246,243,236,0),var(--paper))}
 /* room to sink through the clouds to the ground */
-@media (prefers-reduced-motion:no-preference){.js .hero:not(.no-sink){min-height:calc(100svh + 80vh);padding-bottom:calc(64px + 80vh)}.js .hero:not(.no-sink)::after{height:20vh}}
+@media (prefers-reduced-motion:no-preference){.js .hero:not(.no-sink){padding-bottom:26vh}.js .hero:not(.no-sink) .map{margin-top:clamp(110px,24vh,260px)}.js .hero:not(.no-sink)::after{height:20vh}}
+
+/* the site map you land on under the clouds: one way in at the top, everything else branching off it */
+.map{--mute:#5B574F;position:relative;z-index:2;margin-top:48px;text-align:left}
+.map-root{display:flex;flex-direction:column;align-items:flex-start;gap:20px;padding:30px 26px;border-radius:26px;background:var(--ink);color:var(--paper)}
+.map-root h2{font-size:clamp(32px,4vw,48px);max-width:9em}
+.map-root p{margin-top:10px;max-width:40ch;font-size:17px;color:#D8D3C7}
+.map-root .btn{border-color:var(--yel)}
+.map-tree{--wire:2px solid var(--ink);position:relative;list-style:none;margin-top:22px;padding:10px 18px 10px 0;border:var(--wire);border-radius:22px;background:var(--paper)}
+.map-tree>li{position:relative;display:grid;grid-template-columns:78px minmax(0,1fr);padding-left:46px}
+.map-tree>li+li{border-top:0}
+/* wires: a trunk down the left, an elbow into each branch */
+.map-tree>li::before{content:"";position:absolute;left:20px;top:-2px;width:18px;height:25px;border:var(--wire);border-width:0 0 2px 2px;border-radius:0 0 0 10px}
+.map-tree>li:not(:last-child)::after{content:"";position:absolute;left:20px;top:0;bottom:0;border-left:var(--wire)}
+.map-tree::before{content:"";position:absolute;left:20px;top:-26px;height:36px;border-left:var(--wire)}
+.map-tree h3{font:italic 400 21px/46px var(--serif);white-space:nowrap}
+.map-tree ul{list-style:none}
+.map-tree a{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;border-bottom:1px solid var(--line);font-weight:600;font-size:16px;line-height:1.2;text-decoration:none}
+.map-tree>li:last-child li:last-child a{border-bottom:0}
+.map-tree a::after{content:"→";flex:none;transition:transform .3s var(--ease)}
+.map-tree a:hover::after,.map-tree a:focus-visible::after{transform:translateX(4px)}
+@media (max-width:385px){.map-root{padding:28px 22px}.map-root .btn{padding-inline:18px;font-size:15px}.map-tree{padding-right:14px}.map-tree>li{grid-template-columns:66px minmax(0,1fr);padding-left:42px}.map-tree h3{font-size:19px}.map-tree a{font-size:15px}}
+@media (min-width:901px){
+ .map-root{flex-direction:row;align-items:center;justify-content:space-between;gap:40px;width:min(860px,100%);margin:0 auto;padding:34px 84px 34px 40px}
+ .map-root .btn{flex:none}
+ .map-tree{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:64px;padding:0;border:0;background:none}
+ .map-tree>li{display:block;padding:12px 22px 10px;border:var(--wire);border-radius:22px;background:var(--paper)}
+ .map-tree>li+li{border-top:var(--wire)}
+ .map-tree h3{font-size:26px;line-height:44px}
+ .map-tree li li:last-child a{border-bottom:0}
+ /* trunk, then a bar across, then a drop into each branch */
+ .map-tree::before{left:50%;top:-64px;height:32px}
+ .map-tree>li::before{left:50%;top:-34px;width:0;height:32px;border-width:0 0 0 2px;border-radius:0}
+ .map-tree>li:not(:last-child)::after{left:50%;right:auto;top:-34px;bottom:auto;width:calc(100% + 24px);border-left:0;border-top:var(--wire)}
+}
 
 /* follow-along button */
 .fab{position:fixed;right:20px;bottom:var(--fab-b,20px);z-index:60;box-shadow:0 10px 28px rgba(19,19,19,.22);transition:opacity .25s,transform .35s var(--ease),visibility .25s,bottom .25s}
@@ -190,6 +230,7 @@ a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform
 @media (max-width:700px){.fab{left:12px;right:12px;bottom:var(--fab-b,12px);justify-content:center}.nav>.btn{display:none}.tag{bottom:calc(var(--fab-b,12px) + 68px)}}
 </style>
 <style data-inline="src/site/foot.css"></style>
+<style data-inline="src/site/menu.css"></style>
 <style data-inline="src/site/story/story.css"></style>
 <style data-inline="src/site/demo/demo.css"></style>
 <style data-inline="home/byte-face.css"></style>
@@ -199,16 +240,19 @@ a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform
 <body>
 <!--email_off-->
 <a class="skip" href="#bite">Skip to content</a>
-<header class="nav">
+<header class="nav over-sky" id="nav">
+  <button class="menu-open" type="button" aria-label="Open menu" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 4H23V7H1ZM1 10.5H23V13.5H1ZM1 17H23V20H1Z"/></svg></button>
   <nav aria-label="Main"><a href="/services">Services</a><a href="/pricing">Pricing</a><a href="#work">Work</a><a href="#team">Team</a><a href="/faq">FAQ</a></nav>
   <a class="brand" id="brand" href="#top" aria-label="BiteSites, back to top"><svg viewBox="0 0 162 48" aria-hidden="true" focusable="false"><g transform="translate(-1.753 -57.098) scale(0.33101)"><path transform="translate(5.5 172.5) scale(.77)" d="M0 91.95L44.56 63.91A24.369 24.369 0 0 0 81.74 41.15A24.369 24.369 0 0 0 115.97 18.97L146.11 0V20.78L60.63 92.64L146.11 166.88V188.33Z"/><path transform="translate(382 172.5) scale(.77)" d="M0 188.33V167.55L85.48 95.69L0 21.45V0L146.11 96.38Z"/><g><path transform="translate(97.49 36.55) scale(.604)" d="M59.13 315H91.29A6.2 6.2 0 0 1 97.49 321.2V334.8A6.2 6.2 0 0 1 95.85 339A6.2 6.2 0 0 1 97.49 343.2V356.8A6.2 6.2 0 0 1 91.29 363H59.13ZM65.28 319.25V337H91.34V319.25ZM65.28 341V359H91.34V341ZM111.13 315H117.28V363H111.13ZM127.67 315H166.09V319.25H149.96V363H143.79V319.25H127.67ZM176.37 315H208.57V319.25H182.53V337H208.57V341H182.53V359H208.57V363H176.37ZM239.4 310.9H244.39V379.5H239.4ZM257.64 310.9H262.63V379.5H257.64ZM326 332.25V321.2A6.2 6.2 0 0 0 319.8 315H293.81A6.2 6.2 0 0 0 287.61 321.2V334.8A6.2 6.2 0 0 0 293.81 341H319.85V359H293.76V345.75H287.61V356.8A6.2 6.2 0 0 0 293.81 363H319.8A6.2 6.2 0 0 0 326 356.8V343.2A6.2 6.2 0 0 0 319.8 337H293.76V319.25H319.85V332.25ZM329.13 315H405.57V319.25H379.53V337H405.57V341H379.53V359H405.57V363H373.37V319.25H357.47V363H351.31V319.25H335.28V363H329.13ZM447 332.25V321.2A6.2 6.2 0 0 0 440.8 315H414.81A6.2 6.2 0 0 0 408.61 321.2V334.8A6.2 6.2 0 0 0 414.81 341H440.85V359H414.76V345.75H408.61V356.8A6.2 6.2 0 0 0 414.81 363H440.8A6.2 6.2 0 0 0 447 356.8V343.2A6.2 6.2 0 0 0 440.8 337H414.76V319.25H440.85V332.25Z"/></g></g></svg></a>
   <a class="btn sm" href="/audit">Get my free revenue audit</a>
 </header>
+<noscript><style>.nav.over-sky::before{opacity:1}.menu-open{display:none}</style></noscript>
+<script data-inline="home/menu-entry.js"></script>
 
 <main id="top">
 <section class="hero">
   <div class="fx-still" aria-hidden="true"></div><div class="fx-pin" aria-hidden="true"><canvas class="fx" id="fx"></canvas></div>
-  <div class="wrap">
+  <div class="hero-top"><div class="wrap">
     <div class="hero-mark" id="heroMark" aria-hidden="true"></div>
     <noscript><style>.hero-mark{display:none}</style></noscript>
     <script data-inline="home/logo-entry.js"></script>
@@ -217,7 +261,16 @@ a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform
     <p class="sub rv">BiteSites builds the digital systems local businesses use to get found, answer faster, follow up automatically, book more work, and track what actually drives revenue.</p>
     <div class="rv"><a class="btn" href="/audit">Get my free revenue audit <span aria-hidden="true">→</span></a>
     <p class="fine">The introductory review is free, with no purchase commitment.</p></div>
-  </div>
+  </div></div>
+  <nav class="map" id="map" aria-labelledby="map-h"><div class="wrap">
+    <div class="map-root bitten"><div><h2 id="map-h">Where do you want <i>to start?</i></h2><p>Not sure? We’ll look at how customers reach you and show you what to fix first.</p></div><a class="btn" href="/audit">Get my free revenue audit <span aria-hidden="true">→</span></a></div>
+    <ul class="map-tree">
+      <li><h3>See it</h3><ul><li><a href="#byte-and-bit">Hear Byte take a call</a></li><li><a href="#work">Sites we’ve built</a></li></ul></li>
+      <li><h3>Fix it</h3><ul><li><a href="/services/ai-receptionists">AI receptionists</a></li><li><a href="/services/websites-local-seo">Websites &amp; local SEO</a></li><li><a href="/services">All services</a></li></ul></li>
+      <li><h3>Price it</h3><ul><li><a href="/pricing">Starting prices</a></li><li><a href="/faq">Common questions</a></li></ul></li>
+      <li><h3>Ask us</h3><ul><li><a href="/book">Book a free call</a></li><li><a href="tel:+12018093049">Call (201) 809-3049</a></li><li><a href="#team">Meet the team</a></li></ul></li>
+    </ul>
+  </div></nav>
 </section>
 
 <section id="bite" aria-labelledby="bite-h">
@@ -394,10 +447,10 @@ a.bitten:hover,a.bitten:focus-visible,.bitten:has(a:hover){--bite:36px;transform
 <a class="btn fab away" id="fab" href="/audit">Get my free revenue audit <span aria-hidden="true">→</span></a>
 <script>
 (function(){
-  var fab=document.getElementById('fab'), first=document.querySelector('.hero .btn'), last=document.querySelector('.close'), demo=document.getElementById('agentDemo'), story=document.getElementById('next-step'), tick=0;
+  var fab=document.getElementById('fab'), first=document.querySelector('.hero .btn'), last=document.querySelector('.close'), demo=document.getElementById('agentDemo'), map=document.getElementById('map'), story=document.getElementById('next-step'), tick=0;
   function seen(el){if(!el)return false;var r=el.getBoundingClientRect();return r.bottom>60&&r.top<window.innerHeight}
-  /* shows once the headline's own button has scrolled away; steps aside for the footer, the next-step story and the Byte and Bit demo, which have their own */
-  function set(){tick=0;var past=!first||first.getBoundingClientRect().bottom<60;fab.classList.toggle('away',!past||seen(last)||seen(story)||seen(demo))}
+  /* shows once the headline's own button has scrolled away; steps aside for the site map, the footer, the next-step story and the Byte and Bit demo, which have their own */
+  function set(){tick=0;var past=!first||first.getBoundingClientRect().bottom<60;fab.classList.toggle('away',!past||seen(map)||seen(last)||seen(story)||seen(demo))}
   function ask(){if(!tick)tick=requestAnimationFrame(set)}
   addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);set();
 })();
