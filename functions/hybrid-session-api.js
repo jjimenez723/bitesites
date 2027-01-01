@@ -23,6 +23,7 @@ import { recordCallAuditEvent, releaseRepFromCall } from './hybrid-call-orchestr
 import { maintainHybridCapacity } from './hybrid-capacity.js';
 import { hybridOutboundEventsUrl } from './hybrid-urls.js';
 import { warmSidebandForSession } from './hybrid-sideband-warmup.js';
+import { warmPickupHandlersForSession } from './hybrid-pickup-warmup.js';
 import {
   LEGACY_ACCOUNT_ID, readAccountId, checkAccountAlignment, accountMismatchLabel,
   sanitizePartnerOutcomes
@@ -263,7 +264,12 @@ export const startHybridDialerSession = onCall({ ...callOptions, secrets: HYBRID
   // The earliest honest signal that AI calls are coming. Nothing is dialled for
   // at least as long as it takes the rep to pick a campaign and hit dial, so
   // the sideband has ample runway to be up before the first prospect answers.
-  await warmSidebandForSession({ operatingMode });
+  // The handlers that connect the rep on pickup are started here for the same
+  // reason, in every operating mode.
+  await Promise.all([
+    warmSidebandForSession({ operatingMode }),
+    warmPickupHandlersForSession({ operatingMode })
+  ]);
 
   return {
     sessionId,
@@ -280,11 +286,15 @@ export const heartbeatHybridDialerSession = onCall(callOptions, async request =>
   const sessionId = requireId(request.data?.sessionId, 'session id');
   const session = await requireOwnedSession(db, sessionId, uid, access);
   const beat = await heartbeatSession(db, sessionId);
-  // Every 45 seconds for the life of the session, so the sideband stays up for
-  // exactly as long as this rep could put a prospect in front of the AI — and
-  // scales to zero once they close the dialer. Best-effort by construction: a
-  // failed warm-up costs a cold start, never a dropped heartbeat.
-  await warmSidebandForSession(session);
+  // Every 45 seconds for the life of the session, so the sideband (AI-capable
+  // sessions) and the two pickup handlers (every session) stay up for exactly
+  // as long as a prospect could answer, and scale to zero once the rep closes
+  // the dialer. Best-effort by construction: a failed warm-up costs a cold
+  // start, never a dropped heartbeat.
+  await Promise.all([
+    warmSidebandForSession(session),
+    warmPickupHandlersForSession(session)
+  ]);
   return beat;
 });
 

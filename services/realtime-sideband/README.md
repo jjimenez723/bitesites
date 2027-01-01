@@ -36,10 +36,12 @@ gcloud run deploy bitesites-realtime-sideband \
   --region us-central1 \
   --allow-unauthenticated \
   --no-cpu-throttling \
-  --min 1 \
+  --min 0 \
   --set-env-vars FIREBASE_CONTROL_URL=https://bitesites.org/api/hybrid-sideband-control \
   --set-secrets OPENAI_API_KEY=OPENAI_API_KEY:latest,OPENAI_WEBHOOK_SECRET=OPENAI_WEBHOOK_SECRET:latest,AI_MEDIA_WEBHOOK_SECRET=AI_MEDIA_WEBHOOK_SECRET:latest
 ```
+
+`--min 0` is deliberate. The dialer wakes the service when an AI-capable session starts and keeps it up with every heartbeat (`functions/hybrid-sideband-warmup.js`). A minimum of one bills a full vCPU around the clock.
 
 The public service is acceptable because `/openai/webhook` requires a valid OpenAI signature and the only other public route is `/health`. All Firebase mutations require the separate media secret.
 
