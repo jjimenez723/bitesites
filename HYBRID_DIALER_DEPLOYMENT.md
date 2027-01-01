@@ -34,7 +34,7 @@ separately approved §11 human-only gate is already open, restore only
 with `OUTBOUND_EXTERNAL_DIALING=enabled` and the §11 deploy authorization.
 Leave AI dispatch functions and paid screening disabled.
 
-OpenAI webhook setup is intentionally two-phase. After the initial credentials are configured, `bootstrap:sideband` deploys the service with a nonfunctional placeholder webhook secret and `min=0`, verifies `/health`, and prints the webhook URL. Create the `realtime.call.incoming` webhook at that URL, store its real signing secret with `configure:hybrid`, and only then run the final deploy. The final deploy replaces the placeholder with the Secret Manager binding and sets `min=1` for persistent sideband sockets.
+OpenAI webhook setup is intentionally two-phase. After the initial credentials are configured, `bootstrap:sideband` deploys the service with a nonfunctional placeholder webhook secret and `min=0`, verifies `/health`, and prints the webhook URL. Create the `realtime.call.incoming` webhook at that URL, store its real signing secret with `configure:hybrid`, and only then run the final deploy. The final deploy replaces the placeholder with the Secret Manager binding and keeps `min=0`. The dialer wakes the service at session start and on every heartbeat (`functions/hybrid-sideband-warmup.js`). An autonomous AI campaign has no heartbeat, so the service is only woken when a batch is dialed; check that it stays up for a whole call before turning autonomous AI calling on.
 
 ## 1. Production architecture
 

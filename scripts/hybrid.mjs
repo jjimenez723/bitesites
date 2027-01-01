@@ -494,12 +494,15 @@ function deploy() {
   ensureSidebandServiceAccount([
     'OPENAI_API_KEY', 'OPENAI_WEBHOOK_SECRET', 'AI_MEDIA_WEBHOOK_SECRET',
   ]);
+  // Scale to zero: functions/hybrid-sideband-warmup.js wakes it for a session.
+  // CPU stays allocated while an instance is up, so a minimum of one here bills
+  // a full vCPU around the clock (about $46 a month).
   command('gcloud', [
     'run', 'deploy', SIDEBAND_SERVICE,
     '--source', join(ROOT, 'services', 'realtime-sideband'),
     `--project=${PROJECT}`, `--region=${REGION}`,
     `--service-account=${SIDEBAND_SERVICE_ACCOUNT}`,
-    '--allow-unauthenticated', '--no-cpu-throttling', '--min=1', '--quiet',
+    '--allow-unauthenticated', '--no-cpu-throttling', '--min=0', '--quiet',
     '--remove-env-vars', 'OPENAI_WEBHOOK_SECRET',
     '--update-env-vars', 'FIREBASE_CONTROL_URL=https://bitesites.org/api/hybrid-sideband-control,FIREBASE_CARRIER_URL=https://bitesites.org/api/hybrid-ai-carrier-control',
     '--set-secrets', 'OPENAI_API_KEY=OPENAI_API_KEY:latest,OPENAI_WEBHOOK_SECRET=OPENAI_WEBHOOK_SECRET:latest,AI_MEDIA_WEBHOOK_SECRET=AI_MEDIA_WEBHOOK_SECRET:latest',
